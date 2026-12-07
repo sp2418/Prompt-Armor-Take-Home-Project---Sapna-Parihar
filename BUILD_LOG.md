@@ -90,3 +90,35 @@ A running record of what we built, why, and what we left out. Newest entries at 
 **Result**
 - Live at https://prompt-armor-take-home-project-sapn.vercel.app/ — page loads and `/api/health` returns `{ ok: true }`.
 - Vercel is connected to the GitHub repo: every push to `main` redeploys automatically.
+
+---
+
+## Step 1 — Database, rules, and sample content
+
+**What we built**
+- `supabase/schema.sql`: 4 tables — submissions, versions, flags, decisions. Versions and decisions are only ever added, never edited (audit trail). Submissions record the exact version that was approved. RLS is on with no policies, so only our server can read or write.
+- `src/rules.ts`: 12 illustrative rules. Each has a severity, a plain-language "why it matters", the law it's loosely based on, which products/channels it applies to, and whether it catches text that's there, text that's missing, or both. Includes our own AI-integrity rule (instructions aimed at the AI reviewer). A `RULES_VERSION` label gets saved with every AI check.
+- `api/_lib/seed.ts`: 7 sample submissions covering all 3 products, all 4 channels, and every status. Includes an affiliate post with a hidden prompt injection, an email with several missing disclosures, a resubmission with history (v1 sent back, v2 cleaner), a clean approved ad, an item waiting on the marketer, and an unchecked draft.
+- `api/_lib/db.ts`: one shared database connection using the secret key (server only).
+- `api/reset-demo.ts` (POST): wipes everything and reloads the samples. `api/submissions` (GET list) and `api/submissions/[id]` (GET one, with versions, flags and decisions).
+
+**Why**
+- Rules live in code, not the database, so changes are reviewed and tracked in Git.
+- Sample times are stored as "hours ago", so every reset looks fresh instead of going stale.
+- Files in `api/_lib/` aren't turned into public endpoints by Vercel (the underscore hides them), so helpers and seed data stay private.
+- Reset is public on purpose (it's the Reset demo button). It makes no AI calls, so it's cheap to allow.
+
+**Assumptions**
+- Sample people: Priya Shah (Affiliate Manager), Marcus Lee (Growth Marketer), Dana Ortiz (Email Marketer), Jordan Kim (Content Marketer), Alex Rivera (Compliance Analyst).
+- Rule wording is illustrative, not legal advice.
+
+**Setup notes**
+- Local development needs Node 22+ (the Supabase library requires it). Pinned to Node 24 in `.nvmrc`; run `nvm use` in the project folder.
+- Mistake made and fixed: the first `vercel link` created an extra empty Vercel project because of a wrong name. Relinked to the real project and deleted the extra one.
+
+**Left out / trade-offs**
+- No flags or risk scores on the samples yet: the AI checker (Step 2) produces them, and we'll save its results into the seed file.
+- If two people use the live site at once, one person's reset wipes the other's changes. Fine for a single reviewer; a real product wouldn't have a reset.
+
+**Tested**
+- Reset loads 7 submissions, 8 versions, 10 decisions, and can be run repeatedly. Wrong HTTP method → 405. Unknown ID → 404. The resubmitted landing page returns both versions and the reviewer's comment in order.
