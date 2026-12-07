@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS } from '../rules'
+import { CHANNEL_LABELS, PRODUCT_LABELS, RULES } from '../rules'
 import { timeAgo } from '../format'
 import type { SubmissionListItem } from '../types'
 
@@ -41,6 +41,9 @@ export default function ComplianceQueue() {
           <h1>Review queue</h1>
           <p className="muted">Sorted by risk. The AI has pointed out likely issues; you make every decision.</p>
         </div>
+        <Link to="/compliance/rules" className="button">
+          Check the rules ({RULES.length})
+        </Link>
       </div>
 
       {error && <div className="alert error">Couldn't load the queue: {error}</div>}

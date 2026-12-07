@@ -278,7 +278,7 @@ A running record of what we built, why, and what we left out. Newest entries at 
 ## Rules page (pulled forward from Step 7)
 
 **What we built**
-- `src/pages/RulesPage.tsx` at `/compliance/rules`: a read-only list of every rule the AI pre-check uses. Reached from the **Rules** link in the header (compliance view) and from each review screen ("See the 9 rules for this item").
+- `src/pages/RulesPage.tsx` at `/compliance/rules`: a read-only list of every rule the AI pre-check uses. Reached from a **Check the rules** button on the review queue and from each review screen ("See the 9 rules for this item").
 - Each rule shows severity, which products and channels it applies to, whether it flags wording that's there or wording that's missing, what the AI checks, why it matters, and the law or guidance it's based on.
 - Filter by product and channel to see exactly which rules one item is checked against (e.g. credit card + affiliate content = 9 of 12). Opening it from a review screen pre-fills the filter and the back link returns to the review.
 - Shows the rule set version, which every AI check records.

@@ -52,11 +52,6 @@ export default function App() {
         </div>
 
         <nav className="topnav">
-          {role === 'compliance' && (
-            <NavLink to="/compliance/rules" className="topnav-link">
-              Rules
-            </NavLink>
-          )}
           <button className="link-button" onClick={resetDemo} disabled={resetting}>
             {resetting ? 'Resetting…' : 'Reset demo'}
           </button>
