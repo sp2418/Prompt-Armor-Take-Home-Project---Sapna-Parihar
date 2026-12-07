@@ -191,11 +191,12 @@ export default function ReviewPage() {
             )}
           </div>
 
-          {version.checked_at && (
-            <div className="muted small check-meta">
-              AI pre-check: {version.check_model} · rules {version.rules_version}
-            </div>
-          )}
+          <div className="muted small check-meta">
+            {version.checked_at ? `AI pre-check: ${version.check_model} · rules ${version.rules_version} · ` : ''}
+            <Link to={`/compliance/rules?product=${sub.product}&channel=${sub.channel}&from=${sub.id}`}>
+              See the {rules.length} rules for this item
+            </Link>
+          </div>
 
           {flags.length === 0 && (
             <div className="no-flags">

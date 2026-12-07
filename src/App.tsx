@@ -10,6 +10,7 @@ import NewSubmission from './pages/NewSubmission'
 import SubmissionPage from './pages/SubmissionPage'
 import ComplianceQueue from './pages/ComplianceQueue'
 import ReviewPage from './pages/ReviewPage'
+import RulesPage from './pages/RulesPage'
 
 export default function App() {
   const location = useLocation()
@@ -51,6 +52,11 @@ export default function App() {
         </div>
 
         <nav className="topnav">
+          {role === 'compliance' && (
+            <NavLink to="/compliance/rules" className="topnav-link">
+              Rules
+            </NavLink>
+          )}
           <button className="link-button" onClick={resetDemo} disabled={resetting}>
             {resetting ? 'Resetting…' : 'Reset demo'}
           </button>
@@ -64,7 +70,9 @@ export default function App() {
           <Route path="/marketer/new" element={<NewSubmission />} />
           <Route path="/marketer/:id" element={<SubmissionPage />} />
           <Route path="/compliance" element={<ComplianceQueue />} />
+          <Route path="/compliance/rules" element={<RulesPage />} />
           <Route path="/compliance/:id" element={<ReviewPage />} />
+          <Route path="/rules" element={<Navigate to="/compliance/rules" replace />} />
           <Route path="*" element={<p className="muted">Page not found.</p>} />
         </Routes>
       </main>

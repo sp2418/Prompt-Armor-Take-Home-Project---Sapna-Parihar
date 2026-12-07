@@ -220,3 +220,25 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .decision-buttons { display: flex; gap: 10px; }
 .decision-buttons .button { flex: 1; }
 .decision .flag-note { margin-top: 0; margin-bottom: 8px; }
+
+/* Rules page */
+.topnav-link { color: var(--muted); font-size: 14px; font-weight: 500; }
+.topnav-link.active, .topnav-link:hover { color: var(--text); }
+.rules-meta { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; font-size: 14px; }
+.rules-filter { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.rules-filter label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.rules-filter select { padding: 6px 8px; font-size: 14px; }
+.rules-count { flex: 1; min-width: 240px; font-size: 14px; padding-bottom: 6px; }
+.rules-list { display: flex; flex-direction: column; gap: 12px; }
+.rule-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--low); border-radius: 10px; padding: 14px 16px; }
+.rule-card.sev-high { border-left-color: var(--high); }
+.rule-card.sev-medium { border-left-color: var(--medium); }
+.rule-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rule-head h2 { font-size: 16px; margin: 0; }
+.rule-id { margin-left: auto; font-size: 11px; color: var(--muted); }
+.rule-tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+.rule-tags span { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); }
+.rule-card dl { margin: 8px 0 0; font-size: 14px; }
+.rule-card dt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin-top: 8px; }
+.rule-card dd { margin: 2px 0 0; }
+.rules-footnote { margin-top: 20px; }
