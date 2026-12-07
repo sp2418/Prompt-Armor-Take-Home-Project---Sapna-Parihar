@@ -227,3 +227,24 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Next step for the README**
 - Image ads (display/social) as the top follow-up: AI transcription + human-visible image + flags on the transcription.
+
+---
+
+## Step 4 — Compliance queue
+
+**What we built**
+- `src/pages/ComplianceQueue.tsx`: the reviewer's home screen.
+  - Only items waiting for review, sorted by the server's risk score (riskiest first).
+  - Each row: risk score (red/amber/grey), title, product, channel, partner, who submitted it, how long it's been waiting, flag counts by severity, and the **reasons** behind the score as chips. "Tries to instruct the AI reviewer" is shown in red.
+  - Labels for "Resubmission · v2" (second round) and "Not AI-checked" (sent without a pre-check, review from scratch).
+  - Three numbers at the top: waiting for review, high risk, oldest waiting.
+  - "Recently decided" below: the last 5 approved or sent-back items.
+- The list endpoint now includes a summary of each submission's current version (flag counts by severity, whether it was AI-checked, when it was sent), so list screens don't need to download every version and flag.
+
+**Why**
+- Showing *why* an item ranks where it does lets the reviewer trust or override the order; a bare number would be a black box.
+- Dismissed flags don't count toward flag counts or the score.
+- Oldest-waiting is shown because review turnaround is the bottleneck the business cares about.
+
+**Left out**
+- Filters and search (only a handful of items in the demo); assigning items to specific reviewers.

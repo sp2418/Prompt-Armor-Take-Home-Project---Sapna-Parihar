@@ -1,0 +1,137 @@
+// The compliance reviewer's home: everything waiting for review, riskiest first,
+// with the reasons behind each score so the order is never a mystery.
+
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../api'
+import StatusBadge from '../components/StatusBadge'
+import { CHANNEL_LABELS, PRODUCT_LABELS } from '../rules'
+import { timeAgo } from '../format'
+import type { SubmissionListItem } from '../types'
+
+function riskLevel(score: number) {
+  if (score >= 40) return 'high'
+  if (score >= 15) return 'medium'
+  return 'low'
+}
+
+export default function ComplianceQueue() {
+  const [items, setItems] = useState<SubmissionListItem[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    api.listSubmissions().then(setItems).catch((e) => setError(e.message))
+  }, [])
+
+  // The server already sorts by risk score; keep that order.
+  const queue = items?.filter((s) => s.status === 'in_review') ?? []
+  const decided = (items ?? [])
+    .filter((s) => s.status === 'approved' || s.status === 'changes_requested')
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+    .slice(0, 5)
+  const oldest = queue
+    .map((s) => s.current_submitted_at)
+    .filter((t): t is string => Boolean(t))
+    .sort()[0]
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Review queue</h1>
+          <p className="muted">Sorted by risk. The AI has pointed out likely issues; you make every decision.</p>
+        </div>
+      </div>
+
+      {error && <div className="alert error">Couldn't load the queue: {error}</div>}
+      {!items && !error && <p className="muted">Loading…</p>}
+
+      {items && (
+        <>
+          <div className="stats">
+            <div className="stat">
+              <div className="stat-value">{queue.length}</div>
+              <div className="stat-label">Waiting for review</div>
+            </div>
+            <div className="stat">
+              <div className="stat-value">{queue.filter((s) => riskLevel(s.risk_score) === 'high').length}</div>
+              <div className="stat-label">High risk</div>
+            </div>
+            <div className="stat">
+              <div className="stat-value">{oldest ? timeAgo(oldest).replace(' ago', '') : '–'}</div>
+              <div className="stat-label">Oldest waiting</div>
+            </div>
+          </div>
+
+          <section className="group">
+            {queue.length === 0 ? (
+              <div className="row empty-row muted">Nothing waiting. New submissions from marketing appear here.</div>
+            ) : (
+              queue.map((s) => (
+                <Link key={s.id} to={`/compliance/${s.id}`} className="row queue-row">
+                  <div className={`risk-score risk-${riskLevel(s.risk_score)}`} title="Risk score">
+                    {s.risk_score}
+                  </div>
+                  <div className="row-main">
+                    <div className="row-title">
+                      {s.title}
+                      {s.current_version > 1 && <span className="badge subtle tag">Resubmission · v{s.current_version}</span>}
+                      {!s.ai_checked && <span className="badge tag warn">Not AI-checked</span>}
+                    </div>
+                    <div className="row-meta">
+                      {PRODUCT_LABELS[s.product]} · {CHANNEL_LABELS[s.channel]}
+                      {s.partner_name && ` · Partner: ${s.partner_name}`} · {s.submitted_by}, {s.submitter_role}
+                    </div>
+                    <div className="reasons">
+                      {s.risk_reasons.length ? (
+                        s.risk_reasons.map((r) => (
+                          <span key={r} className={`reason${r.startsWith('Tries to instruct') ? ' reason-alert' : ''}`}>{r}</span>
+                        ))
+                      ) : (
+                        <span className="reason">{s.ai_checked ? 'No AI flags' : 'No AI check: review from scratch'}</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="row-side">
+                    <span className="flag-summary">
+                      {(['high', 'medium', 'low'] as const).map((sev) =>
+                        s.flag_counts[sev] ? (
+                          <span key={sev} className={`sev-pill sev-${sev}`}>{s.flag_counts[sev]} {sev}</span>
+                        ) : null,
+                      )}
+                    </span>
+                    <span className="muted small">
+                      {s.current_submitted_at ? `Waiting ${timeAgo(s.current_submitted_at).replace(' ago', '')}` : ''}
+                    </span>
+                  </div>
+                </Link>
+              ))
+            )}
+          </section>
+
+          {decided.length > 0 && (
+            <section className="group">
+              <div className="group-head">
+                <h2>Recently decided</h2>
+              </div>
+              {decided.map((s) => (
+                <Link key={s.id} to={`/compliance/${s.id}`} className="row">
+                  <div className="row-main">
+                    <div className="row-title">{s.title}</div>
+                    <div className="row-meta">
+                      {PRODUCT_LABELS[s.product]} · {CHANNEL_LABELS[s.channel]} · {s.submitted_by}
+                    </div>
+                  </div>
+                  <div className="row-side">
+                    <StatusBadge status={s.status} />
+                    <span className="muted small">{timeAgo(s.updated_at)}</span>
+                  </div>
+                </Link>
+              ))}
+            </section>
+          )}
+        </>
+      )}
+    </>
+  )
+}

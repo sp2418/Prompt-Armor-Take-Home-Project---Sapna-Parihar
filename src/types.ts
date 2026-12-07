@@ -60,6 +60,13 @@ export interface Submission {
   updated_at: string
 }
 
+/** A row in list views: the submission plus a summary of its current version. */
+export interface SubmissionListItem extends Submission {
+  ai_checked: boolean
+  current_submitted_at: string | null
+  flag_counts: { high: number; medium: number; low: number }
+}
+
 export interface SubmissionDetail extends Submission {
   versions: Version[]
   decisions: Decision[]

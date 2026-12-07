@@ -1,7 +1,7 @@
 // Every call the browser makes to our server functions. The browser never
 // talks to the database or to Claude directly.
 
-import type { Submission, SubmissionDetail } from './types'
+import type { SubmissionDetail, SubmissionListItem } from './types'
 import type { Channel, Product } from './rules'
 
 export class ApiError extends Error {
@@ -25,7 +25,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  listSubmissions: () => request<Submission[]>('/api/submissions'),
+  listSubmissions: () => request<SubmissionListItem[]>('/api/submissions'),
 
   getSubmission: (id: string) => request<SubmissionDetail>(`/api/submissions/${id}`),
 

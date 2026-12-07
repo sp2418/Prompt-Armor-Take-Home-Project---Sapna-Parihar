@@ -17,11 +17,31 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 async function list(res: VercelResponse) {
   const { data, error } = await db
     .from('submissions')
-    .select('*')
+    .select('*, versions(version_number, checked_at, submitted_at, flags(severity, review_status))')
     .order('risk_score', { ascending: false })
     .order('updated_at', { ascending: false })
   if (error) return res.status(500).json({ error: error.message })
-  return res.status(200).json(data)
+
+  // Summarize the current version for list views, instead of sending every version and flag.
+  type Row = Record<string, unknown> & {
+    current_version: number
+    versions: { version_number: number; checked_at: string | null; submitted_at: string | null; flags: { severity: string; review_status: string }[] }[]
+  }
+  const rows = (data as unknown as Row[]).map(({ versions, ...s }) => {
+    const current = versions.find((v) => v.version_number === s.current_version)
+    const counting = (current?.flags ?? []).filter((f) => f.review_status !== 'dismissed')
+    return {
+      ...s,
+      ai_checked: Boolean(current?.checked_at),
+      current_submitted_at: current?.submitted_at ?? null,
+      flag_counts: {
+        high: counting.filter((f) => f.severity === 'high').length,
+        medium: counting.filter((f) => f.severity === 'medium').length,
+        low: counting.filter((f) => f.severity === 'low').length,
+      },
+    }
+  })
+  return res.status(200).json(rows)
 }
 
 async function create(req: VercelRequest, res: VercelResponse) {

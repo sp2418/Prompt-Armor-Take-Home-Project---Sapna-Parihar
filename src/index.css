@@ -179,3 +179,23 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
   .page { padding: 18px; }
   .form-row { flex-direction: column; }
 }
+
+/* Compliance queue */
+.stats { display: flex; gap: 12px; margin-bottom: 20px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 18px; min-width: 150px; }
+.stat-value { font-size: 22px; font-weight: 700; }
+.stat-label { font-size: 13px; color: var(--muted); }
+.queue-row { align-items: flex-start; }
+.risk-score {
+  width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center;
+  font-weight: 700; font-size: 17px; flex-shrink: 0;
+}
+.risk-high { background: var(--high-bg); color: var(--high); }
+.risk-medium { background: var(--medium-bg); color: var(--medium); }
+.risk-low { background: var(--low-bg); color: var(--low); }
+.queue-row .row-main { flex: 1; }
+.tag { margin-left: 8px; vertical-align: 2px; }
+.badge.warn { background: var(--medium-bg); color: var(--medium); }
+.reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.reason { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+.reason-alert { background: var(--high-bg); border-color: #f4c3be; color: var(--high); font-weight: 600; }
