@@ -86,3 +86,7 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out**
 - Styling, routing, and data: these come in later steps.
+
+**Result**
+- Live at https://prompt-armor-take-home-project-sapn.vercel.app/ — page loads and `/api/health` returns `{ ok: true }`.
+- Vercel is connected to the GitHub repo: every push to `main` redeploys automatically.
