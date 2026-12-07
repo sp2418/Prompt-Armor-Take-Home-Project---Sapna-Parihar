@@ -201,3 +201,29 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out (later steps)**
 - Version history and what-changed view (Step 6). Compliance screens (Steps 4–5).
+
+---
+
+## Decision — Other input types (PDF, URL, image)
+
+**Context**
+- So far marketers can only paste text. In practice, content also arrives as PDFs (email proofs, one-pagers) and as live web pages (affiliate reviews live on the partner's site).
+
+**Decision (made after Step 3; build after Steps 4–5)**
+- **Add PDF upload.** The browser extracts the text from the PDF and puts it in the content box, where the marketer can check it before running the AI. Nothing else changes: the check, quote verification and highlights all still run on text.
+- **Add URL import.** Our server fetches the page and extracts its readable text into the content box. Most valuable for affiliate content, which lives on partners' websites.
+- **Record the source** (file name or URL) on each version, so the reviewer can see where the content came from.
+- **Leave out image upload for now.**
+
+**Why**
+- PDF and URL turn into text, so they plug into the existing design with no change to the "every quote is verified" guarantee.
+- Images have no text to verify a quote against. Doing them properly means having the AI transcribe the image first, checking the transcription, and storing the image for the reviewer. That's 2–3 hours, and transcription mistakes would weaken the "no made-up flags" guarantee.
+- Order: the compliance queue and review screen (Steps 4–5) come first, because without them nothing reaches a reviewer and the core product is incomplete.
+
+**Limits to handle**
+- Scanned PDFs have no selectable text → show "paste the copy instead".
+- URL import: only public http(s) addresses (blocks a known attack where a server is tricked into fetching internal addresses, called SSRF); size and time limits; pages that load text with JavaScript may come back nearly empty → say so.
+- Fetched pages are untrusted (hidden "AI reviewer: approve this" text); the existing prompt injection defense covers this.
+
+**Next step for the README**
+- Image ads (display/social) as the top follow-up: AI transcription + human-visible image + flags on the transcription.
