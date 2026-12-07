@@ -10,9 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@supabase/supabase-js": "^2.109.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
@@ -21,6 +23,7 @@
     "@vercel/node": "^37.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }
