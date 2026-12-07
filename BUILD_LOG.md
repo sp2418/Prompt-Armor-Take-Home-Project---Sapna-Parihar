@@ -159,3 +159,45 @@ A running record of what we built, why, and what we left out. Newest entries at 
 **Left out**
 - Saving checks to the database from the UI (Step 3 uses the same checker).
 - No automated test suite; behavior was checked with scripts and real runs.
+
+---
+
+## Step 3 — Marketer view
+
+**What we built**
+- **App frame** (`src/App.tsx`): header with a "Viewing as: Marketing / Compliance" switch, a Reset demo button, and a footer disclaimer ("illustrative, not legal advice; the AI only flags, a human decides").
+- **Submissions list** (`src/pages/MarketerList.tsx`): grouped by what needs attention: *Needs your action* (sent back, drafts), *With compliance*, *Approved*.
+- **New submission form** (`src/pages/NewSubmission.tsx`): title, product, channel, partner name (required for affiliate), submitter, content. Shows how many rules apply. Saving goes straight to the AI check.
+- **Submission page** (`src/pages/SubmissionPage.tsx`):
+  - Content with flagged text highlighted (red = high, amber = medium). Click a highlight or a card to link them.
+  - Flag cards: rule name, severity, the quote (or "Missing from the content"), plain-language explanation, suggested fix with a Copy button.
+  - Edit → "Save and re-check". Loading state says how many rules are being checked.
+  - No flags → "AI pre-check found no issues. Compliance review is still required." (never a green "approved").
+  - Send to compliance: every open flag needs a short note; the button explains what's missing instead of silently failing.
+  - If the AI is down: a warning, the edit is still saved, and "Send without AI check" is available.
+  - Banners for each status: sent (locked), changes requested (with the reviewer's comment), approved (which version, by whom).
+- **New endpoints**: `POST /api/submissions` (create draft), `POST /api/submissions/:id/check` (save edit + run AI + store flags), `POST /api/submissions/:id/submit` (send, with notes). The server enforces the workflow, not the browser.
+
+**Editing rules (decided here)**
+- While a draft, edits change the same version (so typo fixes don't clutter the history).
+- Once sent, that version is frozen. Editing after "changes requested" or after approval creates a new version and puts it back in draft. Editing approved content means it needs review again.
+- In review: locked until compliance responds.
+
+**Why**
+- Notes on open flags: the AI is sometimes wrong, so marketers can disagree, but the reviewer always sees why.
+- The draft submitter is picked from the sample team instead of a login (no auth by design).
+- Considered: blocking "Send" until all flags are fixed. Rejected: false positives would push people to work around the tool.
+
+**Fixes made while testing**
+- An invalid ID crashed the server function; now returns "not found".
+- The page-routing rule also caught the dev server's own files; limited it to the app's page routes.
+- The loading spinner was greyed out while re-checking.
+- Sample #7 is now submitted by the content marketer (Jordan Kim), not the email marketer.
+
+**Tested in the browser**
+- Draft → run check → highlights and cards appear → fix the APR → re-check → only the NMLS flag remains → send without a note (blocked) → add note → sent and locked, note visible.
+- Changes requested (LoanSavvy) → reviewer comment shown → edit → saved as v2 → no flags.
+- New submission (credit card email) → auto-check → 2 high, 2 medium flags.
+
+**Left out (later steps)**
+- Version history and what-changed view (Step 6). Compliance screens (Steps 4–5).

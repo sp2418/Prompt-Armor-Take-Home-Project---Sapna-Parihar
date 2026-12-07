@@ -216,8 +216,8 @@ Everyone gets approved in minutes! Borrow up to $40,000, rates 8.99%–29.99% AP
     title: 'Mortgage prequalification landing page',
     product: 'mortgage',
     channel: 'landing_page',
-    submittedBy: 'Dana Ortiz',
-    submitterRole: 'Email Marketer',
+    submittedBy: 'Jordan Kim',
+    submitterRole: 'Content Marketer',
     status: 'draft',
     versions: [
       {

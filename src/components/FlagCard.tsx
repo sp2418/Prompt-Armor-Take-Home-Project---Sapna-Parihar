@@ -1,0 +1,63 @@
+// One flag: rule, severity, the quoted text, why it matters, and a suggested fix.
+// Optional children render below (e.g. the marketer's note field).
+
+import { useState, type ReactNode } from 'react'
+import { RULES } from '../rules'
+import type { Flag } from '../types'
+
+const RULE_NAMES = Object.fromEntries(RULES.map((r) => [r.id, r.name]))
+
+interface Props {
+  flag: Flag
+  active: boolean
+  onSelect: () => void
+  children?: ReactNode
+}
+
+export default function FlagCard({ flag, active, onSelect, children }: Props) {
+  const [copied, setCopied] = useState(false)
+
+  async function copyFix(e: React.MouseEvent) {
+    e.stopPropagation()
+    if (!flag.suggested_fix) return
+    await navigator.clipboard.writeText(flag.suggested_fix)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <div
+      className={`flag-card sev-${flag.severity}${active ? ' active' : ''}`}
+      id={`flag-${flag.id}`}
+      onClick={onSelect}
+    >
+      <div className="flag-head">
+        <span className={`sev-pill sev-${flag.severity}`}>{flag.severity}</span>
+        <span className="flag-rule">{RULE_NAMES[flag.rule_id] ?? flag.rule_id}</span>
+        {flag.source === 'reviewer' && <span className="badge subtle">Added by reviewer</span>}
+      </div>
+
+      {flag.kind === 'quote' ? (
+        <blockquote className="flag-quote">“{flag.quote}”</blockquote>
+      ) : (
+        <div className="flag-missing">Missing from the content</div>
+      )}
+
+      <p className="flag-why">{flag.explanation}</p>
+
+      {flag.suggested_fix && (
+        <div className="flag-fix">
+          <div className="flag-fix-head">
+            <span>Suggested fix</span>
+            <button className="link-button small" onClick={copyFix}>
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <div>{flag.suggested_fix}</div>
+        </div>
+      )}
+
+      {children}
+    </div>
+  )
+}

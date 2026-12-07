@@ -1,0 +1,333 @@
+// The marketer's view of one submission:
+// content with highlights on the left, AI flags on the right,
+// edit + re-check, and send to compliance (with a note for any flag left open).
+
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { api, ApiError } from '../api'
+import FlagCard from '../components/FlagCard'
+import HighlightedContent from '../components/HighlightedContent'
+import StatusBadge from '../components/StatusBadge'
+import { CHANNEL_LABELS, PRODUCT_LABELS, rulesFor } from '../rules'
+import { timeAgo } from '../format'
+import type { Flag, SubmissionDetail } from '../types'
+
+const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const
+
+export default function SubmissionPage() {
+  const { id } = useParams<{ id: string }>()
+  const [params, setParams] = useSearchParams()
+  const [sub, setSub] = useState<SubmissionDetail | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+
+  const [editing, setEditing] = useState(false)
+  const [draftText, setDraftText] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
+
+  const [activeFlagId, setActiveFlagId] = useState<string | null>(null)
+  const [notes, setNotes] = useState<Record<string, string>>({})
+  const [showNoteErrors, setShowNoteErrors] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
+  const [justSent, setJustSent] = useState(false)
+  const autoChecked = useRef(false)
+
+  useEffect(() => {
+    api.getSubmission(id!).then(setSub).catch((e) => setLoadError(e.message))
+  }, [id])
+
+  const version = sub?.versions.find((v) => v.version_number === sub.current_version)
+
+  // Coming from "New submission": run the first check automatically.
+  useEffect(() => {
+    if (sub && version && params.get('check') === '1' && !version.checked_at && !autoChecked.current) {
+      autoChecked.current = true
+      setParams({}, { replace: true })
+      runCheck(version.content)
+    }
+  }, [sub]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (loadError) return <div className="alert error">Couldn't load this submission: {loadError}</div>
+  if (!sub || !version) return <p className="muted">Loading…</p>
+
+  const flags = [...version.flags].sort(
+    (a, b) =>
+      SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] ||
+      (a.kind === 'missing' ? 1 : 0) - (b.kind === 'missing' ? 1 : 0) ||
+      version.content.indexOf(a.quote ?? '') - version.content.indexOf(b.quote ?? ''),
+  )
+  const openFlags = flags.filter((f) => f.review_status === 'open')
+  const isDraft = sub.status === 'draft'
+  const canEdit = sub.status !== 'in_review'
+  const checked = Boolean(version.checked_at)
+  const ruleCount = rulesFor(sub.product, sub.channel).length
+  const latestDecision = [...sub.decisions].reverse().find((d) => d.action !== 'submitted')
+  const notesMissing = openFlags.filter((f) => !notes[f.id]?.trim())
+
+  async function runCheck(content: string) {
+    setChecking(true)
+    setAiError(null)
+    setJustSent(false)
+    try {
+      const { submission, aiError } = await api.checkSubmission(id!, content)
+      setSub(submission)
+      setAiError(aiError)
+      setEditing(false)
+      setActiveFlagId(null)
+      setShowNoteErrors(false)
+    } catch (e) {
+      setAiError((e as Error).message)
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  async function send() {
+    if (notesMissing.length) {
+      setShowNoteErrors(true)
+      setSendError(`Add a short note for ${notesMissing.length} open flag${notesMissing.length > 1 ? 's' : ''}, or fix the content and re-check.`)
+      return
+    }
+    setSending(true)
+    setSendError(null)
+    try {
+      const { submission } = await api.submitSubmission(id!, notes)
+      setSub(submission)
+      setJustSent(true)
+      setNotes({})
+    } catch (e) {
+      setSendError(e instanceof ApiError ? e.message : 'Sending failed. Try again.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  function selectFlag(flagId: string) {
+    setActiveFlagId(flagId)
+    document.getElementById(`flag-${flagId}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
+
+  function startEditing() {
+    setDraftText(version!.content)
+    setEditing(true)
+  }
+
+  return (
+    <>
+      <Link to="/marketer" className="back">← All submissions</Link>
+
+      <div className="page-head">
+        <div>
+          <h1>{sub.title}</h1>
+          <div className="meta">
+            <StatusBadge status={sub.status} />
+            <span>v{sub.current_version}</span>
+            <span>{PRODUCT_LABELS[sub.product]}</span>
+            <span>{CHANNEL_LABELS[sub.channel]}</span>
+            {sub.partner_name && <span>Partner: {sub.partner_name}</span>}
+            <span>{sub.submitted_by}, {sub.submitter_role}</span>
+          </div>
+        </div>
+      </div>
+
+      <StatusBanner sub={sub} justSent={justSent} latestDecision={latestDecision} />
+
+      {aiError && <div className="alert warning">{aiError}</div>}
+
+      <div className="split">
+        {/* Left: the content */}
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Content</h2>
+            {canEdit && !editing && (
+              <button className="button small" onClick={startEditing} disabled={checking}>
+                Edit
+              </button>
+            )}
+          </div>
+
+          {editing ? (
+            <>
+              {sub.status !== 'draft' && (
+                <div className="alert info small">
+                  {sub.status === 'approved'
+                    ? `v${sub.current_version} is approved. Saving an edit creates v${sub.current_version + 1}, which needs compliance review again.`
+                    : `Your edit will be saved as v${sub.current_version + 1}. v${sub.current_version} stays in the history.`}
+                </div>
+              )}
+              <textarea className="editor" rows={14} value={draftText} onChange={(e) => setDraftText(e.target.value)} />
+              <div className="form-actions">
+                <button className="button" onClick={() => setEditing(false)} disabled={checking}>Cancel</button>
+                <button className="button primary" onClick={() => runCheck(draftText)} disabled={checking || !draftText.trim()}>
+                  {checking ? 'Checking…' : 'Save and re-check'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <HighlightedContent content={version.content} flags={flags} activeFlagId={activeFlagId} onSelect={selectFlag} />
+          )}
+        </section>
+
+        {/* Right: AI flags and sending */}
+        <section className={`panel flags-panel${editing && !checking ? ' stale' : ''}`}>
+          <div className="panel-head">
+            <h2>AI pre-check</h2>
+            {checked && !checking && <FlagSummary flags={flags} />}
+          </div>
+
+          {checking ? (
+            <div className="checking">
+              <div className="spinner" />
+              <div>
+                <strong>Checking against {ruleCount} rules…</strong>
+                <div className="muted small">Usually 5–15 seconds. Every quote the AI returns is verified against your text.</div>
+              </div>
+            </div>
+          ) : !checked ? (
+            <div className="not-checked">
+              <p>Not checked yet. Run the pre-check to catch common issues before compliance sees this.</p>
+              {isDraft && (
+                <button className="button primary" onClick={() => runCheck(version.content)}>Run AI pre-check</button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="muted small check-meta">
+                Checked {timeAgo(version.checked_at!)} · {ruleCount} rules · {version.check_model} · rules {version.rules_version}
+              </div>
+
+              {flags.length === 0 ? (
+                <div className="no-flags">
+                  <strong>AI pre-check found no issues.</strong>
+                  <div>Compliance review is still required before publishing.</div>
+                </div>
+              ) : (
+                flags.map((f) => (
+                  <FlagCard key={f.id} flag={f} active={f.id === activeFlagId} onSelect={() => selectFlag(f.id)}>
+                    <FlagFooter
+                      flag={f}
+                      editableNote={isDraft && f.review_status === 'open'}
+                      note={notes[f.id] ?? ''}
+                      showError={showNoteErrors && !notes[f.id]?.trim()}
+                      onNote={(v) => setNotes((n) => ({ ...n, [f.id]: v }))}
+                    />
+                  </FlagCard>
+                ))
+              )}
+            </>
+          )}
+
+          {isDraft && !checking && !editing && (
+            <div className="send-box">
+              {!checked && (
+                <p className="muted small">
+                  You can send without the AI check (for example if it's unavailable), but compliance will start from scratch.
+                </p>
+              )}
+              {checked && openFlags.length > 0 && (
+                <p className="muted small">
+                  Fix flags by editing and re-checking. For any you leave as is, add a note so the reviewer knows why
+                  ({openFlags.length - notesMissing.length} of {openFlags.length} noted).
+                </p>
+              )}
+              {sendError && <div className="alert error small">{sendError}</div>}
+              <button className={`button ${checked ? 'primary' : ''} full`} onClick={send} disabled={sending}>
+                {sending ? 'Sending…' : checked ? `Send v${sub.current_version} to compliance` : 'Send without AI check'}
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  )
+}
+
+function StatusBanner({ sub, justSent, latestDecision }: {
+  sub: SubmissionDetail
+  justSent: boolean
+  latestDecision?: SubmissionDetail['decisions'][number]
+}) {
+  if (justSent || sub.status === 'in_review') {
+    const sentAt = sub.versions.find((v) => v.version_number === sub.current_version)?.submitted_at
+    return (
+      <div className={`alert ${justSent ? 'success' : 'info'}`}>
+        {justSent ? 'Sent to compliance. ' : ''}
+        v{sub.current_version} is with compliance{sentAt ? ` (sent ${timeAgo(sentAt)})` : ''}. It's locked until a reviewer responds.
+      </div>
+    )
+  }
+  if (sub.status === 'changes_requested' && latestDecision) {
+    return (
+      <div className="alert warning">
+        <strong>{latestDecision.actor_name} requested changes</strong> on v{latestDecision.version_number}{' '}
+        {timeAgo(latestDecision.created_at)}:
+        <div className="quote-comment">“{latestDecision.comment}”</div>
+        Edit the content to create a new version, re-check it, and send it back.
+      </div>
+    )
+  }
+  if (sub.status === 'approved' && latestDecision) {
+    return (
+      <div className="alert success">
+        <strong>Approved</strong> (v{sub.approved_version}) by {latestDecision.actor_name} {timeAgo(latestDecision.created_at)}. Ready to publish
+        exactly as shown.
+      </div>
+    )
+  }
+  if (sub.status === 'draft' && sub.approved_version) {
+    return (
+      <div className="alert info">
+        v{sub.approved_version} was approved. This new version (v{sub.current_version}) needs compliance review before it can be published.
+      </div>
+    )
+  }
+  return null
+}
+
+function FlagSummary({ flags }: { flags: Flag[] }) {
+  if (!flags.length) return <span className="badge status-approved">No flags</span>
+  const counts = (['high', 'medium', 'low'] as const)
+    .map((s) => [s, flags.filter((f) => f.severity === s).length] as const)
+    .filter(([, n]) => n > 0)
+  return (
+    <span className="flag-summary">
+      {counts.map(([s, n]) => (
+        <span key={s} className={`sev-pill sev-${s}`}>{n} {s}</span>
+      ))}
+    </span>
+  )
+}
+
+function FlagFooter({ flag, editableNote, note, showError, onNote }: {
+  flag: Flag
+  editableNote: boolean
+  note: string
+  showError: boolean
+  onNote: (v: string) => void
+}) {
+  if (editableNote) {
+    return (
+      <label className="flag-note" onClick={(e) => e.stopPropagation()}>
+        Leaving this as is? Tell compliance why.
+        <textarea
+          rows={2}
+          className={showError ? 'invalid' : ''}
+          value={note}
+          onChange={(e) => onNote(e.target.value)}
+          placeholder="e.g. Legal approved this wording on 11/12"
+        />
+      </label>
+    )
+  }
+  return (
+    <>
+      {flag.marketer_note && <div className="flag-meta">Marketer's note: “{flag.marketer_note}”</div>}
+      {flag.review_status !== 'open' && (
+        <div className={`flag-meta review-${flag.review_status}`}>
+          Reviewer {flag.review_status}{flag.review_note ? `: “${flag.review_note}”` : ''}
+        </div>
+      )}
+    </>
+  )
+}

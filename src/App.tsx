@@ -1,25 +1,76 @@
-import { useEffect, useState } from 'react'
+// The app frame: header with the role switch, and the page routes.
+// There are no real logins: the switch just changes which side of the
+// workflow you're looking at (see BUILD_LOG for why).
 
-// Step 0 placeholder: proves the frontend loads and can reach the backend.
-function App() {
-  const [status, setStatus] = useState('checking…')
+import { useState } from 'react'
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { api } from './api'
+import MarketerList from './pages/MarketerList'
+import NewSubmission from './pages/NewSubmission'
+import SubmissionPage from './pages/SubmissionPage'
+import CompliancePlaceholder from './pages/CompliancePlaceholder'
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => setStatus(data.ok ? 'backend is up' : 'backend error'))
-      .catch(() => setStatus('backend not reachable'))
-  }, [])
+export default function App() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const role = location.pathname.startsWith('/compliance') ? 'compliance' : 'marketer'
+  const [resetting, setResetting] = useState(false)
+
+  async function resetDemo() {
+    if (!confirm('Reset the demo? This deletes all changes and reloads the 7 sample submissions.')) return
+    setResetting(true)
+    try {
+      await api.resetDemo()
+      navigate(role === 'compliance' ? '/compliance' : '/marketer')
+      window.location.reload()
+    } catch (err) {
+      alert(`Reset failed: ${(err as Error).message}`)
+      setResetting(false)
+    }
+  }
 
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: 40 }}>
-      <h1>ClearPath Review</h1>
-      <p>Marketing compliance pre-check. Under construction.</p>
-      <p>
-        Server status: <strong>{status}</strong>
-      </p>
-    </main>
+    <div className="app">
+      <header className="topbar">
+        <Link to="/" className="brand">
+          <span className="brand-mark">CP</span>
+          <span>
+            ClearPath <strong>Review</strong>
+          </span>
+        </Link>
+
+        <div className="role-switch" role="tablist" aria-label="View as">
+          <span className="role-label">Viewing as</span>
+          <NavLink to="/marketer" className={() => (role === 'marketer' ? 'active' : '')}>
+            Marketing
+          </NavLink>
+          <NavLink to="/compliance" className={() => (role === 'compliance' ? 'active' : '')}>
+            Compliance
+          </NavLink>
+        </div>
+
+        <nav className="topnav">
+          <button className="link-button" onClick={resetDemo} disabled={resetting}>
+            {resetting ? 'Resetting…' : 'Reset demo'}
+          </button>
+        </nav>
+      </header>
+
+      <main className="page">
+        <Routes>
+          <Route path="/" element={<Navigate to="/marketer" replace />} />
+          <Route path="/marketer" element={<MarketerList />} />
+          <Route path="/marketer/new" element={<NewSubmission />} />
+          <Route path="/marketer/:id" element={<SubmissionPage />} />
+          <Route path="/compliance/*" element={<CompliancePlaceholder />} />
+          <Route path="*" element={<p className="muted">Page not found.</p>} />
+        </Routes>
+      </main>
+
+      <footer className="footer">
+        Rules are illustrative, based on common US consumer-finance marketing requirements. Not legal advice. The AI
+        only flags issues; a human makes every decision.
+      </footer>
+    </div>
   )
 }
-
-export default App

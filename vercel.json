@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/marketer/:path*", "destination": "/index.html" },
+    { "source": "/compliance/:path*", "destination": "/index.html" },
+    { "source": "/rules", "destination": "/index.html" }
+  ]
+}

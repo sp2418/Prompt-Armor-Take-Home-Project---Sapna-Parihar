@@ -44,7 +44,7 @@ export interface CheckResult {
   rulesVersion: string
 }
 
-function systemPrompt(rules: Rule[]): string {
+export function systemPrompt(rules: Rule[]): string {
   const ruleText = rules
     .map(
       (r) =>
