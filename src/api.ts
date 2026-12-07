@@ -59,3 +59,23 @@ export const api = {
 
   resetDemo: () => request<Record<string, number>>('/api/reset-demo', { method: 'POST' }),
 }
+
+export const reviewApi = {
+  setFlag: (id: string, flagId: string, status: 'confirmed' | 'dismissed' | 'open', note?: string) =>
+    request<{ submission: SubmissionDetail }>(`/api/submissions/${id}/review`, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'flag', flagId, status, note }),
+    }),
+
+  addFlag: (id: string, ruleId: string, quote: string | null, note: string) =>
+    request<{ submission: SubmissionDetail }>(`/api/submissions/${id}/review`, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'add_flag', ruleId, quote, note }),
+    }),
+
+  decide: (id: string, decision: 'approved' | 'changes_requested', comment: string) =>
+    request<{ submission: SubmissionDetail }>(`/api/submissions/${id}/review`, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'decide', decision, comment }),
+    }),
+}

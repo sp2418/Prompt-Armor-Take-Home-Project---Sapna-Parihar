@@ -248,3 +248,29 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out**
 - Filters and search (only a handful of items in the demo); assigning items to specific reviewers.
+
+## Step 5 — Review screen
+
+**What we built**
+- `src/pages/ReviewPage.tsx`: the screen for one submission.
+  - Header: risk score plus product, channel, partner, who sent it and when.
+  - Banners: on a resubmission, "On v1 you asked: …", so the reviewer checks the fix against their own request. "Sent without an AI pre-check" when there are no AI flags.
+  - Left: the content with highlights. **Select any text** to flag an issue the AI missed: pick a rule (only rules that apply to this product/channel), explain it, and it becomes a confirmed reviewer flag. A "something is missing" flag needs no selected text.
+  - Right: every flag shows the AI's reasoning and suggested fix, plus the **marketer's note** if they sent it with the flag still open. The reviewer can **Confirm** or **Dismiss** (with an optional reason), and **Undo** either. A counter shows "N of M reviewed".
+  - Decision box: **Request changes** needs a comment; **Approve vN** stays disabled, with the reason shown, until every flag has a decision and none are confirmed.
+  - After a decision, the page becomes read-only with the outcome. The marketer's page shows the comment and which flags were confirmed.
+- `api/submissions/[id]/review.ts`: one endpoint for all reviewer actions (confirm/dismiss/undo, add flag, decide). The same rules are enforced on the server, so the UI can't be bypassed. Selected text goes through the same quote check as AI quotes.
+
+**Why**
+- **Approval is tied to a version** ("Approve v2"), and the approved version number is saved. If the content changes later, it's a new version and needs a new review.
+- **No approving with open flags**: forces a human decision on every AI flag, which is the point of "the AI flags, humans decide". It also leaves a record of which AI flags were wrong (dismissed) — useful later to measure the AI's accuracy per rule.
+- **Requesting changes doesn't need every flag reviewed**: if a reviewer sees one blocker, they shouldn't have to adjudicate 7 flags before sending it back.
+- **Reviewer-added flags** count toward the risk score and show the marketer exactly what to fix. They're also a record of what the AI misses.
+- Dismiss reasons are optional to keep the flow fast; confirm needs no note because the AI's explanation already says why.
+
+**Assumptions**
+- One reviewer (Alex Rivera) and no logins; a real version would use the signed-in user.
+
+**Left out**
+- Editing the content as a reviewer (they send it back instead, so the marketer owns the copy).
+- Escalation to legal, second-reviewer sign-off, and partial approval (e.g. "approved for email only").

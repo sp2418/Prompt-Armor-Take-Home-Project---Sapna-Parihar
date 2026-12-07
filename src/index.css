@@ -199,3 +199,24 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .reason { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
 .reason-alert { background: var(--high-bg); border-color: #f4c3be; color: var(--high); font-weight: 600; }
+
+/* Review screen */
+.risk-score.big { width: 64px; height: 64px; flex-direction: column; line-height: 1.1; font-size: 22px; }
+.risk-score.big small { font-size: 11px; font-weight: 600; text-transform: uppercase; opacity: 0.8; }
+.selection-bar { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 8px 10px; background: var(--info-bg); border-radius: 8px; font-size: 13px; flex-wrap: wrap; }
+.marketer-note { margin-top: 10px; padding: 8px 10px; background: var(--info-bg); border-radius: 6px; font-size: 13px; }
+.review-buttons { display: flex; gap: 8px; margin-top: 10px; }
+.button.confirm { border-color: #f4c3be; color: var(--high); }
+.button.confirm:hover { background: var(--high-bg); }
+.button.approve { background: var(--ok); border-color: var(--ok); color: white; }
+.button.approve:hover { background: #166238; }
+.undo { margin-left: 10px; }
+.dismiss-box { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.dismiss-box input { flex: 1; min-width: 160px; padding: 5px 8px; font-size: 13px; }
+.add-flag { margin: 6px 0 4px; }
+.form.compact { gap: 10px; margin-top: 4px; padding: 12px; border: 1px dashed var(--border); border-radius: 8px; }
+.kind-toggle { display: flex; gap: 16px; font-size: 13px; }
+.kind-toggle label { flex-direction: row; align-items: center; gap: 6px; font-weight: 500; }
+.decision-buttons { display: flex; gap: 10px; }
+.decision-buttons .button { flex: 1; }
+.decision .flag-note { margin-top: 0; margin-bottom: 8px; }

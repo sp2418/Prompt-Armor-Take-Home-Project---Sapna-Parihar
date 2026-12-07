@@ -8,8 +8,8 @@ import { api } from './api'
 import MarketerList from './pages/MarketerList'
 import NewSubmission from './pages/NewSubmission'
 import SubmissionPage from './pages/SubmissionPage'
-import CompliancePlaceholder from './pages/CompliancePlaceholder'
 import ComplianceQueue from './pages/ComplianceQueue'
+import ReviewPage from './pages/ReviewPage'
 
 export default function App() {
   const location = useLocation()
@@ -64,7 +64,7 @@ export default function App() {
           <Route path="/marketer/new" element={<NewSubmission />} />
           <Route path="/marketer/:id" element={<SubmissionPage />} />
           <Route path="/compliance" element={<ComplianceQueue />} />
-          <Route path="/compliance/:id" element={<CompliancePlaceholder />} />
+          <Route path="/compliance/:id" element={<ReviewPage />} />
           <Route path="*" element={<p className="muted">Page not found.</p>} />
         </Routes>
       </main>
