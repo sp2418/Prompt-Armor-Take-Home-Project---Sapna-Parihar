@@ -526,3 +526,4 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out**
 - Re-running the AI on the samples for the reordered prompt. Only the order of the same rules changed, so the saved results still match what the checker would find.
+- **Shorter rulebook copy** (later): the subtitle is now "The rules the AI checks marketing content against.", the summary says "The AI only checks active rules." plus the version, and the footnote and safeguard line are one short sentence each. Reviewers skim; the details are in the build log.

@@ -87,10 +87,7 @@ export default function RulesPage() {
       <div className="page-head">
         <div>
           <h1>Compliance Rulebook</h1>
-          <p className="muted">
-            The rules the AI pre-check uses for ClearPath marketing: federal consumer-finance requirements plus
-            ClearPath house rules. The AI only flags; reviewers decide.
-          </p>
+          <p className="muted">The rules the AI checks marketing content against.</p>
         </div>
         {editable && (
           <button className="button primary" onClick={() => setAdding(true)}>
@@ -104,15 +101,8 @@ export default function RulesPage() {
           <strong>{active.length} active rules</strong> <span className="dot">•</span> {rules.length} total rules
           in library
         </div>
-        <p>
-          Only <strong>active</strong> rules are evaluated during the AI pre-check. Keeping the active
-          list short keeps checks fast and flags low-noise. Rules in the library stay available: turn one on with one
-          click, and reviewers can still flag any library rule by hand.
-        </p>
-        <span className="muted small">
-          Rulebook version <code>{version}</code>. Each AI check records the version it used; every change here creates
-          a new one.
-        </span>
+        <p>The AI only checks active rules.</p>
+        <span className="muted small" title="Each AI check records the rulebook version it used.">Version <code>{version}</code></span>
       </div>
 
       {loaded && !editable && (
@@ -177,7 +167,7 @@ export default function RulesPage() {
                   <span className={`sev-pill sev-${r.severity}`} title={SEVERITY_HINTS[r.severity]}>{SEVERITY_LABELS[r.severity]}</span>
                   <span className="badge subtle">Always on</span>
                 </div>
-                <div className="rule-sub">AI review safeguard · Global · can't be turned off, so a rulebook change can never let content that tries to instruct the AI slip through</div>
+                <div className="rule-sub">AI review safeguard · Global · Can't be turned off</div>
               </div>
             </div>
           ))}
@@ -199,10 +189,8 @@ export default function RulesPage() {
       )}
 
       <p className="muted small rules-footnote">
-        Illustrative rules modeled on US consumer-finance requirements; not legal advice. Default rule wording lives in
-        the code (<code>src/rules.ts</code>), so changes to it are reviewed and recorded in Git. Rules can be turned off
-        but not deleted or edited, so every past flag still points to the exact rule it cited. To change a custom rule,
-        turn it off and add a new one.
+        Illustrative rules, not legal advice. Rules can be turned off but not edited or deleted, so past flags keep
+        pointing to the rule they cited.
       </p>
     </>
   )
