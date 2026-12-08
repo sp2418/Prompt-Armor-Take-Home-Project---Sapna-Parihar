@@ -124,13 +124,13 @@ export default function ContentInput({
           ) : (
             <>
               <span className="drop-title">Drag a PDF here, or <span className="drop-link">choose a file</span></span>
-              <span className="hint">The text is read in your browser; the file isn't uploaded. Up to 10 MB.</span>
+              <span className="hint">Up to 10 MB. The file stays in your browser.</span>
             </>
           )}
         </label>
       )}
       {mode === 'pdf' && !importing && (
-        <span className="hint">No PDF handy? <a href={SAMPLE_PDF} download>Download a sample PDF</a>, then drop it above.</span>
+        <span className="hint">No PDF handy? <a href={SAMPLE_PDF} download>Download a sample</a>.</span>
       )}
 
       {mode === 'url' && (
@@ -143,9 +143,9 @@ export default function ContentInput({
             </button>
           </div>
           <span className="hint">
-            Public pages only, e.g. an affiliate's review page. Pages behind a login can't be imported.
+            Public pages only.
             {!IS_LOCAL && (
-              <> No link handy? <button type="button" className="link-button small" disabled={importing} onClick={() => onUrl(window.location.origin + SAMPLE_PAGE)}>Try a sample partner page</button></>
+              <> <button type="button" className="link-button small" disabled={importing} onClick={() => onUrl(window.location.origin + SAMPLE_PAGE)}>Try a sample page</button></>
             )}
           </span>
         </div>
@@ -159,12 +159,11 @@ export default function ContentInput({
             <div className="alert info import-note">
               <div>
                 Imported from {source.type === 'pdf' ? 'PDF' : 'web page'} <strong>{source.type === 'pdf' ? source.ref : source.detail}</strong>
-                {source.type === 'pdf' ? ` (${source.detail})` : ''}. <strong>Check the text below matches the original</strong>{' '}
-                before running the check: the AI checks this text only, not layout, images or text inside images.
+                {source.type === 'pdf' ? ` (${source.detail})` : ''}. <strong>Check the text matches the original.</strong> Images aren't checked.
               </div>
               {source.warnings.map((w) => <div key={w} className="import-warning">⚠ {w}</div>)}
               {content.length > MAX_CONTENT && (
-                <div className="import-warning">⚠ The imported text is {content.length.toLocaleString()} characters; the limit is {MAX_CONTENT.toLocaleString()}. Trim it to the part being reviewed.</div>
+                <div className="import-warning">⚠ Over the {MAX_CONTENT.toLocaleString()}-character limit. Trim it to the part being reviewed.</div>
               )}
               <button type="button" className="link-button small" onClick={() => onSource(null)}>Don't record the source</button>
             </div>

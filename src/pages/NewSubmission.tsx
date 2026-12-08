@@ -55,7 +55,7 @@ export default function NewSubmission() {
   return (
     <Modal
       title="New submission"
-      subtitle="Paste the copy exactly as it will appear, or import it from a PDF or a web page. The AI checks it against the active rules for its product and channel."
+      subtitle="Paste the copy exactly as it will appear, or import it."
       onClose={close}
       dirty={dirty && !saving}
       footer={

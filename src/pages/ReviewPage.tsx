@@ -141,7 +141,7 @@ export default function ReviewPage() {
         </div>
       )}
       {!reviewing && sub.status === 'draft' && (
-        <div className="alert info">The marketer is working on a new version. It will appear in your queue when they send it.</div>
+        <div className="alert info">The marketer is working on a new version.</div>
       )}
       {reviewing && previousRequest && (
         <div className="alert info">
@@ -151,7 +151,7 @@ export default function ReviewPage() {
       )}
       {reviewing && !version.checked_at && (
         <div className="alert warning">
-          Sent without an AI pre-check (for example, the AI was unavailable). Review the content from scratch.
+          Sent without an AI pre-check. Review from scratch.
         </div>
       )}
       {actionError && <div className="alert error">{actionError}</div>}
@@ -161,7 +161,7 @@ export default function ReviewPage() {
         <section className="panel">
           <div className="panel-head">
             <h2>Content</h2>
-            {reviewing && <span className="muted small">Select text to flag an issue the AI missed</span>}
+            {reviewing && <span className="muted small">Select text to flag an issue</span>}
           </div>
           <div ref={contentRef} onMouseUp={reviewing ? captureSelection : undefined}>
             <HighlightedContent content={version.content} flags={flags} activeFlagId={activeFlagId} onSelect={selectFlag} />
@@ -195,14 +195,12 @@ export default function ReviewPage() {
 
           {version.checked_at && exceptions.length === 0 && (
             <div className="clean-box">
-              <strong>Clean AI pre-check.</strong> No AI flags were left open (anything raised was fixed before sending), so
-              there's nothing for you to rule on. Read the content and decide.
+              <strong>Clean AI pre-check.</strong> Nothing to rule on. Read it and decide.
             </div>
           )}
           {exceptions.length > 0 && (
             <p className="exceptions-intro">
-              The marketer left {exceptions.length === 1 ? 'this AI flag' : `these ${exceptions.length} AI flags`} as is and explained
-              why. For each, accept the reason or say it needs a change.
+              Accept the marketer's reason, or mark it as needing a change.
             </p>
           )}
 

@@ -40,19 +40,19 @@ const VIEWS: {
 }[] = [
   {
     key: 'review', label: 'Needs your review', queue: true, sort: reviewOrder,
-    hint: 'Exceptions to rule on come first, then clean pre-checks that just need a read-through and approval.',
-    empty: 'Nothing waiting. New submissions from marketing appear here.',
+    hint: 'Exceptions first, then clean pre-checks.',
+    empty: 'Nothing waiting.',
     match: (s) => s.status === 'in_review',
   },
   {
     key: 'sent_back', label: 'Changes requested', sort: latestFirst,
-    hint: 'Sent back to marketing. It returns to your queue when they send a new version.',
+    hint: 'Waiting on marketing to revise.',
     empty: 'Nothing is waiting on marketing.',
     match: (s) => displayStatus(s) === 'changes_requested',
   },
   {
     key: 'approved', label: 'Approved', sort: latestFirst,
-    hint: 'Approved, not live yet. Marketing marks it as published once it goes out.',
+    hint: 'Approved, not live yet.',
     empty: 'Nothing approved and waiting to go live.',
     match: (s) => displayStatus(s) === 'approved',
   },
@@ -88,10 +88,7 @@ export default function ComplianceQueue() {
       <div className="page-head">
         <div>
           <h1>Review queue</h1>
-          <p className="muted">
-            Marketers fix what the AI raises before sending. <strong>Exceptions</strong> are AI flags they chose to leave, with a
-            reason for you to accept or reject.
-          </p>
+          <p className="muted"><strong>Exceptions</strong> are AI flags the marketer left as is, with a reason.</p>
         </div>
         <Link to="/compliance/rules" className="button">
           Compliance rulebook ({allRules.filter((r) => r.isActive).length} active)

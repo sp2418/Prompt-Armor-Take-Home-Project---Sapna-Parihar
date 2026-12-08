@@ -81,8 +81,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        Rules are illustrative, based on common US consumer-finance marketing requirements. Not legal advice. The AI
-        only flags issues; a human makes every decision.
+        Illustrative rules, not legal advice. The AI flags; people decide.
       </footer>
     </div>
   )

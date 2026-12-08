@@ -12,10 +12,10 @@ import type { Submission } from '../types'
 type View = 'all' | 'action' | 'review' | 'approved' | 'published'
 
 const VIEWS: { key: View; label: string; hint: string; statuses: DisplayStatus[]; empty: string }[] = [
-  { key: 'action', label: 'Needs your action', hint: 'Drafts to check and send, and content compliance sent back.', statuses: ['changes_requested', 'draft'], empty: 'Nothing needs your action. Nice.' },
-  { key: 'review', label: 'Under review', hint: 'With compliance. Locked until a reviewer responds.', statuses: ['in_review'], empty: 'Nothing is waiting on compliance.' },
-  { key: 'approved', label: 'Approved', hint: 'Ready to publish exactly as approved. Mark them as published once they\'re live.', statuses: ['approved'], empty: 'Nothing approved and waiting to go live.' },
-  { key: 'published', label: 'Published', hint: 'Live. Editing creates a new version that needs review again.', statuses: ['published'], empty: 'Nothing published yet.' },
+  { key: 'action', label: 'Needs your action', hint: 'Drafts and content sent back.', statuses: ['changes_requested', 'draft'], empty: 'Nothing needs your action. Nice.' },
+  { key: 'review', label: 'Under review', hint: 'With compliance.', statuses: ['in_review'], empty: 'Nothing is waiting on compliance.' },
+  { key: 'approved', label: 'Approved', hint: 'Ready to publish exactly as approved.', statuses: ['approved'], empty: 'Nothing approved and waiting to go live.' },
+  { key: 'published', label: 'Published', hint: 'Live.', statuses: ['published'], empty: 'Nothing published yet.' },
 ]
 
 export default function MarketerList() {
@@ -48,7 +48,7 @@ export default function MarketerList() {
         <div>
           <h1>Marketing submissions</h1>
           <p className="muted">
-            Check content with the AI before sending it to compliance. Fix what you can, explain what you leave.
+            Check content with the AI, then send it to compliance.
           </p>
         </div>
         <Link to="/marketer/new" className="button primary">

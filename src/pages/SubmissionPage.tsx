@@ -164,10 +164,10 @@ export default function SubmissionPage() {
             <>
               <div className="alert info small">
                 {sub.status === 'draft'
-                  ? 'Edit the text here, or bring in your revised file. The AI checks it again against the same rules.'
+                  ? 'Edit the text or upload your revised file.'
                   : sub.status === 'approved'
-                    ? `v${sub.current_version} is approved. This becomes v${nextVersion}, which needs compliance review again before it can replace what's approved.`
-                    : `This becomes v${nextVersion}. v${sub.current_version} and the reviewer's comments stay in the history.`}
+                    ? `This becomes v${nextVersion} and needs review again.`
+                    : `This becomes v${nextVersion}.`}
               </div>
               <ContentInput
                 content={draftText}
@@ -208,12 +208,12 @@ export default function SubmissionPage() {
               <div className="spinner" />
               <div>
                 <strong>Checking against {ruleCount} rules…</strong>
-                <div className="muted small">Usually 5–15 seconds. Every quote the AI returns is verified against your text.</div>
+                <div className="muted small">Usually 5–15 seconds.</div>
               </div>
             </div>
           ) : !checked ? (
             <div className="not-checked">
-              <p>Not checked yet. Run the pre-check to catch common issues before compliance sees this.</p>
+              <p>Not checked yet.</p>
               {isDraft && (
                 <button className="button primary" onClick={() => runCheck(version.content)}>Run AI pre-check</button>
               )}
@@ -254,13 +254,12 @@ export default function SubmissionPage() {
             <div className="send-box">
               {!checked && (
                 <p className="muted small">
-                  You can send without the AI check (for example if it's unavailable), but compliance will start from scratch.
+                  Without the AI check, compliance reviews from scratch.
                 </p>
               )}
               {checked && openFlags.length > 0 && (
                 <p className="muted small">
-                  Or send it as is: for each flag you're leaving, add a note so the reviewer knows why
-                  ({openFlags.length - notesMissing.length} of {openFlags.length} noted).
+                  To send as is, add a reason to each flag ({openFlags.length - notesMissing.length} of {openFlags.length} done).
                 </p>
               )}
               {sendError && <div className="alert error small">{sendError}</div>}
@@ -286,7 +285,7 @@ function StatusBanner({ sub, justSent, latestDecision, onUpdate }: {
     return (
       <div className={`alert ${justSent ? 'success' : 'info'}`}>
         {justSent ? 'Sent to compliance. ' : ''}
-        v{sub.current_version} is with compliance{sentAt ? ` (sent ${timeAgo(sentAt)})` : ''}. It's locked until a reviewer responds.
+        v{sub.current_version} is with compliance{sentAt ? ` (sent ${timeAgo(sentAt)})` : ''}.
       </div>
     )
   }
@@ -296,7 +295,7 @@ function StatusBanner({ sub, justSent, latestDecision, onUpdate }: {
         <strong>{latestDecision.actor_name} requested changes</strong> on v{latestDecision.version_number}{' '}
         {timeAgo(latestDecision.created_at)}:
         <div className="quote-comment">“{latestDecision.comment}”</div>
-        Use <strong>Fix and re-check</strong> to upload a revised version: the AI re-checks it, then it goes back to compliance.
+        Use <strong>Fix and re-check</strong> to upload a revised version.
       </div>
     )
   }
@@ -307,8 +306,7 @@ function StatusBanner({ sub, justSent, latestDecision, onUpdate }: {
     return (
       <div className="alert info">
         v{sub.approved_version} was approved
-        {sub.published_version ? ` and v${sub.published_version} is live (published ${timeAgo(sub.published_at!)})` : ''}. This new version
-        (v{sub.current_version}) needs compliance review before it can be published.
+        {sub.published_version ? ` and v${sub.published_version} is live` : ''}. v{sub.current_version} needs review before it can be published.
       </div>
     )
   }
@@ -342,7 +340,6 @@ function ApprovedBanner({ sub, approval, onUpdate }: {
       <div className="alert success">
         <strong>Published</strong> {timeAgo(sub.published_at!)} by {sub.published_by}: v{sub.published_version} is live
         {publishedNote ? ` (${publishedNote})` : ''}. Approved by {approval.actor_name} {timeAgo(approval.created_at)}.
-        <div className="small">Editing creates a new version that needs compliance review before it replaces what's live.</div>
       </div>
     )
   }
@@ -350,7 +347,7 @@ function ApprovedBanner({ sub, approval, onUpdate }: {
     <div className="alert success publish-box">
       <div>
         <strong>Approved</strong> (v{sub.approved_version}) by {approval.actor_name} {timeAgo(approval.created_at)}. Publish it exactly as
-        shown, then mark it as published so the team knows it's live.
+        shown, then mark it as published.
       </div>
       <div className="publish-row">
         <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Where is it going live? (optional, e.g. Instagram, Dec 9 email send)" />
@@ -374,8 +371,7 @@ function RecheckResult({ r }: { r: { before: number; after: number; autoSent: bo
   return (
     <div className="alert warning small recheck-result">
       <strong>Re-check: {r.after} issue{r.after > 1 ? 's' : ''} still to fix</strong>{' '}
-      ({fewer ? `down from ${r.before}` : r.after === r.before ? `same as before` : `up from ${r.before}`}). Fix and upload again, or send it
-      with a note on each flag you're leaving as is.
+      ({fewer ? `down from ${r.before}` : r.after === r.before ? `same as before` : `up from ${r.before}`}).
     </div>
   )
 }
@@ -388,7 +384,7 @@ function FlagSummary({ flags }: { flags: Flag[] }) {
   return (
     <span className="flag-summary">
       {counts.map(([s, n]) => (
-        <span key={s} className={`sev-pill sev-${s}`}>{n} {SEVERITY_LABELS[s].toLowerCase()}</span>
+        <span key={s} className={`sev-pill sev-${s}`}>{n} {SEVERITY_LABELS[s].replace(' priority', '').toLowerCase()}</span>
       ))}
     </span>
   )
