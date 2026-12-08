@@ -282,14 +282,8 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 
 /* Import (PDF / link) */
 .content-field { display: flex; flex-direction: column; gap: 8px; }
-.content-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .field-label { font-weight: 500; font-size: 14px; }
-.import-buttons { display: flex; gap: 8px; }
-.import-buttons label.button { cursor: pointer; }
 .button.disabled { opacity: 0.5; pointer-events: none; }
-.url-import { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
-.url-import input { flex: 1; min-width: 240px; padding: 6px 8px; font-size: 14px; }
-.url-import .hint { flex-basis: 100%; }
 .import-note { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 13px; }
 .import-warning { color: var(--medium); font-weight: 500; }
 .source-line { font-size: 12px; color: var(--muted); }
@@ -309,3 +303,17 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .modal-body > .form:first-child { margin-top: 14px; }
 .modal-footer { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--border); background: var(--bg); }
 .modal-footer .footer-note { margin-right: auto; font-size: 12px; color: var(--muted); }
+
+.source-tabs { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.source-tabs button { border: none; background: none; padding: 6px 14px; border-radius: 7px; font: inherit; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; }
+.source-tabs button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.source-tabs button:disabled { cursor: default; }
+.drop-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; padding: 20px; border: 2px dashed var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; text-align: center; }
+.drop-zone:hover, .drop-zone.dragging { border-color: var(--brand); background: var(--info-bg); }
+.drop-zone.busy { cursor: default; }
+.drop-title { font-weight: 500; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.drop-link { color: var(--brand); text-decoration: underline; }
+.spinner.small { width: 16px; height: 16px; border-width: 2px; }
+.url-import { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.url-row { display: flex; gap: 8px; }
+.url-row input { flex: 1; padding: 8px 10px; font-size: 14px; }

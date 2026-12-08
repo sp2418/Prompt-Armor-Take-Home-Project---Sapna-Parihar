@@ -35,7 +35,9 @@ export default function NewSubmission() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [source, setSource] = useState<Source | null>(null)
-  const [showUrl, setShowUrl] = useState(false)
+  // Where the content comes from. Imports land back in 'paste' so the marketer reviews the text.
+  const [mode, setMode] = useState<'paste' | 'pdf' | 'url'>('paste')
+  const [dragging, setDragging] = useState(false)
   const [url, setUrl] = useState('')
   const [importing, setImporting] = useState(false)
   const [importError, setImportError] = useState<string | null>(null)
@@ -44,7 +46,7 @@ export default function NewSubmission() {
     setContent(text)
     setSource(next)
     if (!title.trim() && suggestedTitle) setTitle(suggestedTitle.slice(0, 120))
-    setShowUrl(false)
+    setMode('paste')
   }
 
   function okToReplace() {
@@ -174,58 +176,87 @@ export default function NewSubmission() {
         </div>
 
         <div className="content-field">
-          <div className="content-head">
-            <span className="field-label">Content</span>
-            <div className="import-buttons">
-              <label className={`button small${importing ? ' disabled' : ''}`}>
-                Upload PDF
-                <input type="file" accept="application/pdf,.pdf" hidden disabled={importing}
-                  onChange={(e) => { onPdf(e.target.files?.[0]); e.target.value = '' }} />
-              </label>
-              <button className="button small" disabled={importing} onClick={() => setShowUrl((v) => !v)}>
-                Import from link
+          <span className="field-label">Content</span>
+          <div className="source-tabs" role="tablist" aria-label="How to add the content">
+            {([
+              ['paste', 'Paste text'],
+              ['pdf', 'Upload PDF'],
+              ['url', 'Import from link'],
+            ] as const).map(([m, label]) => (
+              <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? 'active' : ''} disabled={importing}
+                onClick={() => { setMode(m); setImportError(null) }}>
+                {label}
               </button>
-            </div>
+            ))}
           </div>
 
-          {showUrl && (
+          {mode === 'pdf' && (
+            <label
+              className={`drop-zone${dragging ? ' dragging' : ''}${importing ? ' busy' : ''}`}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => { e.preventDefault(); setDragging(false); onPdf(e.dataTransfer.files?.[0]) }}
+            >
+              <input type="file" accept="application/pdf,.pdf" hidden disabled={importing}
+                onChange={(e) => { onPdf(e.target.files?.[0]); e.target.value = '' }} />
+              {importing ? (
+                <span className="drop-title"><span className="spinner small" /> Reading the PDF…</span>
+              ) : (
+                <>
+                  <span className="drop-title">Drag a PDF here, or <span className="drop-link">choose a file</span></span>
+                  <span className="hint">The text is read in your browser; the file isn't uploaded. Up to 10 MB.</span>
+                </>
+              )}
+            </label>
+          )}
+          {mode === 'pdf' && !importing && (
+            <span className="hint">No PDF handy? <a href={SAMPLE_PDF} download>Download a sample PDF</a>, then drop it above.</span>
+          )}
+
+          {mode === 'url' && (
             <div className="url-import">
-              <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://partner-site.com/clearpath-review"
-                onKeyDown={(e) => e.key === 'Enter' && onUrl()} autoFocus />
-              <button className="button small primary" disabled={importing || !url.trim()} onClick={() => onUrl()}>
-                {importing ? 'Importing…' : 'Import'}
-              </button>
+              <div className="url-row">
+                <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://partner-site.com/clearpath-review"
+                  onKeyDown={(e) => e.key === 'Enter' && onUrl()} autoFocus aria-label="Web page link" />
+                <button className="button primary" disabled={importing || !url.trim()} onClick={() => onUrl()}>
+                  {importing ? 'Importing…' : 'Import'}
+                </button>
+              </div>
               <span className="hint">
                 Public pages only, e.g. an affiliate's review page. Pages behind a login can't be imported.
                 {!IS_LOCAL && (
-                  <> No link handy? <button className="link-button small" onClick={() => onUrl(window.location.origin + SAMPLE_PAGE)}>Try a sample partner page</button></>
+                  <> No link handy? <button className="link-button small" disabled={importing} onClick={() => onUrl(window.location.origin + SAMPLE_PAGE)}>Try a sample partner page</button></>
                 )}
               </span>
             </div>
           )}
 
-          {importing && <div className="muted small"><span className="spinner" /> Reading the {showUrl ? 'page' : 'PDF'}…</div>}
           {importError && <div className="alert error">{importError}</div>}
-          {source && (
-            <div className="alert info import-note">
-              <div>
-                Imported from {source.type === 'pdf' ? 'PDF' : 'web page'} <strong>{source.type === 'pdf' ? source.ref : source.detail}</strong>
-                {source.type === 'pdf' ? ` (${source.detail})` : ''}. <strong>Check the text below matches the original</strong>{' '}
-                before running the check: the AI checks this text only, not layout, images or text inside images.
-              </div>
-              {source.warnings.map((w) => <div key={w} className="import-warning">⚠ {w}</div>)}
-              {content.length > MAX && (
-                <div className="import-warning">⚠ The imported text is {content.length.toLocaleString()} characters; the limit is {MAX.toLocaleString()}. Trim it to the part being reviewed.</div>
-              )}
-              <button className="link-button small" onClick={() => setSource(null)}>Don't record the source</button>
-            </div>
-          )}
 
-          <textarea rows={12} value={content} onChange={(e) => setContent(e.target.value)}
-            placeholder="Paste the ad, email, landing page or affiliate copy here." aria-label="Content" />
+          {mode === 'paste' && (
+            <>
+              {source && (
+                <div className="alert info import-note">
+                  <div>
+                    Imported from {source.type === 'pdf' ? 'PDF' : 'web page'} <strong>{source.type === 'pdf' ? source.ref : source.detail}</strong>
+                    {source.type === 'pdf' ? ` (${source.detail})` : ''}. <strong>Check the text below matches the original</strong>{' '}
+                    before running the check: the AI checks this text only, not layout, images or text inside images.
+                  </div>
+                  {source.warnings.map((w) => <div key={w} className="import-warning">⚠ {w}</div>)}
+                  {content.length > MAX && (
+                    <div className="import-warning">⚠ The imported text is {content.length.toLocaleString()} characters; the limit is {MAX.toLocaleString()}. Trim it to the part being reviewed.</div>
+                  )}
+                  <button className="link-button small" onClick={() => setSource(null)}>Don't record the source</button>
+                </div>
+              )}
+              <textarea rows={12} value={content} onChange={(e) => setContent(e.target.value)}
+                placeholder="Paste the ad, email, landing page or affiliate copy here." aria-label="Content" />
+            </>
+          )}
           <span className={`hint ${content.length > MAX ? 'error-text' : ''}`}>
-            {content.length.toLocaleString()} / {MAX.toLocaleString()} characters · {ruleCount} active rules apply to {PRODUCT_LABELS[product].toLowerCase()} {CHANNEL_LABELS[channel].toLowerCase()}
-            {' · '}No PDF handy? <a href={SAMPLE_PDF} download>Download a sample PDF</a>
+            {content.length.toLocaleString()} / {MAX.toLocaleString()} characters
+            {mode !== 'paste' && content ? ' already entered (an import replaces it)' : ''} · {ruleCount} active rules apply to{' '}
+            {PRODUCT_LABELS[product].toLowerCase()} {CHANNEL_LABELS[channel].toLowerCase()}
           </span>
         </div>
 

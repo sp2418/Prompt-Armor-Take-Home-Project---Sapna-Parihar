@@ -374,3 +374,7 @@ A running record of what we built, why, and what we left out. Newest entries at 
 **Tested**
 - Open, Esc to close (page scrolling restored), × with typed text asks before discarding and keeps the text when you say no.
 - Adding a rule through the pop-up closes it and shows the rule in the list.
+- **Content source switcher:** in the New submission pop-up, "Upload PDF" and "Import from link" were small buttons beside the Content label, which read as side actions. Content now starts with a clear choice: **Paste text · Upload PDF · Import from link**.
+  - Upload PDF shows a drag-and-drop area, with "the file isn't uploaded" and a sample PDF link.
+  - Import from link shows the address field and Import button.
+  - After an import it switches back to Paste text with the extracted text and the "check this matches the original" note, so the marketer always reviews the text before saving.
