@@ -86,7 +86,7 @@ Things I assumed while building this, since I didn't have access to ClearPath's 
 **About the demo**
 - There are no logins. The switch at the top stands in for two different people.
 - The Impact page uses sample history and sample "before" numbers, so its numbers show how I'd measure throughput, not real results.
-- An AI check costs about 1–2 cents and takes a few seconds, which seemed fine for a team reviewing a few hundred items a month.
+- An AI check costs about 1–2 cents and takes a few seconds, which is small next to the cost of an extra review round.
 
 ## About the rules
 
