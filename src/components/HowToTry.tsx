@@ -12,7 +12,7 @@ const STEPS: { side: string; items: ReactNode[] }[] = [
     side: 'As the marketing team',
     items: [
       <>Open the <Link to="/marketer">Mortgage prequalification landing page</Link> (3 sentences, not checked yet) and click <b>Run AI pre-check</b>. Each flag shows the exact words, the rule, and a suggested fix.</>,
-      <>Click <b>Fix and re-check</b>, then <b>Fix with AI</b>. It leaves a <code>[FILL IN: …]</code> blank instead of making up the APR. Replace the whole blank, brackets included, with <b>6.25</b>, then click <b>Save and re-check</b>. If nothing is flagged, it goes to compliance automatically.</>,
+      <>Click <b>Fix and re-check</b>, then <b>Fix with AI</b>. Where a fact is missing, it leaves a <code>[FILL IN: …]</code> blank instead of making one up (there may be none, or a few). Replace each blank, brackets included: an APR with <b>6.25</b>, a date with <b>December 1, 2026</b>, an NMLS ID with <b>123456</b>. Then click <b>Save and re-check</b>. If nothing is flagged, it goes to compliance automatically.</>,
     ],
   },
   {
