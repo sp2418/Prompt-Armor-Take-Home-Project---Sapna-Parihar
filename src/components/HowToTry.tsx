@@ -11,16 +11,20 @@ const STEPS: { side: string; items: ReactNode[] }[] = [
   {
     side: 'As the marketing team',
     items: [
-      <>Open the <Link to="/marketer">Spring Debt Freedom Event flyer</Link> (a draft). Each AI flag shows the exact words, the rule they break, and a suggested fix.</>,
-      <>Click <b>Fix and re-check</b>, then <b>Fix with AI</b>. It rewrites the draft but leaves <code>[FILL IN: …]</code> blanks instead of making up rates or dates. Fill them in, then <b>Save and re-check</b>.</>,
-      <>Send it to compliance. You can leave a flag as is, but you have to say why.</>,
+      <>Open the <Link to="/marketer">Mortgage prequalification landing page</Link> (3 sentences, not checked yet) and click <b>Run AI pre-check</b>. Each flag shows the exact words, the rule, and a suggested fix.</>,
+      <>Click <b>Fix and re-check</b>, then <b>Fix with AI</b>. It leaves a <code>[FILL IN: …]</code> blank instead of making up the APR: type any number, then <b>Save and re-check</b>. If nothing is flagged, it goes to compliance automatically.</>,
     ],
   },
   {
     side: 'As the compliance team',
     items: [
-      <>The <Link to="/compliance">review queue</Link> is sorted riskiest first. Open the <b>BestCardsHub</b> review: it hides a note telling the AI reviewer to flag nothing, and the AI flags that note instead.</>,
-      <>Decide on each flag the marketer kept (<b>Accept reason</b> or <b>Needs a change</b>), try <b>Add an issue the AI missed</b>, then request changes or approve.</>,
+      <>In the <Link to="/compliance">review queue</Link>, open it and approve it. It's at the bottom of <b>Needs your review</b>: the queue puts the riskiest content first, and this one has no AI flags. The AI never approves anything; a person does.</>,
+    ],
+  },
+  {
+    side: 'If you have a few more minutes',
+    items: [
+      <>In the queue, open the <b>BestCardsHub</b> review: the partner hid a note telling the AI reviewer to flag nothing, and the AI flagged the note.</>,
       <>In the <Link to="/compliance/rules">Rulebook</Link>, click <b>Add custom rule</b>, then <b>Find suggestions</b>: rules suggested from issues compliance kept catching by hand.</>,
       <><Link to="/compliance/impact">Impact</Link> shows whether more is getting approved, and faster.</>,
     ],
@@ -45,7 +49,7 @@ export default function HowToTry({ onClose }: { onClose: () => void }) {
         <button className="modal-close" aria-label="Close" onClick={onClose}>×</button>
       </div>
       <p className="muted small">
-        About 5 minutes. Marketing checks content with AI before sending it; compliance makes every decision.
+        Marketing checks content with AI before sending it; compliance makes every decision. The first 3 steps take about 2 minutes.
         This panel stays open while you click around.
       </p>
       {STEPS.map((group) => (
