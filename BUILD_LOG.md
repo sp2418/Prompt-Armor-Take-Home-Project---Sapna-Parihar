@@ -613,3 +613,9 @@ A running record of what we built, why, and what we left out. Newest entries at 
 **Not covered (by design or time)**
 - RESPA § 8 referral payments, TCPA (calls and texts), state advertising laws.
 - Sources are primary, but the rulebook is still illustrative. In production, ClearPath's compliance team or counsel signs off on the wording.
+
+## Detail pass 1: labels people actually understand
+- Role switch: "Viewing as Marketing team / Compliance marketing team". Marketer subtitle: "...then send it to the compliance marketing team."
+- Status tags: "Draft" → **Not sent yet**; "Changes requested" → **Sent back for changes** (badges, the compliance filter tab, the review banner and the history timeline all match).
+- Group descriptions: Needs your action = "Not sent yet, or sent back for changes." (it now explains the two tags below it); Under review = "Waiting on the compliance team."; compliance Needs your review = "Items with exceptions first, then clean ones."
+- Names show the role in parentheses everywhere: "Priya Shah (Affiliate Manager)".

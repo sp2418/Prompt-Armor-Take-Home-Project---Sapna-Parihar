@@ -12,8 +12,8 @@ import type { Submission } from '../types'
 type View = 'all' | 'action' | 'review' | 'approved' | 'published'
 
 const VIEWS: { key: View; label: string; hint: string; statuses: DisplayStatus[]; empty: string }[] = [
-  { key: 'action', label: 'Needs your action', hint: 'Drafts and content sent back.', statuses: ['changes_requested', 'draft'], empty: 'Nothing needs your action. Nice.' },
-  { key: 'review', label: 'Under review', hint: 'With compliance.', statuses: ['in_review'], empty: 'Nothing is waiting on compliance.' },
+  { key: 'action', label: 'Needs your action', hint: 'Not sent yet, or sent back for changes.', statuses: ['changes_requested', 'draft'], empty: 'Nothing needs your action. Nice.' },
+  { key: 'review', label: 'Under review', hint: 'Waiting on the compliance team.', statuses: ['in_review'], empty: 'Nothing is waiting on compliance.' },
   { key: 'approved', label: 'Approved', hint: 'Ready to publish exactly as approved.', statuses: ['approved'], empty: 'Nothing approved and waiting to go live.' },
   { key: 'published', label: 'Published', hint: 'Live.', statuses: ['published'], empty: 'Nothing published yet.' },
 ]
@@ -48,7 +48,7 @@ export default function MarketerList() {
         <div>
           <h1>Marketing submissions</h1>
           <p className="muted">
-            Check content with the AI, then send it to compliance.
+            Check content with the AI, then send it to the compliance marketing team.
           </p>
         </div>
         <Link to="/marketer/new" className="button primary">
@@ -91,7 +91,7 @@ export default function MarketerList() {
                     <Link key={s.id} to={`/marketer/${s.id}`} className="row">
                       <div className="row-main">
                         <div className="row-title">{s.title}</div>
-                        <RowFacts s={s} />
+                        <RowFacts s={s} showRole />
                       </div>
                       <div className="row-side">
                         <StatusBadge status={displayStatus(s)} />

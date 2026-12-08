@@ -3,9 +3,9 @@
 import type { Status } from './types'
 
 export const STATUS_LABELS: Record<DisplayStatus, string> = {
-  draft: 'Draft',
+  draft: 'Not sent yet',
   in_review: 'In review',
-  changes_requested: 'Changes requested',
+  changes_requested: 'Sent back for changes',
   approved: 'Approved',
   published: 'Published',
 }

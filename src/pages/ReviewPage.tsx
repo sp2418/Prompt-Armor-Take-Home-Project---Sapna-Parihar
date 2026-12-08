@@ -145,7 +145,7 @@ export default function ReviewPage() {
       {!reviewing && lastDecision && (
         <div className={`alert ${sub.status === 'approved' ? 'success' : 'warning'}`}>
           {justDecided ? 'Decision saved. ' : ''}
-          <strong>{sub.status === 'approved' ? `Approved v${sub.approved_version}` : 'Changes requested'}</strong> by{' '}
+          <strong>{sub.status === 'approved' ? `Approved v${sub.approved_version}` : 'Sent back for changes'}</strong> by{' '}
           {lastDecision.actor_name} {timeAgo(lastDecision.created_at)}
           {lastDecision.comment && <div className="quote-comment">“{lastDecision.comment}”</div>}
           {sub.status === 'changes_requested' && <div>The marketer sees your comment and everything marked as needing a change.</div>}

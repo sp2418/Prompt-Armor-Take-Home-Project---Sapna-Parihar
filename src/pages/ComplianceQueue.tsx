@@ -2,7 +2,7 @@
 // - Needs your review: everything waiting on compliance. Exceptions (AI flags the marketer left as
 //   is, with a reason) or no AI check first, ordered by an internal risk score that isn't shown
 //   (the reasons behind it are); then clean pre-checks, oldest first.
-// - Changes requested, Approved, Published: what's already been decided.
+// - Sent back for changes, Approved, Published: what's already been decided.
 // "All" shows every section. Drafts never reach compliance, so they're not here.
 
 import { useEffect, useState } from 'react'
@@ -40,12 +40,12 @@ const VIEWS: {
 }[] = [
   {
     key: 'review', label: 'Needs your review', queue: true, sort: reviewOrder,
-    hint: 'Exceptions first, then clean pre-checks.',
+    hint: 'Items with exceptions first, then clean ones.',
     empty: 'Nothing waiting.',
     match: (s) => s.status === 'in_review',
   },
   {
-    key: 'sent_back', label: 'Changes requested', sort: latestFirst,
+    key: 'sent_back', label: 'Sent back for changes', sort: latestFirst,
     hint: 'Waiting on marketing to revise.',
     empty: 'Nothing is waiting on marketing.',
     match: (s) => displayStatus(s) === 'changes_requested',
@@ -135,7 +135,7 @@ export default function ComplianceQueue() {
                     <Link key={s.id} to={`/compliance/${s.id}`} className="row">
                       <div className="row-main">
                         <div className="row-title">{s.title}</div>
-                        <RowFacts s={s} />
+                        <RowFacts s={s} showRole />
                       </div>
                       <div className="row-side">
                         <StatusBadge status={displayStatus(s)} />

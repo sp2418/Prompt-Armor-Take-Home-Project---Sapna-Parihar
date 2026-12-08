@@ -23,7 +23,7 @@ interface Event {
 const LABELS: Record<Event['kind'], (v: number) => string> = {
   created: (v) => (v === 1 ? 'v1 created' : `v${v} created`),
   submitted: (v) => `v${v} sent to compliance`,
-  changes_requested: (v) => `Changes requested on v${v}`,
+  changes_requested: (v) => `v${v} sent back for changes`,
   approved: (v) => `v${v} approved`,
   published: (v) => `v${v} published`,
 }
@@ -119,7 +119,7 @@ function OldVersion({ sub, version, previous, onClose }: {
         <>
           Read-only. Created {timeAgo(version.created_at)}
           {version.submitted_at ? `, sent ${timeAgo(version.submitted_at)}` : ', not sent'}
-          {outcome ? `. ${outcome.action === 'approved' ? 'Approved' : 'Changes requested'} by ${outcome.actor_name}.` : '.'}
+          {outcome ? `. ${outcome.action === 'approved' ? 'Approved' : 'Sent back for changes'} by ${outcome.actor_name}.` : '.'}
         </>
       }
       onClose={onClose}

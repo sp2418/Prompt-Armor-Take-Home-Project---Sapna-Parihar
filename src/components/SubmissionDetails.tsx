@@ -23,7 +23,7 @@ export default function SubmissionDetails({ sub, version, showSent }: {
       <Item label="Channel">{CHANNEL_LABELS[sub.channel]}</Item>
       {sub.partner_name && <Item label="Affiliate partner">{sub.partner_name}</Item>}
       <Item label="Submitted by">
-        {sub.submitted_by} <span className="muted">· {sub.submitter_role}</span>
+        {sub.submitted_by} <span className="muted">({sub.submitter_role})</span>
       </Item>
       {showSent && version.submitted_at && <Item label="Sent to compliance">{timeAgo(version.submitted_at)}</Item>}
       {source && <Item label="Source">{source}</Item>}

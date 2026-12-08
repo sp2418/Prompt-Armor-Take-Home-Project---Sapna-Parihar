@@ -45,10 +45,10 @@ export default function App() {
         <div className="role-switch" role="tablist" aria-label="View as">
           <span className="role-label">Viewing as</span>
           <NavLink to="/marketer" className={() => (role === 'marketer' ? 'active' : '')}>
-            Marketing
+            Marketing team
           </NavLink>
           <NavLink to="/compliance" className={() => (role === 'compliance' ? 'active' : '')}>
-            Compliance
+            Compliance marketing team
           </NavLink>
         </div>
 
