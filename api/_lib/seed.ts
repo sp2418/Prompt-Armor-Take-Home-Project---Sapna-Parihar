@@ -11,6 +11,8 @@ export type Status = 'draft' | 'in_review' | 'changes_requested' | 'approved'
 export interface SeedVersion {
   content: string
   createdHoursAgo: number
+  /** Set when the content was imported from a partner's web page. */
+  sourceUrl?: string
   submittedHoursAgo?: number
 }
 
@@ -51,6 +53,7 @@ export const SEED: SeedSample[] = [
       {
         createdHoursAgo: 5,
         submittedHoursAgo: 4,
+        sourceUrl: 'https://bestcardshub.example/reviews/clearpath-rewards-card',
         content: `Our Honest Review of the ClearPath Rewards Card
 
 We've tested dozens of cards, and the ClearPath Rewards Card is hands down the best rewards card on the market. Enjoy 0% intro APR on purchases and earn 3% cash back on dining.

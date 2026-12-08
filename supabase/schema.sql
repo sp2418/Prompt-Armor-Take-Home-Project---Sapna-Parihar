@@ -34,6 +34,8 @@ create table versions (
   checked_at      timestamptz,
   check_model     text,
   rules_version   text,
+  source_type     text not null default 'typed' check (source_type in ('typed', 'pdf', 'url')),
+  source_ref      text,                   -- file name or URL the content was imported from
   submitted_at    timestamptz,            -- when this version was sent to compliance
   created_at      timestamptz not null default now(),
   unique (submission_id, version_number)

@@ -68,6 +68,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         checked_at: checked ? hoursAgo(v.createdHoursAgo - 0.05) : null,
         check_model: checked?.model ?? null,
         rules_version: checked?.rulesVersion ?? null,
+        // Every row sets these: a batch insert fills keys missing from some rows with null.
+        source_type: v.sourceUrl ? 'url' : 'typed',
+        source_ref: v.sourceUrl ?? null,
       })
       // If a reviewer already sent this version back, treat its flags as confirmed.
       const sentBack = s.decisions.some((d) => d.versionNumber === versionNumber && d.action === 'changes_requested')

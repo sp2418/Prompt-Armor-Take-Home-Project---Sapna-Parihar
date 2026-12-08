@@ -12,6 +12,7 @@ import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS, rulesFor } from '../ru
 import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
+import SourceTag from '../components/SourceTag'
 
 const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
@@ -129,6 +130,7 @@ export default function SubmissionPage() {
             <span>{CHANNEL_LABELS[sub.channel]}</span>
             {sub.partner_name && <span>Partner: {sub.partner_name}</span>}
             <span>{sub.submitted_by}, {sub.submitter_role}</span>
+            <SourceTag version={version} />
           </div>
         </div>
       </div>

@@ -37,6 +37,7 @@ export const api = {
     submittedBy: string
     submitterRole: string
     partnerName?: string
+    source?: { type: 'pdf' | 'url'; ref: string }
   }) => request<{ id: string }>('/api/submissions', { method: 'POST', body: JSON.stringify(input) }),
 
   /** Saves the edit and runs the AI check. If the AI fails, the edit is still saved. */

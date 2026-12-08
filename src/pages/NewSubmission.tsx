@@ -1,13 +1,25 @@
 // Create a draft. On save we go straight to the submission page and start the AI check.
+// Content can be pasted, extracted from a PDF (in the browser), or imported from a public web page.
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api } from '../api'
+import { api, request } from '../api'
+import { extractPdfText } from '../importPdf'
 import { CHANNEL_LABELS, PRODUCT_LABELS, rulesFor, type Channel, type Product } from '../rules'
 import { MARKETERS } from '../format'
 import { useRules } from '../useRules'
 
 const MAX = 8000
+const SAMPLE_PDF = '/samples/clearpath-balance-transfer-email.pdf'
+const SAMPLE_PAGE = '/samples/partner-review.html'
+const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+
+interface Source {
+  type: 'pdf' | 'url'
+  ref: string
+  detail: string
+  warnings: string[]
+}
 
 export default function NewSubmission() {
   const { rules: allRules } = useRules()
@@ -20,6 +32,57 @@ export default function NewSubmission() {
   const [content, setContent] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [source, setSource] = useState<Source | null>(null)
+  const [showUrl, setShowUrl] = useState(false)
+  const [url, setUrl] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [importError, setImportError] = useState<string | null>(null)
+
+  function applyImport(text: string, next: Source, suggestedTitle: string) {
+    setContent(text)
+    setSource(next)
+    if (!title.trim() && suggestedTitle) setTitle(suggestedTitle.slice(0, 120))
+    setShowUrl(false)
+  }
+
+  function okToReplace() {
+    return !content.trim() || confirm('Replace the current content with the imported text?')
+  }
+
+  async function onPdf(file: File | undefined) {
+    if (!file || !okToReplace()) return
+    setImporting(true)
+    setImportError(null)
+    try {
+      const pdf = await extractPdfText(file)
+      applyImport(
+        pdf.text,
+        { type: 'pdf', ref: file.name, detail: `${pdf.pages} page${pdf.pages > 1 ? 's' : ''}`, warnings: pdf.warnings },
+        file.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' '),
+      )
+    } catch (e) {
+      setImportError((e as Error).message)
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  async function onUrl(link = url) {
+    if (!link.trim() || !okToReplace()) return
+    setImporting(true)
+    setImportError(null)
+    try {
+      const page = await request<{ url: string; title: string; text: string; warnings: string[] }>('/api/import-url', {
+        method: 'POST',
+        body: JSON.stringify({ url: link }),
+      })
+      applyImport(page.text, { type: 'url', ref: page.url, detail: new URL(page.url).hostname, warnings: page.warnings }, page.title)
+    } catch (e) {
+      setImportError((e as Error).message)
+    } finally {
+      setImporting(false)
+    }
+  }
 
   const ruleCount = rulesFor(product, channel, allRules).length
   const canSave = title.trim() && content.trim() && content.length <= MAX && (channel !== 'affiliate' || partnerName.trim())
@@ -37,6 +100,7 @@ export default function NewSubmission() {
         submittedBy: person.name,
         submitterRole: person.role,
         partnerName: channel === 'affiliate' ? partnerName : undefined,
+        source: source ? { type: source.type, ref: source.ref } : undefined,
       })
       navigate(`/marketer/${id}?check=1`)
     } catch (e) {
@@ -48,7 +112,10 @@ export default function NewSubmission() {
   return (
     <div className="narrow">
       <h1>New submission</h1>
-      <p className="muted">Paste the copy exactly as it will appear. The AI checks it against the rules for its product and channel.</p>
+      <p className="muted">
+        Paste the copy exactly as it will appear, or import it from a PDF or a web page. The AI checks it against the active
+        rules for its product and channel.
+      </p>
 
       <div className="form">
         <label>
@@ -92,13 +159,61 @@ export default function NewSubmission() {
           </label>
         </div>
 
-        <label>
-          Content
-          <textarea rows={12} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Paste the ad, email, landing page or affiliate copy here." />
+        <div className="content-field">
+          <div className="content-head">
+            <span className="field-label">Content</span>
+            <div className="import-buttons">
+              <label className={`button small${importing ? ' disabled' : ''}`}>
+                Upload PDF
+                <input type="file" accept="application/pdf,.pdf" hidden disabled={importing}
+                  onChange={(e) => { onPdf(e.target.files?.[0]); e.target.value = '' }} />
+              </label>
+              <button className="button small" disabled={importing} onClick={() => setShowUrl((v) => !v)}>
+                Import from link
+              </button>
+            </div>
+          </div>
+
+          {showUrl && (
+            <div className="url-import">
+              <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://partner-site.com/clearpath-review"
+                onKeyDown={(e) => e.key === 'Enter' && onUrl()} autoFocus />
+              <button className="button small primary" disabled={importing || !url.trim()} onClick={() => onUrl()}>
+                {importing ? 'Importing…' : 'Import'}
+              </button>
+              <span className="hint">
+                Public pages only, e.g. an affiliate's review page. Pages behind a login can't be imported.
+                {!IS_LOCAL && (
+                  <> No link handy? <button className="link-button small" onClick={() => onUrl(window.location.origin + SAMPLE_PAGE)}>Try a sample partner page</button></>
+                )}
+              </span>
+            </div>
+          )}
+
+          {importing && <div className="muted small"><span className="spinner" /> Reading the {showUrl ? 'page' : 'PDF'}…</div>}
+          {importError && <div className="alert error">{importError}</div>}
+          {source && (
+            <div className="alert info import-note">
+              <div>
+                Imported from {source.type === 'pdf' ? 'PDF' : 'web page'} <strong>{source.type === 'pdf' ? source.ref : source.detail}</strong>
+                {source.type === 'pdf' ? ` (${source.detail})` : ''}. <strong>Check the text below matches the original</strong>{' '}
+                before running the check: the AI checks this text only, not layout, images or text inside images.
+              </div>
+              {source.warnings.map((w) => <div key={w} className="import-warning">⚠ {w}</div>)}
+              {content.length > MAX && (
+                <div className="import-warning">⚠ The imported text is {content.length.toLocaleString()} characters; the limit is {MAX.toLocaleString()}. Trim it to the part being reviewed.</div>
+              )}
+              <button className="link-button small" onClick={() => setSource(null)}>Don't record the source</button>
+            </div>
+          )}
+
+          <textarea rows={12} value={content} onChange={(e) => setContent(e.target.value)}
+            placeholder="Paste the ad, email, landing page or affiliate copy here." aria-label="Content" />
           <span className={`hint ${content.length > MAX ? 'error-text' : ''}`}>
-            {content.length.toLocaleString()} / {MAX.toLocaleString()} characters · {ruleCount} rules apply to {PRODUCT_LABELS[product].toLowerCase()} {CHANNEL_LABELS[channel].toLowerCase()}
+            {content.length.toLocaleString()} / {MAX.toLocaleString()} characters · {ruleCount} active rules apply to {PRODUCT_LABELS[product].toLowerCase()} {CHANNEL_LABELS[channel].toLowerCase()}
+            {' · '}No PDF handy? <a href={SAMPLE_PDF} download>Download a sample PDF</a>
           </span>
-        </label>
+        </div>
 
         {error && <div className="alert error">{error}</div>}
 

@@ -31,6 +31,9 @@ export interface Version {
   checked_at: string | null
   check_model: string | null
   rules_version: string | null
+  /** Where the content came from: typed/pasted, or imported from a PDF or a web page. */
+  source_type?: 'typed' | 'pdf' | 'url'
+  source_ref?: string | null
   submitted_at: string | null
   created_at: string
   flags: Flag[]

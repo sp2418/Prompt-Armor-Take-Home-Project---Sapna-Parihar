@@ -14,6 +14,7 @@ import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS, applicableRules, rules
 import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
+import SourceTag from '../components/SourceTag'
 
 const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
@@ -130,6 +131,7 @@ export default function ReviewPage() {
             {sub.partner_name && <span>Partner: {sub.partner_name}</span>}
             <span>From {sub.submitted_by}, {sub.submitter_role}</span>
             {version.submitted_at && <span>Sent {timeAgo(version.submitted_at)}</span>}
+            <SourceTag version={version} />
           </div>
         </div>
         <div className={`risk-score big risk-${sub.risk_score >= 40 ? 'high' : sub.risk_score >= 15 ? 'medium' : 'low'}`}>
