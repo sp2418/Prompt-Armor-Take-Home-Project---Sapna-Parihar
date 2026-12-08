@@ -1,7 +1,8 @@
 // The Compliance Rulebook.
-// - Active rules (in priority order) are what the AI pre-check evaluates.
+// - Active rules are what the AI pre-check evaluates. Rules are listed by priority
+//   (High, Medium, Low); there's no separate ranking.
 // - The library holds every other rule, off by default; one click turns a rule on.
-// - Compliance can reorder, pin to top, filter, and add custom rules.
+// - Compliance can filter, turn rules on and off, and add custom rules.
 // Reads the same rulebook the server builds the AI's instructions from, so it can't drift.
 
 import { useState } from 'react'
@@ -14,6 +15,7 @@ import {
   SEVERITY_HINTS,
   SEVERITY_LABELS,
   appliesTo,
+  byPriority,
   rulesFor,
   scopeLabel,
   type Channel,
@@ -33,7 +35,7 @@ const DETECTS_LABELS: Record<Rule['detects'], string> = {
 type StatusFilter = '' | 'active' | 'inactive'
 
 export default function RulesPage() {
-  const { rules, version, editable } = useRules()
+  const { rules, version, editable, loaded } = useRules()
   const [params, setParams] = useSearchParams()
   const product = (params.get('product') ?? '') as Product | 'global' | ''
   const channel = (params.get('channel') ?? '') as Channel | ''
@@ -43,7 +45,7 @@ export default function RulesPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const active = rules.filter((r) => r.isActive)
+  const active = rules.filter((r) => r.isActive).sort(byPriority)
   const filtering = Boolean(product || channel || status)
 
   const matches = (r: Rule) =>
@@ -51,7 +53,7 @@ export default function RulesPage() {
       (product === 'global' ? r.productScope.length === 0 : !r.productScope.length || r.productScope.includes(product))) &&
     (!channel || !r.channels.length || r.channels.includes(channel))
   const shownActive = status === 'inactive' ? [] : active.filter(matches)
-  const shownLibrary = status === 'active' ? [] : rules.filter((r) => !r.isActive && matches(r))
+  const shownLibrary = status === 'active' ? [] : rules.filter((r) => !r.isActive && matches(r)).sort(byPriority)
   const itemCount =
     product && product !== 'global' && channel ? rulesFor(product, channel, rules).length : null
 
@@ -74,7 +76,7 @@ export default function RulesPage() {
     }
   }
 
-  const rowProps = { busy: busy || !editable, canMove: !filtering, run }
+  const rowProps = { busy: busy || !editable, run }
 
   return (
     <>
@@ -99,11 +101,11 @@ export default function RulesPage() {
 
       <div className="rulebook-summary">
         <div className="rulebook-counts">
-          <strong>{active.length} active priority rules</strong> <span className="dot">•</span> {rules.length} total rules
+          <strong>{active.length} active rules</strong> <span className="dot">•</span> {rules.length} total rules
           in library
         </div>
         <p>
-          Only <strong>active</strong> rules are evaluated during the AI pre-check, in priority order. Keeping the active
+          Only <strong>active</strong> rules are evaluated during the AI pre-check. Keeping the active
           list short keeps checks fast and flags low-noise. Rules in the library stay available: turn one on with one
           click, and reviewers can still flag any library rule by hand.
         </p>
@@ -113,7 +115,7 @@ export default function RulesPage() {
         </span>
       </div>
 
-      {!editable && (
+      {loaded && !editable && (
         <div className="alert warning">
           The rulebook table isn't set up in the database yet, so this shows the default rulebook read-only.
         </div>
@@ -151,10 +153,8 @@ export default function RulesPage() {
               <strong>{PRODUCT_LABELS[product as Product]} · {CHANNEL_LABELS[channel as Channel]}:</strong> the AI checks{' '}
               <strong>{itemCount} active rules</strong> plus the safeguard below.
             </>
-          ) : filtering ? (
-            <>Clear the filters to reorder rules.</>
           ) : (
-            <>Use ↑ ↓ to change priority. Pick a product and channel to see what one item is checked against.</>
+            <>Pick a product and channel to see what one item is checked against.</>
           )}
           {filtering && (
             <button className="link-button small clear-filters" onClick={() => setParams(from ? { from } : {}, { replace: true })}>
@@ -167,11 +167,10 @@ export default function RulesPage() {
       {status !== 'inactive' && (
         <section className="rule-section">
           <h2>
-            Active — evaluated in this order <span className="muted">({shownActive.length})</span>
+            Active: checked by the AI <span className="muted">({shownActive.length})</span>
           </h2>
           {SAFEGUARD_RULES.filter((r) => !product || !channel || appliesTo(r, product as Product, channel as Channel)).map((r) => (
             <div key={r.id} className="rule-row safeguard">
-              <span className="rank">★</span>
               <div className="rule-main">
                 <div className="rule-title-line">
                   <strong>{r.title}</strong>
@@ -183,7 +182,7 @@ export default function RulesPage() {
             </div>
           ))}
           {shownActive.map((r) => (
-            <RuleRow key={r.id} rule={r} groupIndex={active.indexOf(r)} groupSize={active.length} {...rowProps} />
+            <RuleRow key={r.id} rule={r} {...rowProps} />
           ))}
           {shownActive.length === 0 && <p className="muted small">No active rules match these filters.</p>}
         </section>
@@ -192,12 +191,9 @@ export default function RulesPage() {
       {status !== 'active' && (
         <section className="rule-section">
           <h2>
-            Library — not in the AI pre-check <span className="muted">({shownLibrary.length})</span>
+            Library: not in the AI pre-check <span className="muted">({shownLibrary.length})</span>
           </h2>
-          {shownLibrary.map((r) => {
-            const lib = rules.filter((x) => !x.isActive)
-            return <RuleRow key={r.id} rule={r} groupIndex={lib.indexOf(r)} groupSize={lib.length} {...rowProps} />
-          })}
+          {shownLibrary.map((r) => <RuleRow key={r.id} rule={r} {...rowProps} />)}
           {shownLibrary.length === 0 && <p className="muted small">No library rules match these filters.</p>}
         </section>
       )}
@@ -212,17 +208,13 @@ export default function RulesPage() {
   )
 }
 
-function RuleRow({ rule: r, groupIndex, groupSize, busy, canMove, run }: {
+function RuleRow({ rule: r, busy, run }: {
   rule: Rule
-  groupIndex: number
-  groupSize: number
   busy: boolean
-  canMove: boolean
   run: (fn: () => Promise<RuleSet>) => void
 }) {
   return (
     <div className={`rule-row${r.isActive ? '' : ' inactive'}`}>
-      <span className="rank" title="Priority rank">{r.isActive ? `#${groupIndex + 1}` : '–'}</span>
       <div className="rule-main">
         <div className="rule-title-line">
           <strong>{r.title}</strong>
@@ -259,17 +251,6 @@ function RuleRow({ rule: r, groupIndex, groupSize, busy, canMove, run }: {
           <span className="slider" />
           <span className="switch-label">{r.isActive ? 'Active' : 'Off'}</span>
         </label>
-        <div className="move-buttons">
-          <button className="icon-button" title="Move up" disabled={busy || !canMove || groupIndex === 0}
-            onClick={() => run(() => rulesApi.move(r.id, 'up'))}>↑</button>
-          <button className="icon-button" title="Move down" disabled={busy || !canMove || groupIndex === groupSize - 1}
-            onClick={() => run(() => rulesApi.move(r.id, 'down'))}>↓</button>
-        </div>
-        {!(r.isActive && groupIndex === 0) && (
-          <button className="link-button small" disabled={busy} onClick={() => run(() => rulesApi.pin(r.id))}>
-            Pin to top
-          </button>
-        )}
       </div>
     </div>
   )

@@ -1,10 +1,8 @@
-// GET   /api/rules   The rulebook (every rule, in priority order) and its version.
+// GET   /api/rules   The rulebook (every rule) and its version. Rules are shown by priority level, not ranked.
 // POST  /api/rules   Add a custom rule.
 //   { title, authority?, productScope[], channels[], severity, description, exampleViolation?, whyItMatters?, detects, isActive }
 // PATCH /api/rules   Change the rulebook:
 //   { action: "toggle", id, isActive }       turn a rule on or off
-//   { action: "move",   id, direction: "up" | "down" }   swap with the next rule in the same list (active or library)
-//   { action: "pin",    id }                  make it priority #1 (and active)
 //
 // Rules are never deleted: past flags point to them. Rule text goes into the AI's instructions,
 // so lengths are capped.
@@ -44,7 +42,7 @@ async function save(res: VercelResponse, before: Rule[], after: Rule[]) {
 }
 
 async function change(req: VercelRequest, res: VercelResponse, rules: Rule[]) {
-  const { action, id, isActive, direction } = req.body ?? {}
+  const { action, id, isActive } = req.body ?? {}
   const rule = rules.find((r) => r.id === id)
   if (!rule) return res.status(404).json({ error: 'Rule not found' })
   const order = [...rules]
@@ -52,22 +50,6 @@ async function change(req: VercelRequest, res: VercelResponse, rules: Rule[]) {
   if (action === 'toggle') {
     if (typeof isActive !== 'boolean') return res.status(400).json({ error: 'isActive must be true or false' })
     return save(res, rules, order.map((r) => (r.id === id ? { ...r, isActive } : r)))
-  }
-
-  if (action === 'move') {
-    if (direction !== 'up' && direction !== 'down') return res.status(400).json({ error: 'direction must be up or down' })
-    const group = order.filter((r) => r.isActive === rule.isActive) // move within the active list or within the library
-    const gi = group.findIndex((r) => r.id === id)
-    const neighbor = group[direction === 'up' ? gi - 1 : gi + 1]
-    if (!neighbor) return res.status(200).json(await loadRulebook()) // already at the edge
-    const a = order.findIndex((r) => r.id === id)
-    const b = order.findIndex((r) => r.id === neighbor.id)
-    ;[order[a], order[b]] = [order[b], order[a]]
-    return save(res, rules, order)
-  }
-
-  if (action === 'pin') {
-    return save(res, rules, [{ ...rule, isActive: true }, ...order.filter((r) => r.id !== id)])
   }
 
   return res.status(400).json({ error: 'Unknown action' })

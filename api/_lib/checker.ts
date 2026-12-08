@@ -74,7 +74,7 @@ export function systemPrompt(rules: Rule[]): string {
 
 A marketer is about to send content to the compliance team. Your job is to point out likely problems early, with a concrete fix, so the content arrives cleaner. You do not approve anything; a human compliance reviewer makes every decision.
 
-Check the content ONLY against these rules, listed in priority order (1 = most important). Use the rule ID in "rule_id":
+Check the content ONLY against these rules, listed from highest to lowest priority. Use the rule ID in "rule_id":
 ${ruleText}
 
 How to report flags:

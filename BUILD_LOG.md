@@ -510,3 +510,19 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - Ranking still matters inside "Needs your review", so the score stays as the sort order and the reasons explain it.
 - **Filter tabs on the compliance side too** (later), matching the marketing list: **All · Needs your review · Ready to go · Changes requested · Approved · Published**, each with a count. "Needs your review" turns amber when something's waiting. "All" shows every section; the chosen tab is kept in the address (`?view=ready`). This replaces the "Recently decided" list (last 5 only): reviewers can now find anything they've sent back, approved or seen go live. Drafts never reach compliance, so they're not listed.
 - **"Ready to go" merged into "Needs your review"** (later): one list of everything waiting on compliance. Items with exceptions (or no AI check) come first, most important first; then clean pre-checks, oldest first, still marked with the green "Clean pre-check" badge. Every item needs a person's approval anyway, so splitting them into two tabs suggested a difference in workflow that isn't there. Tabs are now: All · Needs your review · Changes requested · Approved · Published.
+
+## Rulebook: priority levels only, no ranking
+
+**What we built**
+- Removed the rank numbers (#1–#10), the ↑ ↓ buttons and "Pin to top" from the Compliance Rulebook. Rules are now listed by priority: **High, then Medium, then Low**, in both the Active and Library sections. The on/off switch is unchanged.
+- The AI's instructions list active rules from highest to lowest priority (was "1 = most important" by rank).
+- The reviewer's "add an issue" rule picker follows the same order.
+- The stored `priority_rank` column stays as the library's default order (it only breaks ties within a level). The move and pin API actions were removed.
+- Fixed a flash of "rulebook is read-only" while the page loads: the warning now only shows once the server has answered.
+
+**Why**
+- Every rule already says how serious it is (High / Medium / Low). A second ranking scale made rule #7 (Medium) look more important than #9 (High), so reviewers had two answers to "what matters most".
+- Ranking also did little in practice: every active rule is checked regardless of position. What matters is **which rules are on**, and the switch covers that.
+
+**Left out**
+- Re-running the AI on the samples for the reordered prompt. Only the order of the same rules changed, so the saved results still match what the checker would find.

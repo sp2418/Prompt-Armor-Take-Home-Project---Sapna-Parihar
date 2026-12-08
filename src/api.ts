@@ -112,6 +112,4 @@ const patchRules = (body: object) => request<RuleSet>('/api/rules', { method: 'P
 export const rulesApi = {
   create: (rule: NewRule) => request<RuleSet>('/api/rules', { method: 'POST', body: JSON.stringify(rule) }),
   toggle: (id: string, isActive: boolean) => patchRules({ action: 'toggle', id, isActive }),
-  move: (id: string, direction: 'up' | 'down') => patchRules({ action: 'move', id, direction }),
-  pin: (id: string) => patchRules({ action: 'pin', id }),
 }

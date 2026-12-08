@@ -57,6 +57,7 @@ export interface Rule {
   channels: Channel[]
   severity: Severity
   /** 1 = highest priority. Active rules are sent to the AI in this order. */
+  /** Position in the default library (stored, not shown). Only breaks ties within a priority level. */
   priorityRank: number
   /** Only active rules are evaluated by the AI pre-check. */
   isActive: boolean
@@ -462,16 +463,19 @@ export function appliesTo(r: Rule, product: Product, channel: Channel): boolean 
   )
 }
 
-/** Rules the AI pre-check evaluates for this product + channel: active only, in priority order. */
+/** Sort order for rules everywhere: High, then Medium, then Low priority. */
+export function byPriority(a: Rule, b: Rule): number {
+  return SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.priorityRank - b.priorityRank
+}
+
+/** Rules the AI pre-check evaluates for this product + channel: active only, highest priority first. */
 export function rulesFor(product: Product, channel: Channel, rulebook: Rule[] = RULE_LIBRARY): Rule[] {
-  return rulebook
-    .filter((r) => r.isActive && appliesTo(r, product, channel))
-    .sort((a, b) => a.priorityRank - b.priorityRank)
+  return rulebook.filter((r) => r.isActive && appliesTo(r, product, channel)).sort(byPriority)
 }
 
 /** Every rule that legally applies (active or not), for reviewers flagging by hand. */
 export function applicableRules(product: Product, channel: Channel, rulebook: Rule[] = RULE_LIBRARY): Rule[] {
-  return [...SAFEGUARD_RULES, ...rulebook.filter((r) => appliesTo(r, product, channel)).sort((a, b) => a.priorityRank - b.priorityRank)]
+  return [...SAFEGUARD_RULES, ...rulebook.filter((r) => appliesTo(r, product, channel)).sort(byPriority)]
 }
 
 export function scopeLabel(r: Rule): string {

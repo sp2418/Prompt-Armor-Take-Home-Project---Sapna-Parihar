@@ -10,16 +10,18 @@ export interface RuleSet {
   version: string
   /** False if the database table isn't set up: the defaults are shown read-only. */
   editable: boolean
+  /** False until the server has answered (the defaults are shown meanwhile). */
+  loaded?: boolean
 }
 
-const fallback: RuleSet = { rules: RULE_LIBRARY, version: RULES_VERSION, editable: false }
+const fallback: RuleSet = { rules: RULE_LIBRARY, version: RULES_VERSION, editable: false, loaded: false }
 let current: RuleSet | null = null
 let loading: Promise<void> | null = null
 const listeners = new Set<(s: RuleSet) => void>()
 
 export function setRuleSet(next: RuleSet) {
-  current = next
-  listeners.forEach((l) => l(next))
+  current = { ...next, loaded: true }
+  listeners.forEach((l) => l(current!))
 }
 
 function load() {

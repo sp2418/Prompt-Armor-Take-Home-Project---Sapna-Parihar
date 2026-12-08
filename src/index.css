@@ -256,7 +256,6 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .rule-row.inactive { background: var(--bg); }
 .rule-row.inactive .rule-main { opacity: 0.75; }
 .rule-row.safeguard { border-style: dashed; }
-.rank { flex: none; width: 34px; font-weight: 700; font-size: 14px; color: var(--muted); padding-top: 1px; }
 .rule-main { flex: 1; min-width: 0; }
 .rule-title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rule-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -266,7 +265,6 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .rule-why { margin-top: 6px; font-size: 13px; }
 .rule-why summary { cursor: pointer; color: var(--brand); font-size: 12px; }
 .rule-controls { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.move-buttons { display: flex; gap: 4px; }
 .icon-button { width: 28px; height: 26px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer; font-size: 13px; }
 .icon-button:disabled { opacity: 0.35; cursor: default; }
 .switch { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
