@@ -430,3 +430,4 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out**
 - A side-by-side "what changed since the last check" view. That's part of Step 6's version diff.
+- The AI pre-check panel stays fully visible while revising. It used to fade out, but marketers need the flags and suggested fixes in view while they rewrite.

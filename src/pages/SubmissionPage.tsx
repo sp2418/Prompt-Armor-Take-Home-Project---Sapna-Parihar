@@ -207,7 +207,7 @@ export default function SubmissionPage() {
         </section>
 
         {/* Right: AI flags and sending */}
-        <section className={`panel flags-panel${editing && !checking ? ' stale' : ''}`}>
+        <section className="panel flags-panel">
           <div className="panel-head">
             <h2>AI pre-check</h2>
             {checked && !checking && <FlagSummary flags={flags} />}
