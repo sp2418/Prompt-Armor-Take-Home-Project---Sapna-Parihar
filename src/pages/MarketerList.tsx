@@ -1,6 +1,7 @@
 // The marketing team's list. Filter tabs: everything, what needs their action, what's with
 // compliance, what's approved and ready to go live, and what's already published.
 
+import Loading from '../components/Loading'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
@@ -57,7 +58,7 @@ export default function MarketerList() {
       </div>
 
       {error && <div className="alert error">Couldn't load submissions: {error}</div>}
-      {!items && !error && <p className="muted">Loading…</p>}
+      {!items && !error && <Loading />}
 
       {items && (
         <>

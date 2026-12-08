@@ -5,6 +5,7 @@
 // - Sent back for changes, Approved, Published: what's already been decided.
 // "All" shows every section. Drafts never reach compliance, so they're not here.
 
+import Loading from '../components/Loading'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
@@ -91,7 +92,7 @@ export default function ComplianceQueue() {
       </div>
 
       {error && <div className="alert error">Couldn't load the queue: {error}</div>}
-      {!items && !error && <p className="muted">Loading…</p>}
+      {!items && !error && <Loading />}
 
       {items && (
         <>

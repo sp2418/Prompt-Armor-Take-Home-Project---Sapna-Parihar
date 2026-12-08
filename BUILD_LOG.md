@@ -700,3 +700,13 @@ Issues compliance keeps catching by hand point to gaps in the rulebook. Instead 
 - Code checks every suggestion: library rules must exist and be off, evidence must be real issues, at least two per pattern, no issue used twice. Issues are treated as data, not instructions.
 - Sample data: added 7 "Other" issues to the demo history on items that were already sent back (so Impact numbers don't change): rates without an "as of" date (x3), the old "ClearPath Bank" name (x2), competitor comparisons (x2). Tested: it found those 3 plus "testimonials" (2 issues under an inactive rule) and skipped the one-off.
 - Lives in the existing rules endpoint (`action: "suggest"`), because of the 12-function limit.
+
+## Detail pass 2
+
+- **Impact:** "Where the time goes" shows shares (92% waiting on compliance, 8% back with marketing) instead of average hours, which looked like they didn't add up next to the median time to approval.
+- **Wording:** the last user-facing "exception" (an approve error) and "Clean AI pre-check" now match the rest ("kept AI flag", "No AI flags").
+- **"Other" issues** not tied to selected text read "About the content as a whole", not "Missing from the content".
+- **Labels:** product "Mortgage" (was "Mortgage prequalification", wrong for the refinance mailer and rate ads); channel "Ad (digital or print)" (was "Paid ad", which didn't fit the flyer). The refinance direct mailer moved from Email to that channel. No rules depend on these labels.
+- **"Loading…"** only appears if loading takes over 0.4 s, so page changes don't flash it.
+- **`docs/prompt-example.md`** regenerated from the current code (rules version and citations were stale).
+- Production build passes; all server files type-check; 12 serverless functions (the Hobby limit).

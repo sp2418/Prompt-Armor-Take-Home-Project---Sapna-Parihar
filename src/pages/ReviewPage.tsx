@@ -7,6 +7,7 @@
 // - approve (only when every exception is decided and none need a change)
 //   or request changes (a comment is optional when something is already marked as needing a change)
 
+import Loading from '../components/Loading'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, reviewApi } from '../api'
@@ -52,7 +53,7 @@ export default function ReviewPage() {
   }, [id])
 
   if (loadError) return <div className="alert error">Couldn't load this submission: {loadError}</div>
-  if (!sub) return <p className="muted">Loading…</p>
+  if (!sub) return <Loading />
 
   const version = sub.versions.find((v) => v.version_number === sub.current_version)!
   const flags = [...version.flags].sort(

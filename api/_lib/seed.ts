@@ -343,7 +343,7 @@ Unsubscribe from these emails`,
   {
     title: 'Spring refinance direct mailer',
     product: 'mortgage',
-    channel: 'email',
+    channel: 'paid_ad',
     submittedBy: 'Jordan Kim',
     submitterRole: 'Content Marketer',
     status: 'draft',

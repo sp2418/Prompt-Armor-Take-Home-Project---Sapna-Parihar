@@ -5,6 +5,7 @@
 // Throughput = submissions approved (finished work, each counted once). The rest explains it:
 // time to approval, whether the queue keeps up, rework, and what the AI caught before review.
 
+import Loading from '../components/Loading'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatHours, impactApi, type Impact } from '../api'
@@ -17,7 +18,7 @@ export default function ImpactPage() {
   useEffect(() => { load() }, [])
 
   if (error) return <div className="alert error">Couldn't load impact: {error}</div>
-  if (!data) return <p className="muted">Loading…</p>
+  if (!data) return <Loading />
 
   const b = data.baseline
   const perWeek = (data.approved * 7) / data.windowDays

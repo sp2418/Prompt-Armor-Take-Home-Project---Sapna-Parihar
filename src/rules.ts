@@ -36,11 +36,11 @@ export const SEVERITY_HINTS: Record<Severity, string> = {
 export const PRODUCT_LABELS: Record<Product, string> = {
   personal_loan: 'Personal loan',
   credit_card: 'Credit card',
-  mortgage: 'Mortgage prequalification',
+  mortgage: 'Mortgage',
 }
 
 export const CHANNEL_LABELS: Record<Channel, string> = {
-  paid_ad: 'Paid ad',
+  paid_ad: 'Ad (digital or print)',
   email: 'Email',
   landing_page: 'Landing page',
   affiliate: 'Affiliate content',

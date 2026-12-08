@@ -3,6 +3,7 @@
 // upload a revised version (edit, PDF or link) and re-check, and send to compliance
 // (automatically if the re-check is clean, or with a note for any flag left open).
 
+import Loading from '../components/Loading'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, ApiError, type AiRewrite } from '../api'
@@ -65,7 +66,7 @@ export default function SubmissionPage() {
   }, [sub]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loadError) return <div className="alert error">Couldn't load this submission: {loadError}</div>
-  if (!sub || !version) return <p className="muted">Loading…</p>
+  if (!sub || !version) return <Loading />
 
   const flags = [...version.flags].sort(
     (a, b) =>
