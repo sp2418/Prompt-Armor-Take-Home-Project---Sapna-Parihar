@@ -651,3 +651,7 @@ The page reads top to bottom: is throughput up, why, what to fix next.
 - The "Before this tool" form is now a collapsed "Edit 'before' numbers" link at the bottom, next to "How these are measured". The team sets it once.
 - Most-flagged rules and Caught by compliance sit under a "What to improve next" heading, so they read as next steps rather than more scorecard.
 - Removed the "Edit 'before' numbers" form and the PUT endpoint behind it. In the demo the numbers come from Reset demo, and on the live site anyone with the link could have changed them. A real team would set them once at setup.
+
+## Rulebook: broken source link removed
+
+Opened every source link in a browser (curl isn't reliable: eCFR shows a bot wall and ftc.gov returns 404 to scripts, though both work for people). All 30 eCFR links load and jump to the right paragraph, and the FTC, CFPB and CAN-SPAM statute links work. One didn't: the govinfo link for 12 U.S.C. § 5531 (the UDAAP statute) goes to "Page Not Found", so it's removed. UDAAP rules still link the CFPB UDAAP exam procedures, and the citation text is unchanged.

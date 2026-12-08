@@ -589,7 +589,6 @@ export function scopeLabel(r: Rule): string {
 const ecfr = (title: number, section: string, para?: string) =>
   `https://www.ecfr.gov/current/title-${title}/section-${section}${para ? `#p-${section}${para}` : ''}`
 const UDAAP_SRC = [
-  { label: '12 U.S.C. § 5531', url: 'https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap53-subchapV-partA-sec5531.htm' },
   { label: 'CFPB UDAAP exam procedures', url: 'https://www.consumerfinance.gov/compliance/supervision-examinations/unfair-deceptive-or-abusive-acts-or-practices-udaaps-examination-procedures/' },
 ]
 const REG_N_Q = { label: '12 CFR § 1014.3(q)', url: ecfr(12, '1014.3', '(q)') }
