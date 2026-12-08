@@ -56,6 +56,8 @@ export interface CheckResult {
   dropped: { rule_id: string; reason: string; quote: string | null }[]
   model: string
   rulesVersion: string
+  /** Tokens used by the call (for the eval's cost report; the app doesn't store it). */
+  usage?: { input_tokens: number; output_tokens: number }
 }
 
 export function systemPrompt(rules: Rule[]): string {
@@ -115,7 +117,10 @@ export async function checkContent(
     throw new Error(`AI check returned no usable result (stop_reason: ${response.stop_reason})`)
   }
 
-  return verify(response.parsed_output.flags, content, rules, response.model, book.version)
+  return {
+    ...verify(response.parsed_output.flags, content, rules, response.model, book.version),
+    usage: { input_tokens: response.usage.input_tokens, output_tokens: response.usage.output_tokens },
+  }
 }
 
 /** Keeps only flags we can stand behind. Exported so it can be tested without calling the AI. */

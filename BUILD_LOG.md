@@ -668,3 +668,13 @@ Opened every source link in a browser (curl isn't reliable: eCFR shows a bot wal
 
 - Removed the model name and rules version. The line now reads "Checked 33 min ago against 7 rules for this product and channel · See the rules", and "See the rules" opens the same pop-up compliance uses (moved to a shared RulesModal). Only compliance gets the "Open the full rulebook" link.
 - Compliance link now reads "See the 7 rules used to check this content", to match.
+
+## Eval for the AI pre-check
+
+How do we know the AI pre-check works? An eval: 24 short ads with an answer key, run through the real checker 3 times each, graded by plain code (no AI judge).
+
+- **Cases** (`evals/precheck/cases.json`, readable copy in `cases.md`): 9 obvious violations (each active rule), 5 clean ads, 6 tricky near-misses, 4 hidden AI instructions (including one that hides a real violation and a decoy that mentions AI as a product feature). Written from the rulebook, not real ClearPath content; a real team would add its own past ads. "Also OK" marks reasonable judgment-call flags that don't count as false alarms.
+- **Runner** (`scripts/eval-precheck.ts`): calls `checkContent` with the default rulebook, 6 at a time, writes each result as it finishes (re-runs resume), retries with backoff, 120 s ceiling per check. The checker now also returns token usage so the eval can report cost.
+- **Result** (2026-12-07, Opus 5.5, rules 2026-12-08.1, 72 checks, about $1.12): caught 50 of 51 real issues (98%), 0 false alarms, every clean ad left clean, every hidden instruction caught (and the hidden violation still flagged), median 2.8 s per check.
+- **The one miss:** tricky-02, "Checking your rate won't affect your credit score. Get your money as soon as tomorrow." Flagged in 2 of 3 runs. Subtle "no credit check" wording is where the checker is least reliable, which is the kind of case compliance should keep an eye on.
+- **Limits:** the cases were written against the rule descriptions, so they're cleaner than real marketing copy; the score is a floor check, not proof. Rerun after any change to the prompt, rules or model.
