@@ -97,21 +97,6 @@ export const reviewApi = {
     }),
 }
 
-/** A suggested rule: turn on a library rule, or a new house rule to review in the form. */
-export interface RuleSuggestion {
-  kind: 'turn_on' | 'new'
-  libraryRuleId: string | null
-  title: string
-  description: string
-  exampleViolation: string
-  whyItMatters: string
-  severity: Severity
-  detects: 'quote' | 'missing' | 'either'
-  productScope: string[]
-  channels: string[]
-  evidence: { explanation: string; title: string; at: string }[]
-}
-
 export interface NewRule {
   title: string
   authority: string
@@ -131,12 +116,6 @@ const patchRules = (body: object) => request<RuleSet>('/api/rules', { method: 'P
 export const rulesApi = {
   create: (rule: NewRule) => request<RuleSet>('/api/rules', { method: 'POST', body: JSON.stringify(rule) }),
   toggle: (id: string, isActive: boolean) => patchRules({ action: 'toggle', id, isActive }),
-  /** Suggested rules from issues compliance keeps catching by hand. One AI call; saves nothing. */
-  suggest: () =>
-    request<{ suggestions: RuleSuggestion[]; issuesLookedAt: number; windowDays: number }>('/api/rules', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'suggest' }),
-    }),
 }
 
 /** "Before this tool" numbers the team typed in. Any can be blank. */

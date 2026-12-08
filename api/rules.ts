@@ -1,8 +1,6 @@
 // GET   /api/rules   The rulebook (every rule) and its version. Rules are shown by priority level, not ranked.
 // POST  /api/rules   Add a custom rule.
 //   { title, authority?, productScope[], channels[], severity, description, exampleViolation?, whyItMatters?, detects, isActive }
-// POST  /api/rules   { action: "suggest" }  Rule suggestions from issues compliance keeps catching by
-//   hand that no active rule covers (see _lib/rule-suggester.ts). Saves nothing.
 // PATCH /api/rules   Change the rulebook:
 //   { action: "toggle", id, isActive }       turn a rule on or off
 //
@@ -12,8 +10,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { db } from './_lib/db.js'
 import { loadRulebook, toRow } from './_lib/rulebook.js'
-import { suggestRules, type IssueForSuggestions } from './_lib/rule-suggester.js'
-import { CHANNEL_LABELS, OTHER_RULE_ID, PRODUCT_LABELS, SAFEGUARD_RULES, type Rule } from '../src/rules.js'
+import { CHANNEL_LABELS, PRODUCT_LABELS, SAFEGUARD_RULES, type Rule } from '../src/rules.js'
 
 const AUTHOR = 'Alex Rivera' // no logins in this demo
 
@@ -22,7 +19,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!['POST', 'PATCH'].includes(req.method ?? '')) return res.status(405).json({ error: 'Use GET, POST or PATCH' })
 
   const book = await loadRulebook()
-  if (req.method === 'POST' && req.body?.action === 'suggest') return suggest(res, book.rules)
   if (!book.editable) return res.status(503).json({ error: 'The rulebook table is not set up yet, so rules are read-only.' })
   return req.method === 'POST' ? create(req, res, book.rules) : change(req, res, book.rules)
 }
@@ -103,36 +99,4 @@ async function create(req: VercelRequest, res: VercelResponse, rules: Rule[]) {
     ? [...rules.slice(0, lastActive + 1), rule, ...rules.slice(lastActive + 1)]
     : [...rules, rule]
   return save(res, rules, order)
-}
-
-const SUGGEST_WINDOW_DAYS = 90
-
-async function suggest(res: VercelResponse, rules: Rule[]) {
-  const since = new Date(Date.now() - SUGGEST_WINDOW_DAYS * 24 * 3600 * 1000).toISOString()
-  const q = await db
-    .from('flags')
-    .select('id, rule_id, explanation, quote, created_at, versions!inner(created_at, submissions!inner(title, product, channel))')
-    .eq('source', 'reviewer')
-  if (q.error) return res.status(500).json({ error: q.error.message })
-  const active = new Set(rules.filter((r) => r.isActive).map((r) => r.id))
-  type Row = { id: string; rule_id: string; explanation: string; quote: string | null; created_at: string; versions: { created_at: string; submissions: { title: string; product: string; channel: string } } }
-  const issues: IssueForSuggestions[] = (q.data as unknown as Row[])
-    .filter((f) => (f.rule_id === OTHER_RULE_ID || !active.has(f.rule_id)) && f.versions.created_at >= since)
-    .map((f) => ({
-      id: f.id.slice(0, 8),
-      ruleId: f.rule_id,
-      explanation: f.explanation,
-      quote: f.quote,
-      product: f.versions.submissions.product,
-      channel: f.versions.submissions.channel,
-      title: f.versions.submissions.title,
-      at: f.versions.created_at,
-    }))
-  try {
-    const suggestions = await suggestRules(issues, rules)
-    return res.status(200).json({ suggestions, issuesLookedAt: issues.length, windowDays: SUGGEST_WINDOW_DAYS })
-  } catch (e) {
-    console.error('Rule suggestions failed:', e)
-    return res.status(503).json({ error: 'Suggestions are unavailable right now. You can still write a rule yourself.' })
-  }
 }

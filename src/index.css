@@ -311,9 +311,6 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .drop-title { font-weight: 500; font-size: 15px; display: flex; align-items: center; gap: 8px; }
 .drop-link { color: var(--brand); text-decoration: underline; }
 .spinner.small { width: 16px; height: 16px; border-width: 2px; }
-.url-import { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
-.url-row { display: flex; gap: 8px; }
-.url-row input { flex: 1; padding: 8px 10px; font-size: 14px; }
 .status-published { background: var(--ok); color: white; }
 .publish-box { display: flex; flex-direction: column; gap: 10px; }
 .publish-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -470,16 +467,6 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .ai-fix-changes li { margin-bottom: 3px; }
 .ai-fix .content-view { max-height: 260px; overflow: auto; }
 .blanks-left { margin-right: auto; align-self: center; color: #9a5b00; font-weight: 600; }
-.suggestions { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; background: var(--bg); }
-.suggestions-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.suggestions-head .button { flex-shrink: 0; }
-.suggestions > p { margin: 10px 0 8px; }
-.suggestion { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
-.suggestion-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.suggestion p { margin: 6px 0; }
-.suggestion details ul { margin: 6px 0 0; padding-left: 18px; }
-.suggestion details li { margin-bottom: 3px; }
-.suggestion-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 8px; }
 .ok-text { color: var(--ok); }
 @media (max-width: 640px) {
   .page-head { flex-wrap: wrap; }

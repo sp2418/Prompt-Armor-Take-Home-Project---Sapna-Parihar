@@ -1,9 +1,9 @@
-// The content box with three ways in: type/paste, upload a PDF (text read in the browser),
-// or import a public web page. Used by "New submission" and by "Upload a revised version".
+// The content box with two ways in: type/paste, or upload a PDF (text read in the browser).
+// Used by "New submission" and by "Upload a revised version". (Importing from a link was cut
+// to keep the demo focused; sample items imported that way still show their source.)
 // Imports always land back in the text box so the marketer checks the text before the AI runs.
 
 import { useState, type ReactNode } from 'react'
-import { request } from '../api'
 import { extractPdfText } from '../importPdf'
 
 export const MAX_CONTENT = 8000
@@ -15,8 +15,6 @@ export const SAMPLE_PDFS = [
   { file: 'clearpath-balance-transfer-email.pdf', label: 'Balance transfer email' },
   { file: 'clearpath-cashback-card-email.pdf', label: 'Cash back email (clean)' },
 ]
-const SAMPLE_PAGE = '/samples/partner-review.html'
-const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
 
 export interface ContentSource {
   type: 'pdf' | 'url'
@@ -45,9 +43,8 @@ export default function ContentInput({
   content, onContent, source, onSource, onSuggestTitle, onBusy,
   pasteLabel = 'Paste text', placeholder, rows = 12, hint, autoFocus,
 }: Props) {
-  const [mode, setMode] = useState<'paste' | 'pdf' | 'url'>('paste')
+  const [mode, setMode] = useState<'paste' | 'pdf'>('paste')
   const [dragging, setDragging] = useState(false)
-  const [url, setUrl] = useState('')
   const [importing, setImportingState] = useState(false)
   const [importError, setImportError] = useState<string | null>(null)
 
@@ -85,30 +82,12 @@ export default function ContentInput({
     }
   }
 
-  async function onUrl(link = url) {
-    if (!link.trim() || !okToReplace()) return
-    setImporting(true)
-    setImportError(null)
-    try {
-      const page = await request<{ url: string; title: string; text: string; warnings: string[] }>('/api/import-url', {
-        method: 'POST',
-        body: JSON.stringify({ url: link }),
-      })
-      applyImport(page.text, { type: 'url', ref: page.url, detail: new URL(page.url).hostname, warnings: page.warnings }, page.title)
-    } catch (e) {
-      setImportError((e as Error).message)
-    } finally {
-      setImporting(false)
-    }
-  }
-
   return (
     <div className="content-field">
       <div className="source-tabs" role="tablist" aria-label="How to add the content">
         {([
           ['paste', pasteLabel],
           ['pdf', 'Upload PDF'],
-          ['url', 'Import from link'],
         ] as const).map(([m, label]) => (
           <button key={m} type="button" role="tab" aria-selected={mode === m} className={mode === m ? 'active' : ''} disabled={importing}
             onClick={() => { setMode(m); setImportError(null) }}>
@@ -143,24 +122,6 @@ export default function ContentInput({
             <span key={p.file}>{i > 0 && ' · '}<a href={`/samples/${p.file}`} download>{p.label}</a></span>
           ))}
         </span>
-      )}
-
-      {mode === 'url' && (
-        <div className="url-import">
-          <div className="url-row">
-            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://partner-site.com/clearpath-review"
-              onKeyDown={(e) => e.key === 'Enter' && onUrl()} autoFocus aria-label="Web page link" />
-            <button type="button" className="button primary" disabled={importing || !url.trim()} onClick={() => onUrl()}>
-              {importing ? 'Importing…' : 'Import'}
-            </button>
-          </div>
-          <span className="hint">
-            Public pages only.
-            {!IS_LOCAL && (
-              <> <button type="button" className="link-button small" disabled={importing} onClick={() => onUrl(window.location.origin + SAMPLE_PAGE)}>Try a sample page</button></>
-            )}
-          </span>
-        </div>
       )}
 
       {importError && <div className="alert error">{importError}</div>}

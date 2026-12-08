@@ -735,3 +735,12 @@ Issues compliance keeps catching by hand point to gaps in the rulebook. Instead 
 - **Version history:** jumps to the timeline; "View v2" opens the read-only version with its flags.
 - **Fixed:** if saving an edit failed (for example the item was already with compliance, or the demo had been reset in another tab), the error appeared at the top of the page, out of view, so the button seemed to do nothing. The error now shows right above the button. The "Fill in N blanks first" note is now bold and amber so it's hard to miss.
 - Demo reset afterwards.
+
+## Cut: Suggested rules and Import from link
+
+Removed two features to keep the product focused on the core loop (marketer checks and fixes before sending; compliance decides). Both worked and are in Git history.
+
+- **Suggested rules** (in "Add custom rule"): the furthest feature from throughput. It helps maintain the rulebook, not move today's content through, and it was one more AI feature to explain. Removed the section, the `suggest` action in `/api/rules`, and `api/_lib/rule-suggester.ts`. The "Add custom rule" pop-up is now just the form. The sample "Other" issues added for it stay in the demo history (they're ordinary compliance comments and don't affect the Impact numbers).
+- **Import from link**: pasting text and uploading a PDF already cover how content gets in, and fetching outside web pages was the app's biggest security surface. Removed the tab, `api/import-url.ts`, `api/_lib/safe-fetch.ts`, the sample web page and the `html-to-text` package. Sample items that were imported from a link still show their source.
+- "How to try this" step 5 now points at the Rulebook itself instead of suggestions.
+- 10 serverless functions now (of 12). Type-check, build and a click-through of the Rulebook, New submission, the edit screen and the guide all pass.
