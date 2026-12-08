@@ -625,3 +625,4 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - Chose tabs over a dashboard home page: reviewing is most of the day, so the queue stays the landing page with no extra click, and the other two areas are one click from anywhere.
 - Removed the now-duplicate buttons and "← Review queue" links. The rulebook keeps "← Back to the review" when opened from a review.
 - Marketing side unchanged: one job, one page.
+- Each tab now has a small icon and a one-line description: Review queue "Approve or send back", Impact "Is review getting faster?", Rulebook "What the AI checks". Tried a left sidebar first; kept the top bar because the sidebar took width from the review screen and looked out of place.

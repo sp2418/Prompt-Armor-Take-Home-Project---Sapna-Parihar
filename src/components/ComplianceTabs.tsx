@@ -21,11 +21,27 @@ export default function ComplianceTabs() {
   return (
     <nav className="area-tabs" aria-label="Compliance">
       <div className="area-tabs-inner">
-        <NavLink to="/compliance" end className={() => (isQueue ? 'active' : '')}>
-          Review queue {waiting != null && <span className={`count${waiting ? ' attention' : ''}`}>{waiting}</span>}
-        </NavLink>
-        <NavLink to="/compliance/impact" className={() => (isImpact ? 'active' : '')}>Impact</NavLink>
-        <NavLink to="/compliance/rules" className={() => (isRules ? 'active' : '')}>Rulebook</NavLink>
+      <NavLink to="/compliance" end className={() => (isQueue ? 'active' : '')}>
+        <span className="side-icon" aria-hidden>☰</span>
+        <span className="side-text">
+          <span>Review queue {waiting != null && <span className={`count${waiting ? ' attention' : ''}`}>{waiting}</span>}</span>
+          <small>Approve or send back</small>
+        </span>
+      </NavLink>
+      <NavLink to="/compliance/impact" className={() => (isImpact ? 'active' : '')}>
+        <span className="side-icon" aria-hidden>↗</span>
+        <span className="side-text">
+          Impact
+          <small>Is review getting faster?</small>
+        </span>
+      </NavLink>
+      <NavLink to="/compliance/rules" className={() => (isRules ? 'active' : '')}>
+        <span className="side-icon" aria-hidden>§</span>
+        <span className="side-text">
+          Rulebook
+          <small>What the AI checks</small>
+        </span>
+      </NavLink>
       </div>
     </nav>
   )
