@@ -148,8 +148,12 @@ export default function ComplianceQueue() {
 }
 
 function QueueRow({ s, exceptions }: { s: SubmissionListItem; exceptions: number }) {
-  // Flag counts are shown on the right as exceptions; other reasons (affiliate, hidden AI note) as chips.
-  const reasons = s.risk_reasons.filter((r) => !r.includes('priority flag'))
+  // Flag counts are shown on the right; other reasons (affiliate, mortgage, hidden AI note) as tags.
+  // Items with no AI flags are ordered by waiting time, not risk, so their reason tags would mislead.
+  // The one exception: hidden AI instructions always show.
+  const reasons = s.risk_reasons.filter(
+    (r) => !r.includes('priority flag') && (!isClean(s) || r.startsWith('Tries to instruct')),
+  )
   return (
     <Link to={`/compliance/${s.id}`} className="row">
       <div className="row-main">
