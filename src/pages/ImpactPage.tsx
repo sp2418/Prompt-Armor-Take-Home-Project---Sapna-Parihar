@@ -134,7 +134,7 @@ function change(now: number | null | undefined, before: number | null | undefine
   const diff = points ? now - before : Math.round(((now - before) / before) * 100)
   if (diff === 0) return null
   const good = better === 'lower' ? diff < 0 : diff > 0
-  return { text: `${diff > 0 ? '+' : '−'}${Math.abs(diff)}${points ? ' pts' : '%'}`, good }
+  return { text: `${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)}${points ? ' pts' : '%'}`, good }
 }
 
 function Tile({ label, value, before, change, note }: {
@@ -151,7 +151,7 @@ function Tile({ label, value, before, change, note }: {
       {before && (
         <div className="impact-before">
           Before: {before}
-          {change && <span className={`impact-change ${change.good ? 'good' : 'bad'}`}>{change.good ? '▲' : '▼'} {change.text}</span>}
+          {change && <span className={`impact-change ${change.good ? 'good' : 'bad'}`}>{change.text}</span>}
         </div>
       )}
       {note && <div className="impact-note">{note}</div>}
