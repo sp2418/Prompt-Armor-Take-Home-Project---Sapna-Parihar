@@ -1,5 +1,6 @@
 // GET /api/impact   Team-level numbers for the Impact page, measured from this app's own records.
 // PUT /api/impact   Body: { turnaroundHours, firstPassPct, reviewsPerMonth }  the "before this tool"
+//                   (turnaroundHours = time to approval; reviewsPerMonth = submissions approved a month)
 //                   numbers the team enters once (e.g. from their old tracking spreadsheet). Any can be null.
 //
 // Everything here is team-level on purpose: no per-person numbers.
@@ -87,27 +88,47 @@ async function impact() {
   if (baseQ.error) setupNeeded = true
   const baseline = (baseQ.data?.value ?? null) as (Baseline & { demo?: boolean }) | null
 
-  // ---- Reviews: each approve / send-back decision, timed from when that version was sent.
-  const reviews: { at: number; hours: number; approved: boolean; firstRound: boolean }[] = []
+  // ---- Each submission's review cycles: from first sent to approved, including any send-back rounds.
+  // Time is split into "with compliance" (sent → decision) and "with marketing" (sent back → re-sent).
+  type Approval = { at: number; totalHours: number; complianceHours: number; marketingHours: number; firstRound: boolean }
+  const approvalsAll: Approval[] = []
+  const arrivalsAll: number[] = [] // when a new item (or an edited approved item) first reached compliance
+  let decisionsInWindow = 0
   for (const s of subs) {
     const sorted = [...s.decisions].sort((a, b) => a.created_at.localeCompare(b.created_at))
-    let sentBackBefore = false
+    let cycleStart: number | null = null
+    let lastSent = 0
+    let sentBackAt: number | null = null
+    let comp = 0
+    let mkt = 0
+    let rounds = 0
     for (const d of sorted) {
-      if (d.action !== 'approved' && d.action !== 'changes_requested') continue
-      const v = s.versions.find((x) => x.version_number === d.version_number)
-      if (!v?.submitted_at) continue
       const at = Date.parse(d.created_at)
-      reviews.push({
-        at,
-        hours: (at - Date.parse(v.submitted_at)) / 3600000,
-        approved: d.action === 'approved',
-        firstRound: !sentBackBefore,
-      })
-      if (d.action === 'changes_requested') sentBackBefore = true
+      if (d.action === 'submitted') {
+        if (cycleStart == null) {
+          cycleStart = at
+          arrivalsAll.push(at)
+        }
+        if (sentBackAt != null) mkt += at - sentBackAt
+        sentBackAt = null
+        lastSent = at
+      } else if (d.action === 'changes_requested' || d.action === 'approved') {
+        if (cycleStart == null) continue
+        comp += at - lastSent
+        if (at >= since) decisionsInWindow++
+        if (d.action === 'changes_requested') {
+          sentBackAt = at
+          rounds++
+        } else {
+          approvalsAll.push({ at, totalHours: (at - cycleStart) / 3600000, complianceHours: comp / 3600000, marketingHours: mkt / 3600000, firstRound: rounds === 0 })
+          cycleStart = null
+          comp = mkt = rounds = 0
+        }
+      }
     }
   }
-  const recent = reviews.filter((r) => r.at >= since)
-  const approvals = recent.filter((r) => r.approved)
+  const approvals = approvalsAll.filter((a) => a.at >= since)
+  const arrived = arrivalsAll.filter((t) => t >= since).length
 
   // ---- Per version sent in the window: what the AI raised before sending vs. what was still there.
   let issuesFixed = 0
@@ -150,22 +171,35 @@ async function impact() {
     }
   }
 
-  // ---- Weekly trend: reviews completed and their median turnaround, oldest week first.
+  // ---- Weekly trend, oldest week first: items arriving, items approved, and median time to approval.
   const weekly = Array.from({ length: WEEKS }, (_, i) => {
     const end = now - (WEEKS - 1 - i) * 7 * DAY
     const start = end - 7 * DAY
-    const inWeek = reviews.filter((r) => r.at >= start && r.at < end)
-    return { weekStart: new Date(start).toISOString(), reviews: inWeek.length, medianHours: median(inWeek.map((r) => r.hours)) }
+    const done = approvalsAll.filter((a) => a.at >= start && a.at < end)
+    return {
+      weekStart: new Date(start).toISOString(),
+      arrived: arrivalsAll.filter((t) => t >= start && t < end).length,
+      approved: done.length,
+      medianHours: median(done.map((a) => a.totalHours)),
+    }
   })
 
   return {
     windowDays: WINDOW_DAYS,
     setupNeeded,
     baseline,
-    reviews: recent.length,
-    medianHours: median(recent.map((r) => r.hours)),
-    approvals: approvals.length,
-    firstPassPct: approvals.length ? Math.round((100 * approvals.filter((r) => r.firstRound).length) / approvals.length) : null,
+    approved: approvals.length,
+    arrived,
+    decisions: decisionsInWindow,
+    medianHours: median(approvals.map((a) => a.totalHours)),
+    // Where the time to approval goes, as averages per approved item (they add up, unlike medians).
+    timeSplit: approvals.length
+      ? {
+          complianceHours: approvals.reduce((n, a) => n + a.complianceHours, 0) / approvals.length,
+          marketingHours: approvals.reduce((n, a) => n + a.marketingHours, 0) / approvals.length,
+        }
+      : null,
+    firstPassPct: approvals.length ? Math.round((100 * approvals.filter((a) => a.firstRound).length) / approvals.length) : null,
     sentVersions,
     sentClean,
     issuesFixed,

@@ -436,3 +436,24 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 @media (max-width: 700px) { .area-tabs .side-text small { display: none; } }
 .area-tabs a:hover { color: var(--text); }
 .area-tabs a.active { color: var(--text); border-bottom-color: var(--brand); }
+.impact-section { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 4px 0 10px; }
+.impact-tiles.three { grid-template-columns: repeat(3, 1fr); }
+.impact-value.good { color: var(--ok); }
+.impact-value.warn { color: var(--medium); }
+.chart-toggle { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+.chart-toggle button { border: none; background: none; font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 6px; color: var(--muted); cursor: pointer; }
+.chart-toggle button.active { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.chart-legend, .split-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
+.split-legend { flex-direction: column; gap: 2px; margin: 8px 0 4px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.swatch.approved { background: var(--brand); }
+.swatch.arrived { background: #b9c8ef; }
+.swatch.marketing { background: #f0b45a; }
+.bar-pair { display: flex; gap: 2px; align-items: flex-end; height: 100%; width: 70%; max-width: 56px; justify-content: center; }
+.bar-pair .bar { width: 50%; }
+.bar.arrived { background: #b9c8ef; }
+.split-bar { display: flex; gap: 2px; height: 12px; margin-top: 10px; }
+.split-bar span { border-radius: 4px; min-width: 4px; }
+.split-comp { background: var(--brand); }
+.split-mkt { background: #f0b45a; }
+@media (max-width: 800px) { .impact-tiles.three { grid-template-columns: 1fr; } }

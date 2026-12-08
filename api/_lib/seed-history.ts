@@ -34,7 +34,8 @@ export interface HistoryItem {
 }
 
 /** The "before this tool" numbers a team would type in from its old tracking spreadsheet. Sample values. */
-export const DEMO_BASELINE = { turnaroundHours: 72, firstPassPct: 40, reviewsPerMonth: 18, demo: true }
+// turnaroundHours = time from sent to approved; reviewsPerMonth = submissions approved a month.
+export const DEMO_BASELINE = { turnaroundHours: 72, firstPassPct: 40, reviewsPerMonth: 11, demo: true }
 
 /**
  * Issues the AI raised on the hand-written samples that the marketer fixed before sending,

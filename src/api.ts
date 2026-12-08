@@ -128,9 +128,16 @@ export interface Impact {
   windowDays: number
   setupNeeded: boolean
   baseline: Baseline | null
-  reviews: number
+  /** Submissions approved in the window: finished work, each counted once. */
+  approved: number
+  /** Items that reached compliance for the first time in the window. */
+  arrived: number
+  /** Approve and send-back decisions in the window (rework counts more than once). */
+  decisions: number
+  /** Median time from first sent to approved, send-back rounds included. */
   medianHours: number | null
-  approvals: number
+  /** Average hours per approved item spent with compliance vs. back with marketing. */
+  timeSplit: { complianceHours: number; marketingHours: number } | null
   firstPassPct: number | null
   sentVersions: number
   sentClean: number
@@ -138,7 +145,7 @@ export interface Impact {
   exceptions: { total: number; accepted: number; sentBack: number }
   topRules: { id: string; title: string; flagged: number; fixed: number }[]
   aiMisses: { id: string; title: string; count: number; active: boolean }[]
-  weekly: { weekStart: string; reviews: number; medianHours: number | null }[]
+  weekly: { weekStart: string; arrived: number; approved: number; medianHours: number | null }[]
   waiting: number
 }
 

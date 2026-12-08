@@ -626,3 +626,12 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - Removed the now-duplicate buttons and "← Review queue" links. The rulebook keeps "← Back to the review" when opened from a review.
 - Marketing side unchanged: one job, one page.
 - Each tab now has a small icon and a one-line description: Review queue "Approve or send back", Impact "Is review getting faster?", Rulebook "What the AI checks". Tried a left sidebar first; kept the top bar because the sidebar took width from the review screen and looked out of place.
+
+## Impact page: measures throughput
+
+The page measured speed and quality, not throughput itself. It now leads with throughput and then shows what explains it.
+
+- **Throughput:** submissions approved (each counted once, however many rounds), time to approval (first sent → approved, send-backs included), and whether the queue is keeping up (arrived vs. approved, waiting now).
+- **What's driving it:** approved first time, issues fixed before compliance saw them, and where the time goes (waiting on compliance vs. back with marketing, as averages so they add up).
+- **Chart:** switches between "Arrived vs. approved, by week" and "Time to approval, by week" (with the "before" line). One measure per view, still has a table option.
+- "Before" fields renamed to match: time to approval, approved first time, submissions approved a month.

@@ -32,7 +32,7 @@ export default function ComplianceTabs() {
         <span className="side-icon" aria-hidden>↗</span>
         <span className="side-text">
           Impact
-          <small>Is review getting faster?</small>
+          <small>Is more getting approved?</small>
         </span>
       </NavLink>
       <NavLink to="/compliance/rules" className={() => (isRules ? 'active' : '')}>
