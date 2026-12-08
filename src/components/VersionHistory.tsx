@@ -144,7 +144,7 @@ function OldVersion({ sub, version, previous, onClose }: {
 
       <h3 className="subhead">Flags on v{version.version_number}</h3>
       {!version.checked_at && <p className="muted small">Not AI-checked.</p>}
-      {version.checked_at && flags.length === 0 && <p className="muted small">None. Clean AI pre-check.</p>}
+      {version.checked_at && flags.length === 0 && <p className="muted small">None. The AI found no issues.</p>}
       <ul className="old-flags">
         {flags.map((f) => (
           <li key={f.id}>

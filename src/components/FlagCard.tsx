@@ -3,7 +3,7 @@
 // Compliance doesn't see the suggested fix (hideFix): fixing is the marketer's job.
 
 import { useState, type ReactNode } from 'react'
-import { SAFEGUARD_RULES, SEVERITY_HINTS, SEVERITY_LABELS } from '../rules'
+import { OTHER_RULE_ID, SAFEGUARD_RULES, SEVERITY_HINTS, SEVERITY_LABELS } from '../rules'
 import type { Flag } from '../types'
 import { useRules } from '../useRules'
 import SourceLinks from './SourceLinks'
@@ -51,7 +51,7 @@ export default function FlagCard({ flag, active, onSelect, children, hideFix }: 
       {flag.kind === 'quote' ? (
         <blockquote className="flag-quote">“{flag.quote}”</blockquote>
       ) : (
-        <div className="flag-missing">Missing from the content</div>
+        <div className="flag-missing">{flag.rule_id === OTHER_RULE_ID ? 'About the content as a whole' : 'Missing from the content'}</div>
       )}
 
       <p className="flag-why">{flag.explanation}</p>

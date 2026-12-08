@@ -226,7 +226,7 @@ export default function ReviewPage() {
 
           {version.checked_at && exceptions.length === 0 && (
             <div className="clean-box">
-              <strong>Clean AI pre-check.</strong> Nothing to rule on. Read it and decide.
+              <strong>No AI flags.</strong> Nothing to rule on. Read it and decide.
             </div>
           )}
           {exceptions.length > 0 && (
@@ -260,7 +260,7 @@ export default function ReviewPage() {
                   <strong>Add an issue the AI missed</strong>
                   <div className="kind-toggle">
                     <label><input type="radio" checked={newKind === 'quote'} disabled={!selection} onChange={() => setNewKind('quote')} /> Selected text</label>
-                    <label><input type="radio" checked={newKind === 'missing'} onChange={() => setNewKind('missing')} /> Something is missing</label>
+                    <label><input type="radio" checked={newKind === 'missing'} onChange={() => setNewKind('missing')} /> {newRule === OTHER_RULE_ID ? 'The content as a whole' : 'Something is missing'}</label>
                   </div>
                   {newKind === 'quote' && (
                     selection

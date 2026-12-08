@@ -133,7 +133,7 @@ export default function ImpactPage() {
           <li><strong>Is the queue keeping up:</strong> yes when at least as many items were approved as arrived.</li>
           <li><strong>Approved first time:</strong> approvals with no send-back in that round.</li>
           <li><strong>Issues fixed before compliance saw them:</strong> rules the AI flagged on a version before it was sent that were gone when it was sent.</li>
-          <li><strong>Where the time goes:</strong> time waiting for a compliance decision vs. time back with marketing after a send-back.</li>
+          <li><strong>Where the time goes:</strong> of all the time from sent to approved, the share spent waiting for a compliance decision vs. back with marketing after a send-back.</li>
           <li><strong>Before:</strong> the team's numbers from before this tool (e.g. its old tracking spreadsheet), set once at setup.</li>
         </ul>
       </details>
@@ -245,21 +245,24 @@ function ThroughputChart({ weekly, baseline }: { weekly: Impact['weekly']; basel
 
 /** Where the time to approval goes: waiting on compliance vs. back with marketing for fixes. */
 function TimeSplit({ split }: { split: Impact['timeSplit'] }) {
+  // Shares of the total, not hours: the hours are averages, and next to the median time to
+  // approval they'd look like they don't add up.
   if (!split) return <Tile label="Where the time goes" value="–" />
   const total = split.complianceHours + split.marketingHours || 1
   const compPct = Math.round((split.complianceHours / total) * 100)
   return (
     <div className="impact-tile">
       <div className="impact-label">Where the time goes</div>
+      <div className="impact-value">{compPct}%</div>
       <div className="split-bar" aria-hidden>
         <span className="split-comp" style={{ width: `${compPct}%` }} />
         <span className="split-mkt" style={{ width: `${100 - compPct}%` }} />
       </div>
       <div className="split-legend">
-        <span><i className="swatch approved" /> With compliance: {formatHours(split.complianceHours)}</span>
-        <span><i className="swatch marketing" /> Back with marketing: {formatHours(split.marketingHours)}</span>
+        <span><i className="swatch approved" /> Waiting on compliance: {compPct}%</span>
+        <span><i className="swatch marketing" /> Back with marketing for fixes: {100 - compPct}%</span>
       </div>
-      <div className="impact-note">Average per approved item. {compPct >= 50 ? 'Most of the wait is in the review queue.' : 'Most of the wait is rework after send-backs.'}</div>
+      <div className="impact-note">Share of the time to approval. {compPct >= 50 ? 'Most of the wait is in the review queue.' : 'Most of the wait is rework after send-backs.'}</div>
     </div>
   )
 }

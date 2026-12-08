@@ -95,7 +95,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (body.decision === 'approved') {
       const open = flags.filter((f) => f.review_status === 'open').length
       const confirmed = flags.filter((f) => f.review_status === 'confirmed').length
-      if (open) return res.status(400).json({ error: `Decide on every exception first (${open} left).` })
+      if (open) return res.status(400).json({ error: `Decide on every kept AI flag first (${open} left).` })
       if (confirmed) {
         return res.status(400).json({
           error: `${confirmed} item${confirmed > 1 ? 's need' : ' needs'} a change. Request changes instead, or undo ${confirmed > 1 ? 'them' : 'it'}.`,
