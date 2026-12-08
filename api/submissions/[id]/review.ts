@@ -10,7 +10,9 @@
 // - Only items "in review" can be reviewed.
 // - Approving requires a decision on every exception (AI flag the marketer left with a reason),
 //   and none marked "needs a change" (confirmed). If something needs a change, request changes.
-// - Requesting changes requires a comment for the marketer.
+// - Requesting changes needs something for the marketer to act on: a flag marked "needs a change"
+//   (including issues compliance added) or a comment.
+// - An added issue can use any rule that applies, or "Other" (OTHER_RULE_ID) for one that fits none.
 // - Approval records the exact version approved.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node'
@@ -18,7 +20,7 @@ import { db } from '../../_lib/db.js'
 import { findQuote } from '../../_lib/quotes.js'
 import { loadSubmission, recomputeRisk } from '../../_lib/workflow.js'
 import { loadRulebook } from '../../_lib/rulebook.js'
-import { applicableRules, type Channel, type Product } from '../../../src/rules.js'
+import { applicableRules, OTHER_RULE_ID, OTHER_RULE_TITLE, type Channel, type Product } from '../../../src/rules.js'
 
 const REVIEWER_NAME = 'Alex Rivera' // no logins in this demo; see BUILD_LOG
 
@@ -55,7 +57,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (body.action === 'add_flag') {
     // Reviewers can flag under any rule that applies, including ones not in the AI pre-check.
     const { rules: rulebook } = await loadRulebook()
-    const rule = applicableRules(sub.product as Product, sub.channel as Channel, rulebook).find((r) => r.id === body.ruleId)
+    const rule =
+      body.ruleId === OTHER_RULE_ID
+        ? { id: OTHER_RULE_ID, title: OTHER_RULE_TITLE, authority: null, severity: 'human_review' as const }
+        : applicableRules(sub.product as Product, sub.channel as Channel, rulebook).find((r) => r.id === body.ruleId)
     if (!rule) return res.status(400).json({ error: 'Pick a rule that applies to this product and channel' })
     const note = typeof body.note === 'string' ? body.note.trim() : ''
     if (!note) return res.status(400).json({ error: 'Add a short note explaining the issue' })
@@ -97,7 +102,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         })
       }
     } else if (body.decision === 'changes_requested') {
-      if (!comment) return res.status(400).json({ error: 'Add a comment telling the marketer what to change.' })
+      const marked = flags.filter((f) => f.review_status === 'confirmed').length
+      if (!marked && !comment) return res.status(400).json({ error: 'Mark what needs a change, or add a comment telling the marketer what to change.' })
     } else {
       return res.status(400).json({ error: 'Unknown decision' })
     }

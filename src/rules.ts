@@ -539,6 +539,10 @@ export const RULE_LIBRARY: Rule[] = LIBRARY.map((r, i) => ({
  * Always-on safeguard, not part of the rulebook: compliance toggles can't switch off
  * protection against content that tries to instruct the AI to approve it.
  */
+/** A reviewer-added issue that doesn't fit any rule ("Other" in the add-issue form). */
+export const OTHER_RULE_ID = 'OTHER'
+export const OTHER_RULE_TITLE = 'Other issue (no specific rule)'
+
 export const SAFEGUARD_RULES: Rule[] = [
   {
     id: 'AI_INSTRUCTION',

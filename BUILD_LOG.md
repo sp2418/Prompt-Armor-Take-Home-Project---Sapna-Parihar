@@ -655,3 +655,11 @@ The page reads top to bottom: is throughput up, why, what to fix next.
 ## Rulebook: broken source link removed
 
 Opened every source link in a browser (curl isn't reliable: eCFR shows a bot wall and ftc.gov returns 404 to scripts, though both work for people). All 30 eCFR links load and jump to the right paragraph, and the FTC, CFPB and CAN-SPAM statute links work. One didn't: the govinfo link for 12 U.S.C. § 5531 (the UDAAP statute) goes to "Page Not Found", so it's removed. UDAAP rules still link the CFPB UDAAP exam procedures, and the citation text is unchanged.
+
+## Review page (compliance): less noise, clearer cards
+
+- Removed the "AI pre-check: model · rules version" line. "See the N active rules for this item" now opens a pop-up with each rule's priority, description, citation and source links, instead of leaving the review page.
+- Flag cards say "Rule flagged: <rule>" so the title reads as the rule, not a heading.
+- Compliance no longer sees the AI's suggested fix; fixing is the marketer's job, and the marketer still sees it.
+- "Add an issue the AI missed" has an "Other (no specific rule)" option. These are medium priority, and the Impact page leaves them out of "Caught by compliance, not the AI" (no rule to turn on).
+- The comment for the marketer is optional when something is already marked as needing a change (the marketer sees those). With nothing marked, a comment is still required, so a send-back never arrives empty. Enforced on the server too.

@@ -457,3 +457,8 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .split-comp { background: var(--brand); }
 .split-mkt { background: #f0b45a; }
 @media (max-width: 800px) { .impact-tiles.three { grid-template-columns: 1fr; } }
+.flag-rule-label { font-weight: 500; color: var(--muted); margin-right: 2px; }
+.rules-modal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.rules-modal-list li { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.rules-modal-list li:last-child { border-bottom: none; }
+.rules-modal-list p { margin: 6px 0 4px; }

@@ -5,14 +5,16 @@
 //   For each: accept the reason, or say it needs a change. (Stored as dismissed / confirmed.)
 // - clean items (no exceptions) just need a read-through and a decision
 // - approve (only when every exception is decided and none need a change)
-//   or request changes (with a comment for the marketer)
+//   or request changes (a comment is optional when something is already marked as needing a change)
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, reviewApi } from '../api'
 import FlagCard from '../components/FlagCard'
+import Modal from '../components/Modal'
+import SourceLinks from '../components/SourceLinks'
 import HighlightedContent from '../components/HighlightedContent'
-import { SEVERITY_LABELS, applicableRules, rulesFor, SEVERITY_ORDER } from '../rules'
+import { SEVERITY_LABELS, applicableRules, rulesFor, SEVERITY_ORDER, OTHER_RULE_ID, type Rule } from '../rules'
 import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
@@ -44,6 +46,7 @@ export default function ReviewPage() {
   // Decision
   const [comment, setComment] = useState('')
   const [justDecided, setJustDecided] = useState(false)
+  const [showRules, setShowRules] = useState(false)
 
   useEffect(() => {
     api.getSubmission(id!).then(setSub).catch((e) => setLoadError(e.message))
@@ -120,6 +123,9 @@ export default function ReviewPage() {
     setActiveFlagId(flagId)
     document.getElementById(`flag-${flagId}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
+
+  // Sending back needs something for the marketer to act on: a flag marked as needing a change, or a comment.
+  const commentRequired = confirmed.length === 0
 
   const approveBlocker = open.length
     ? `Decide on every kept flag first (${open.length} left).`
@@ -213,11 +219,11 @@ export default function ReviewPage() {
           </div>
 
           <div className="muted small check-meta">
-            {version.checked_at ? `AI pre-check: ${version.check_model} · rules ${version.rules_version} · ` : ''}
-            <Link to={`/compliance/rules?product=${sub.product}&channel=${sub.channel}&from=${sub.id}`}>
+            <button className="link-button small" onClick={() => setShowRules(true)}>
               See the {rules.length} active rules for this item
-            </Link>
+            </button>
           </div>
+          {showRules && <RulesModal rules={rules} onClose={() => setShowRules(false)} />}
 
           {version.checked_at && exceptions.length === 0 && (
             <div className="clean-box">
@@ -231,7 +237,7 @@ export default function ReviewPage() {
           )}
 
           {exceptions.map((f) => (
-            <FlagCard key={f.id} flag={f} active={f.id === activeFlagId} onSelect={() => selectFlag(f.id)}>
+            <FlagCard key={f.id} flag={f} active={f.id === activeFlagId} onSelect={() => selectFlag(f.id)} hideFix>
               <ReviewControls flag={f} editable={reviewing} busy={busy}
                 onSet={(status, note) => act(() => reviewApi.setFlag(id!, f.id, status, note))} />
             </FlagCard>
@@ -239,7 +245,7 @@ export default function ReviewPage() {
 
           {added.length > 0 && <h3 className="subhead">Issues you added</h3>}
           {added.map((f) => (
-            <FlagCard key={f.id} flag={f} active={f.id === activeFlagId} onSelect={() => selectFlag(f.id)}>
+            <FlagCard key={f.id} flag={f} active={f.id === activeFlagId} onSelect={() => selectFlag(f.id)} hideFix>
               <ReviewControls flag={f} editable={false} busy={busy} onSet={async () => false} />
             </FlagCard>
           ))}
@@ -276,6 +282,7 @@ export default function ReviewPage() {
                           <option key={r.id} value={r.id}>{r.title} ({SEVERITY_LABELS[r.severity]})</option>
                         ))}
                       </optgroup>
+                      <option value={OTHER_RULE_ID}>Other (no specific rule)</option>
                     </select>
                   </label>
                   <label>
@@ -297,13 +304,15 @@ export default function ReviewPage() {
           {reviewing && (
             <div className="send-box decision">
               <label className="flag-note">
-                Comment for the marketer
+                Comment for the marketer{commentRequired ? '' : ' (optional)'}
                 <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)}
-                  placeholder="Required when requesting changes. The marketer also sees everything you marked as needing a change." />
+                  placeholder={commentRequired
+                    ? 'Nothing is marked as needing a change, so say what to change.'
+                    : 'The marketer already sees everything you marked as needing a change.'} />
               </label>
               {approveBlocker && <p className="muted small">{approveBlocker}</p>}
               <div className="decision-buttons">
-                <button className="button" disabled={busy || !comment.trim()} onClick={() => decide('changes_requested')}>
+                <button className="button" disabled={busy || (commentRequired && !comment.trim())} onClick={() => decide('changes_requested')}>
                   Request changes
                 </button>
                 <button className="button approve" disabled={busy || Boolean(approveBlocker)} onClick={() => decide('approved')}>
@@ -364,5 +373,27 @@ function ReviewControls({ flag, editable, busy, onSet }: {
         </div>
       ) : null}
     </div>
+  )
+}
+
+/** The rules the AI pre-check ran on this item (its product and channel), in a pop-up. */
+function RulesModal({ rules, onClose }: { rules: Rule[]; onClose: () => void }) {
+  return (
+    <Modal title={`${rules.length} active rules for this item`} subtitle="What the AI pre-check looks for in this product and channel." onClose={onClose}
+      footer={<Link to="/compliance/rules" className="link-button small">Open the full rulebook</Link>}>
+      <ul className="rules-modal-list">
+        {rules.map((r) => (
+          <li key={r.id}>
+            <div className="flag-head">
+              <span className={`sev-pill sev-${r.severity}`}>{SEVERITY_LABELS[r.severity]}</span>
+              <span className="flag-rule">{r.title}</span>
+            </div>
+            <p className="muted small">{r.description}</p>
+            {r.authority && <div className="flag-authority">{r.authority}</div>}
+            <SourceLinks id={r.id} />
+          </li>
+        ))}
+      </ul>
+    </Modal>
   )
 }

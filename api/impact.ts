@@ -7,7 +7,7 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { db } from './_lib/db.js'
-import { RULE_LIBRARY, SAFEGUARD_RULES } from '../src/rules.js'
+import { OTHER_RULE_ID, RULE_LIBRARY, SAFEGUARD_RULES } from '../src/rules.js'
 
 const WINDOW_DAYS = 30
 const WEEKS = 8
@@ -135,7 +135,8 @@ async function impact() {
         ruleCounts.set(id, c)
       }
       if (aiFlags.length === 0) sentClean++
-      for (const f of v.flags.filter((x) => x.source === 'reviewer')) {
+      // "Other" issues fit no rule, so there's nothing to turn on or reword; they're left out here.
+      for (const f of v.flags.filter((x) => x.source === 'reviewer' && x.rule_id !== OTHER_RULE_ID)) {
         misses.set(f.rule_id, (misses.get(f.rule_id) ?? 0) + 1)
       }
     }
