@@ -367,8 +367,8 @@ function StatusBanner({ sub, justSent, latestDecision, onUpdate }: {
     return (
       <div className="alert warning">
         <strong>{latestDecision.actor_name} requested changes</strong> on v{latestDecision.version_number}{' '}
-        {timeAgo(latestDecision.created_at)}:
-        <div className="quote-comment">“{latestDecision.comment}”</div>
+        {timeAgo(latestDecision.created_at)}{latestDecision.comment ? ':' : '. See the flags marked as needing a change.'}
+        {latestDecision.comment && <div className="quote-comment">“{latestDecision.comment}”</div>}{' '}
         Use <strong>Fix and re-check</strong> to upload a revised version.
       </div>
     )

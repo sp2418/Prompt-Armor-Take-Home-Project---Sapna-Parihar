@@ -162,8 +162,8 @@ export default function ReviewPage() {
       )}
       {reviewing && previousRequest && (
         <div className="alert info">
-          <strong>Round {sub.current_version}.</strong> On v{previousRequest.version_number} you asked:{' '}
-          <span className="quote-comment">“{previousRequest.comment}”</span>
+          <strong>Round {sub.current_version}.</strong> You sent v{previousRequest.version_number} back for changes
+          {previousRequest.comment ? <>:{' '}<span className="quote-comment">“{previousRequest.comment}”</span></> : '.'}
         </div>
       )}
       {reviewing && !version.checked_at && (

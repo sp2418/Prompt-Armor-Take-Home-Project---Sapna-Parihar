@@ -719,3 +719,9 @@ Issues compliance keeps catching by hand point to gaps in the rulebook. Instead 
 - **URL import:** blocks localhost, private networks, cloud metadata (169.254.169.254), IPv6 loopback, hex-encoded IPs, non-web ports and `file://`.
 - **Removed `api/check.ts`:** an early endpoint nothing uses anymore, which let anyone run AI checks on our key without saving anything. Less exposure, and one function slot free (11 of 12).
 - **AI cost:** the remaining AI endpoints (pre-check, Fix with AI, Suggested rules) are public like the rest of the demo, with no logins. Content is capped at 8,000 characters. The real cap should be a monthly spend limit on the Anthropic key.
+
+## "How to try this" and a full click-through
+
+- **"How to try this"** link in the header opens a short suggested path (about 5 minutes): marketer pre-check → Fix with AI → send with a kept flag → compliance queue → the hidden-instruction affiliate review → decide, add a missed issue, send back → suggested rules → Impact. Opt-in only: it never pops up by itself, so it doesn't get in the way of exploring. Button names in it match the app exactly.
+- **Full click-through on the local app**, following those steps with the real AI: Fix with AI left 6 blanks and invented no numbers; Save stayed disabled until they were filled; the re-check caught that the test numbers didn't add up; send with reasons; the queue put it first; decisions, "Other" issue, send back, approve; the marketer sees the send-back; suggested rules found 4 patterns; Impact loads. Demo reset afterwards.
+- **Fixed:** sending back without a comment (allowed since comments became optional) showed the marketer empty quote marks `“”`. Now it says "See the flags marked as needing a change." The compliance side's "Round 2" note also skips the empty quote.

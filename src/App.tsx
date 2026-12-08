@@ -13,12 +13,14 @@ import ReviewPage from './pages/ReviewPage'
 import RulesPage from './pages/RulesPage'
 import ImpactPage from './pages/ImpactPage'
 import ComplianceTabs from './components/ComplianceTabs'
+import HowToTry from './components/HowToTry'
 
 export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
   const role = location.pathname.startsWith('/compliance') ? 'compliance' : 'marketer'
   const [resetting, setResetting] = useState(false)
+  const [showHowTo, setShowHowTo] = useState(false)
 
   async function resetDemo() {
     if (!confirm('Reset the demo? This deletes all changes and reloads the sample data.')) return
@@ -54,12 +56,16 @@ export default function App() {
         </div>
 
         <nav className="topnav">
+          <button className="link-button" onClick={() => setShowHowTo(true)}>
+            How to try this
+          </button>
           <button className="link-button" onClick={resetDemo} disabled={resetting}>
             {resetting ? 'Resetting…' : 'Reset demo'}
           </button>
         </nav>
       </header>
       {role === 'compliance' && <ComplianceTabs />}
+      {showHowTo && <HowToTry onClose={() => setShowHowTo(false)} />}
 
       <main className="page">
         <Routes>
