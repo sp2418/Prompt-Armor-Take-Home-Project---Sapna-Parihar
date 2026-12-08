@@ -714,7 +714,7 @@ Issues compliance keeps catching by hand point to gaps in the rulebook. Instead 
 ## Checks before shipping
 
 - **Every page, scripted** (24 pages and states, both sides, every status, bad IDs, unknown routes): no console errors, no stuck "Loading…", no "undefined"/"null" in the text. Bad links show "Submission not found".
-- **Phone width (400 px):** the page header's "Show version history" button ran off the screen; the header now wraps on small screens.
+- **Phone width (400 px):** the "Show version history" button and the queue's flag tags ran off the screen; both now wrap on small screens. All main pages fit.
 - **Secrets:** no keys in the repo or its history; the built frontend contains none; the database key is only used on the server; every table has row-level security on.
 - **URL import:** blocks localhost, private networks, cloud metadata (169.254.169.254), IPv6 loopback, hex-encoded IPs, non-web ports and `file://`.
 - **Removed `api/check.ts`:** an early endpoint nothing uses anymore, which let anyone run AI checks on our key without saving anything. Less exposure, and one function slot free (11 of 12).
