@@ -689,3 +689,14 @@ Marketers had to read each flag, copy each suggested fix, paste it in the right 
 - Lives in the existing check endpoint (`action: "rewrite"`), since the project uses all 12 functions Vercel's free plan allows.
 - Tested on the Spring Debt flyer: 6 issues, AI rewrite with 6 blanks, no new numbers; after filling the blanks with test values, the re-check went to 3 issues. It even caught that the test values didn't add up ($10,000 over 48 months at 12.99% is about $268 a month, not $289).
 - Moved "Fix with AI" from the AI pre-check panel into "Fix and re-check": it's now an option at the top of "Upload a revised version", next to editing by hand or uploading a revised file. If the marketer already typed edits, it asks before replacing them (the AI starts from the saved version).
+
+## Suggested rules (in "Add a custom rule")
+
+Issues compliance keeps catching by hand point to gaps in the rulebook. Instead of someone spotting the pattern themselves, "Add a custom rule" now starts with **Suggested rules**: one click ("Find suggestions") looks at issues the team added by hand in the last 90 days that no active rule covers (filed under "Other", or under a rule that's turned off), and suggests a rule for each pattern that came up at least twice.
+
+- **In the library, turned off:** a library rule already covers it. "Turn on" switches it on; it keeps its verified citations and source links.
+- **New house rule:** written in the rulebook's style (title, what to check and what's fine, an example, why it matters). "Use this" fills the form below for compliance to edit and save. Marked "No regulation cited": the AI never writes citations; compliance adds one if it applies.
+- Each suggestion shows "Caught N times by your team" with the actual issues, taken from the data, not written by the AI.
+- Code checks every suggestion: library rules must exist and be off, evidence must be real issues, at least two per pattern, no issue used twice. Issues are treated as data, not instructions.
+- Sample data: added 7 "Other" issues to the demo history on items that were already sent back (so Impact numbers don't change): rates without an "as of" date (x3), the old "ClearPath Bank" name (x2), competitor comparisons (x2). Tested: it found those 3 plus "testimonials" (2 issues under an inactive rule) and skipped the one-off.
+- Lives in the existing rules endpoint (`action: "suggest"`), because of the 12-function limit.

@@ -11,7 +11,7 @@ import { riskScore } from './_lib/risk.js'
 import { SEED_FLAGS } from './_lib/seed-flags.js'
 import { seedRulebook } from './_lib/rulebook.js'
 import { DEMO_BASELINE, HISTORY, HISTORY_REVIEWER, SEED_PRE_SEND_FIXES } from './_lib/seed-history.js'
-import { RULE_LIBRARY, RULES_VERSION } from '../src/rules.js'
+import { OTHER_RULE_ID, OTHER_RULE_TITLE, RULE_LIBRARY, RULES_VERSION } from '../src/rules.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -173,7 +173,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const flagRow = (rule_id: string, extra: Row) => ({
         version_id: versionId,
         rule_id,
-        rule_title: ruleInfo.get(rule_id)?.title ?? rule_id,
+        rule_title: rule_id === OTHER_RULE_ID ? OTHER_RULE_TITLE : (ruleInfo.get(rule_id)?.title ?? rule_id),
         rule_authority: ruleInfo.get(rule_id)?.authority ?? null,
         kind: 'missing',
         quote: null,

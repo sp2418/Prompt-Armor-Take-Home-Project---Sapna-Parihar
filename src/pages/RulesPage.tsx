@@ -7,7 +7,7 @@
 
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { rulesApi, type NewRule } from '../api'
+import { rulesApi, type NewRule, type RuleSuggestion } from '../api'
 import SourceLinks from '../components/SourceLinks'
 import {
   CHANNEL_LABELS,
@@ -292,6 +292,13 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
     >
       {error && <div className="alert error">{error}</div>}
 
+      <Suggestions onUse={(s) => {
+        setRule({ ...EMPTY, title: s.title, description: s.description, exampleViolation: s.exampleViolation, whyItMatters: s.whyItMatters,
+          severity: s.severity, detects: s.detects, productScope: s.productScope, channels: s.channels })
+        setTimeout(() => document.getElementById('custom-rule-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+      }} />
+
+      <h3 className="subhead" id="custom-rule-form">Write the rule</h3>
       <div className="form">
         <div className="form-row">
           <label>
@@ -380,5 +387,105 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
 
       </div>
     </Modal>
+  )
+}
+
+/**
+ * Suggested rules, from issues the team caught by hand that no active rule covers. One AI call
+ * when asked. "Use this" fills the form for review; "Turn on" switches on a library rule.
+ */
+function Suggestions({ onUse }: { onUse: (s: RuleSuggestion) => void }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'done'>('idle')
+  const [result, setResult] = useState<{ suggestions: RuleSuggestion[]; issuesLookedAt: number; windowDays: number } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [turnedOn, setTurnedOn] = useState<Set<string>>(new Set())
+  const [busy, setBusy] = useState<string | null>(null)
+
+  async function find() {
+    setState('loading')
+    setError(null)
+    try {
+      setResult(await rulesApi.suggest())
+      setState('done')
+    } catch (e) {
+      setError((e as Error).message)
+      setState('idle')
+    }
+  }
+
+  async function turnOn(id: string) {
+    setBusy(id)
+    setError(null)
+    try {
+      setRuleSet(await rulesApi.toggle(id, true))
+      setTurnedOn((s) => new Set(s).add(id))
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <section className="suggestions">
+      <div className="suggestions-head">
+        <div>
+          <strong>Suggested rules</strong>
+          <div className="muted small">From issues your team caught by hand that no active rule covers.</div>
+        </div>
+        {state !== 'done' && (
+          <button className="button small primary" onClick={find} disabled={state === 'loading'}>
+            {state === 'loading' ? 'Looking for patterns…' : 'Find suggestions'}
+          </button>
+        )}
+      </div>
+      {error && <div className="alert error small">{error}</div>}
+      {result && (
+        result.suggestions.length === 0 ? (
+          <p className="muted small">No recurring patterns in the {result.issuesLookedAt} issue{result.issuesLookedAt === 1 ? '' : 's'} from the last {result.windowDays} days.</p>
+        ) : (
+          <>
+            <p className="muted small">
+              {result.suggestions.length} pattern{result.suggestions.length > 1 ? 's' : ''} in {result.issuesLookedAt} issues from the last {result.windowDays} days.
+              Each one is a suggestion: you decide.
+            </p>
+            {result.suggestions.map((s) => {
+              const on = s.libraryRuleId ? turnedOn.has(s.libraryRuleId) : false
+              return (
+                <div key={s.title} className="suggestion">
+                  <div className="suggestion-head">
+                    <span className={`badge ${s.kind === 'turn_on' ? 'subtle' : 'team'}`}>{s.kind === 'turn_on' ? 'In the library, turned off' : 'New house rule'}</span>
+                    <strong>{s.title}</strong>
+                  </div>
+                  <p className="small">{s.description}</p>
+                  <details className="small">
+                    <summary>Caught {s.evidence.length} times by your team</summary>
+                    <ul>
+                      {s.evidence.map((e, i) => (
+                        <li key={i}><span className="muted">{e.title}, {timeAgo(e.at)}:</span> {e.explanation}</li>
+                      ))}
+                    </ul>
+                  </details>
+                  <div className="suggestion-actions">
+                    {s.kind === 'turn_on' ? (
+                      on ? <span className="small ok-text">✓ Turned on. Applies from the next AI check.</span> : (
+                        <button className="button small" disabled={busy !== null} onClick={() => turnOn(s.libraryRuleId!)}>
+                          {busy === s.libraryRuleId ? 'Turning on…' : 'Turn on'}
+                        </button>
+                      )
+                    ) : (
+                      <>
+                        <span className="muted small">No regulation cited. Add one if it applies.</span>
+                        <button className="button small" onClick={() => onUse(s)}>Use this</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </>
+        )
+      )}
+    </section>
   )
 }

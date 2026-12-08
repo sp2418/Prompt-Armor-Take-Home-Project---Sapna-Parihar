@@ -7,7 +7,7 @@
 // - Turnaround and send-backs drop over the first weeks as people get used to the pre-check.
 // - A few issues are caught only by compliance, mostly under rules that aren't active yet.
 
-import type { Channel, Product } from '../../src/rules.js'
+import { OTHER_RULE_ID, type Channel, type Product } from '../../src/rules.js'
 
 export interface HistoryVersion {
   /** Rules the AI flagged on each check before sending, in order. The last check is what compliance saw. */
@@ -110,6 +110,20 @@ const MISSES: Record<number, { rule_id: string; explanation: string }> = {
   17: { rule_id: 'UNSUBSTANTIATED_CLAIMS', explanation: '"Fastest funding" needs a source.' },
 }
 
+// Issues compliance added under "Other (no specific rule)". They recur, and no active rule covers
+// them, so the rule suggestions in "Add a custom rule" have patterns to find: rates without an
+// "as of" date (x3) and the old brand name (x2) are new house rules; naming competitors (x2)
+// matches a library rule that's turned off. All on items that were sent back anyway.
+const OTHER_MISSES: Record<number, string[]> = {
+  1: ['Shows "rates from 8.99% APR" with no "as of" date. Rates change, so we need the date the rate was valid.'],
+  8: ['Names SoFi and LendingClub as having "higher rates" with no source for the comparison.'],
+  9: ['Footer still says "ClearPath Bank". We rebranded to ClearPath Financial; use the current legal name.'],
+  10: ['The APR range has no "as of" date next to it.'],
+  11: ['Signature uses the old name "ClearPath Bank". It must say "ClearPath Financial".'],
+  15: ['Rates are quoted without the date they apply. Add "Rates as of [date]".'],
+  17: ['Says it "beats Upstart on funding speed". Naming a competitor needs a documented basis.'],
+}
+
 const EXCEPTIONS: Record<number, { rule_id: string; note: string; accepted: boolean }> = {
   3: { rule_id: 'UNSUBSTANTIATED_CLAIMS', note: '"Top pick" is the partner\'s own editorial rating, labelled as such.', accepted: true },
   10: { rule_id: 'INTRO_APR_TERMS', note: 'Intro terms are in the rates table directly below this line.', accepted: true },
@@ -145,7 +159,9 @@ function build(): HistoryItem[] {
     const first: HistoryVersion = {
       checks: [raised, exception ? [exception.rule_id] : []],
       exceptions: exception ? [exception] : undefined,
-      addedByReviewer: MISSES[i] ? [MISSES[i]] : undefined,
+      addedByReviewer: MISSES[i] || OTHER_MISSES[i]
+        ? [...(MISSES[i] ? [MISSES[i]] : []), ...(OTHER_MISSES[i] ?? []).map((explanation) => ({ rule_id: OTHER_RULE_ID, explanation }))]
+        : undefined,
       createdHoursAgo: sentAt + 1 + Math.round(rand() * 3),
       submittedHoursAgo: sentAt,
       decision: sentBack
