@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatHours, impactApi, type Baseline, type Impact } from '../api'
+import { formatHours, impactApi, type Impact } from '../api'
 
 export default function ImpactPage() {
   const [data, setData] = useState<Impact | null>(null)
@@ -134,13 +134,8 @@ export default function ImpactPage() {
           <li><strong>Approved first time:</strong> approvals with no send-back in that round.</li>
           <li><strong>Issues fixed before compliance saw them:</strong> rules the AI flagged on a version before it was sent that were gone when it was sent.</li>
           <li><strong>Where the time goes:</strong> time waiting for a compliance decision vs. time back with marketing after a send-back.</li>
-          <li><strong>Before:</strong> numbers your team enters, e.g. from the old tracking spreadsheet.</li>
+          <li><strong>Before:</strong> the team's numbers from before this tool (e.g. its old tracking spreadsheet), set once at setup.</li>
         </ul>
-      </details>
-
-      <details className="how-measured">
-        <summary>Edit "before" numbers</summary>
-        <BaselineForm baseline={b} onSaved={load} />
       </details>
     </>
   )
@@ -266,46 +261,5 @@ function TimeSplit({ split }: { split: Impact['timeSplit'] }) {
       </div>
       <div className="impact-note">Average per approved item. {compPct >= 50 ? 'Most of the wait is in the review queue.' : 'Most of the wait is rework after send-backs.'}</div>
     </div>
-  )
-}
-
-function BaselineForm({ baseline, onSaved }: { baseline: Baseline | null; onSaved: () => void }) {
-  const [days, setDays] = useState(baseline?.turnaroundHours != null ? String(+(baseline.turnaroundHours / 24).toFixed(1)) : '')
-  const [pct, setPct] = useState(baseline?.firstPassPct != null ? String(baseline.firstPassPct) : '')
-  const [monthly, setMonthly] = useState(baseline?.reviewsPerMonth != null ? String(baseline.reviewsPerMonth) : '')
-  const [saving, setSaving] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
-
-  async function save() {
-    setSaving(true)
-    setMsg(null)
-    try {
-      await impactApi.saveBaseline({
-        turnaroundHours: days.trim() ? Number(days) * 24 : null,
-        firstPassPct: pct.trim() ? Number(pct) : null,
-        reviewsPerMonth: monthly.trim() ? Number(monthly) : null,
-      })
-      setMsg('Saved')
-      onSaved()
-    } catch (e) {
-      setMsg((e as Error).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <section className="baseline-form">
-      <p className="hint">From your old tracking spreadsheet. Used only for comparison.</p>
-      <div className="form-row three">
-        <label>Typical time to approval (days)<input type="number" min="0" step="0.5" value={days} onChange={(e) => setDays(e.target.value)} /></label>
-        <label>Approved first time (%)<input type="number" min="0" max="100" value={pct} onChange={(e) => setPct(e.target.value)} /></label>
-        <label>Submissions approved a month<input type="number" min="0" value={monthly} onChange={(e) => setMonthly(e.target.value)} /></label>
-      </div>
-      <div className="baseline-actions">
-        <button className="button" disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</button>
-        {msg && <span className="muted">{msg}</span>}
-      </div>
-    </section>
   )
 }

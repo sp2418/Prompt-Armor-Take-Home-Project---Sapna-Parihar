@@ -150,7 +150,6 @@ export interface Impact {
 
 export const impactApi = {
   get: () => request<Impact>('/api/impact'),
-  saveBaseline: (b: Omit<Baseline, 'demo'>) => request<{ ok: true }>('/api/impact', { method: 'PUT', body: JSON.stringify(b) }),
 }
 
 /** "5 hrs", "1.5 days". */

@@ -650,3 +650,4 @@ The page reads top to bottom: is throughput up, why, what to fix next.
 - Removed the "AI flags marketers kept" line (a side detail, not throughput). The API no longer computes it.
 - The "Before this tool" form is now a collapsed "Edit 'before' numbers" link at the bottom, next to "How these are measured". The team sets it once.
 - Most-flagged rules and Caught by compliance sit under a "What to improve next" heading, so they read as next steps rather than more scorecard.
+- Removed the "Edit 'before' numbers" form and the PUT endpoint behind it. In the demo the numbers come from Reset demo, and on the live site anyone with the link could have changed them. A real team would set them once at setup.

@@ -1,7 +1,7 @@
-// GET /api/impact   Team-level numbers for the Impact page, measured from this app's own records.
-// PUT /api/impact   Body: { turnaroundHours, firstPassPct, reviewsPerMonth }  the "before this tool"
-//                   (turnaroundHours = time to approval; reviewsPerMonth = submissions approved a month)
-//                   numbers the team enters once (e.g. from their old tracking spreadsheet). Any can be null.
+// GET /api/impact   Team-level numbers for the Impact page, measured from this app's own records,
+//                   plus the "before this tool" numbers stored in app_settings (impact_baseline):
+//                   turnaroundHours = time to approval; reviewsPerMonth = submissions approved a month.
+//                   They're set once at setup (Reset demo loads sample values); there's no public edit.
 //
 // Everything here is team-level on purpose: no per-person numbers.
 
@@ -23,31 +23,10 @@ export interface Baseline {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     if (req.method === 'GET') return res.status(200).json(await impact())
-    if (req.method === 'PUT') return saveBaseline(req, res)
-    return res.status(405).json({ error: 'Use GET or PUT' })
+    return res.status(405).json({ error: 'Use GET' })
   } catch (e) {
     return res.status(500).json({ error: (e as Error).message })
   }
-}
-
-async function saveBaseline(req: VercelRequest, res: VercelResponse) {
-  const num = (v: unknown, max: number) => {
-    if (v === null || v === undefined || v === '') return null
-    const n = Number(v)
-    return Number.isFinite(n) && n >= 0 && n <= max ? Math.round(n * 10) / 10 : undefined
-  }
-  const b = req.body ?? {}
-  const baseline = {
-    turnaroundHours: num(b.turnaroundHours, 24 * 90),
-    firstPassPct: num(b.firstPassPct, 100),
-    reviewsPerMonth: num(b.reviewsPerMonth, 100000),
-  }
-  if (Object.values(baseline).some((v) => v === undefined)) return res.status(400).json({ error: 'Enter numbers only' })
-  const { error } = await db
-    .from('app_settings')
-    .upsert({ key: BASELINE_KEY, value: { ...baseline, demo: false }, updated_at: new Date().toISOString() })
-  if (error) return res.status(500).json({ error: error.message })
-  return res.status(200).json({ ok: true })
 }
 
 type FlagRow = { rule_id: string; rule_title: string | null; source: string }
