@@ -431,3 +431,16 @@ A running record of what we built, why, and what we left out. Newest entries at 
 **Left out**
 - A side-by-side "what changed since the last check" view. That's part of Step 6's version diff.
 - The AI pre-check panel stays fully visible while revising. It used to fade out, but marketers need the flags and suggested fixes in view while they rewrite.
+
+## Labeled submission details
+
+**What we built**
+- The line under each submission title ("v1 · Personal loan · Affiliate content · Partner: LoanSavvy · Priya Shah, Affiliate Manager") is now a labeled details strip: **Status · Version · Product · Channel · Affiliate partner · Submitted by** (name · role), plus **Sent to compliance** on the reviewer's screen and **Source** when the content was imported.
+- It's one shared component (`SubmissionDetails`) on both the marketer and compliance screens. It replaces `SourceTag`.
+
+**Why**
+- Unlabeled values made people guess what "v1" or "Affiliate content" referred to. Product and channel decide which rules apply, so they should read as facts about the submission.
+- Small uppercase labels above the values keep it compact and easy to scan.
+
+**Left out**
+- The list rows on the marketer and compliance lists keep the short form. They're scanned in bulk, and labels there would double their height.

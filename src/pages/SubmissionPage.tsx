@@ -8,12 +8,11 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
-import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS, rulesFor } from '../rules'
-import { displayStatus, timeAgo } from '../format'
+import { SEVERITY_LABELS, rulesFor } from '../rules'
+import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
-import SourceTag from '../components/SourceTag'
+import SubmissionDetails from '../components/SubmissionDetails'
 import ContentInput, { MAX_CONTENT, type ContentSource } from '../components/ContentInput'
 
 const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
@@ -142,15 +141,7 @@ export default function SubmissionPage() {
       <div className="page-head">
         <div>
           <h1>{sub.title}</h1>
-          <div className="meta">
-            <StatusBadge status={displayStatus(sub)} />
-            <span>v{sub.current_version}</span>
-            <span>{PRODUCT_LABELS[sub.product]}</span>
-            <span>{CHANNEL_LABELS[sub.channel]}</span>
-            {sub.partner_name && <span>Partner: {sub.partner_name}</span>}
-            <span>{sub.submitted_by}, {sub.submitter_role}</span>
-            <SourceTag version={version} />
-          </div>
+          <SubmissionDetails sub={sub} version={version} />
         </div>
       </div>
 

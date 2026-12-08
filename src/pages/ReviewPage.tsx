@@ -9,12 +9,11 @@ import { Link, useParams } from 'react-router-dom'
 import { api, reviewApi } from '../api'
 import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
-import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS, applicableRules, rulesFor } from '../rules'
-import { displayStatus, timeAgo } from '../format'
+import { SEVERITY_LABELS, applicableRules, rulesFor } from '../rules'
+import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
-import SourceTag from '../components/SourceTag'
+import SubmissionDetails from '../components/SubmissionDetails'
 
 const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
@@ -123,16 +122,7 @@ export default function ReviewPage() {
       <div className="page-head">
         <div>
           <h1>{sub.title}</h1>
-          <div className="meta">
-            <StatusBadge status={displayStatus(sub)} />
-            <span>v{sub.current_version}</span>
-            <span>{PRODUCT_LABELS[sub.product]}</span>
-            <span>{CHANNEL_LABELS[sub.channel]}</span>
-            {sub.partner_name && <span>Partner: {sub.partner_name}</span>}
-            <span>From {sub.submitted_by}, {sub.submitter_role}</span>
-            {version.submitted_at && <span>Sent {timeAgo(version.submitted_at)}</span>}
-            <SourceTag version={version} />
-          </div>
+          <SubmissionDetails sub={sub} version={version} showSent />
         </div>
         <div className={`risk-score big risk-${sub.risk_score >= 40 ? 'high' : sub.risk_score >= 15 ? 'medium' : 'low'}`}>
           <span>{sub.risk_score}</span>
