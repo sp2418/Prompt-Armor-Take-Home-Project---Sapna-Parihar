@@ -4,8 +4,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
+import RowFacts from '../components/RowFacts'
 import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS } from '../rules'
 import { displayStatus, timeAgo, type DisplayStatus } from '../format'
 import type { Submission } from '../types'
 
@@ -91,10 +91,7 @@ export default function MarketerList() {
                     <Link key={s.id} to={`/marketer/${s.id}`} className="row">
                       <div className="row-main">
                         <div className="row-title">{s.title}</div>
-                        <div className="row-meta">
-                          {PRODUCT_LABELS[s.product]} · {CHANNEL_LABELS[s.channel]}
-                          {s.partner_name && ` · Partner: ${s.partner_name}`} · {s.submitted_by}
-                        </div>
+                        <RowFacts s={s} />
                       </div>
                       <div className="row-side">
                         <StatusBadge status={displayStatus(s)} />

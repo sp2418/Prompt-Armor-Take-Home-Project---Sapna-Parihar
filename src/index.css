@@ -344,3 +344,7 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .flag-card.sev-low { border-left-color: var(--low); }
 .sev-pill { cursor: help; }
 .badge.from-compliance { background: #e8eefc; color: #2449a8; }
+
+/* Labeled facts in list rows */
+.row-facts { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.fact-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); opacity: 0.8; margin-right: 2px; }

@@ -4,8 +4,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
+import RowFacts from '../components/RowFacts'
 import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITIES, SEVERITY_LABELS } from '../rules'
+import { SEVERITIES, SEVERITY_LABELS } from '../rules'
 import { displayStatus, timeAgo } from '../format'
 import type { SubmissionListItem } from '../types'
 import { useRules } from '../useRules'
@@ -83,10 +84,7 @@ export default function ComplianceQueue() {
                       {s.current_version > 1 && <span className="badge subtle tag">Resubmission · v{s.current_version}</span>}
                       {!s.ai_checked && <span className="badge tag warn">Not AI-checked</span>}
                     </div>
-                    <div className="row-meta">
-                      {PRODUCT_LABELS[s.product]} · {CHANNEL_LABELS[s.channel]}
-                      {s.partner_name && ` · Partner: ${s.partner_name}`} · {s.submitted_by}, {s.submitter_role}
-                    </div>
+                    <RowFacts s={s} showRole />
                     <div className="reasons">
                       {s.risk_reasons.length ? (
                         s.risk_reasons.map((r) => (
@@ -123,9 +121,7 @@ export default function ComplianceQueue() {
                 <Link key={s.id} to={`/compliance/${s.id}`} className="row">
                   <div className="row-main">
                     <div className="row-title">{s.title}</div>
-                    <div className="row-meta">
-                      {PRODUCT_LABELS[s.product]} · {CHANNEL_LABELS[s.channel]} · {s.submitted_by}
-                    </div>
+                    <RowFacts s={s} />
                   </div>
                   <div className="row-side">
                     <StatusBadge status={displayStatus(s)} />

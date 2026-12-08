@@ -442,8 +442,7 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - Unlabeled values made people guess what "v1" or "Affiliate content" referred to. Product and channel decide which rules apply, so they should read as facts about the submission.
 - Small uppercase labels above the values keep it compact and easy to scan.
 
-**Left out**
-- The list rows on the marketer and compliance lists keep the short form. They're scanned in bulk, and labels there would double their height.
+- **List rows too** (later): each row in the marketing list and compliance queue now reads "PRODUCT Personal loan · CHANNEL Affiliate content · PARTNER LoanSavvy · BY Priya Shah". The labels are small and inline, so the rows stay one line high (`RowFacts`).
 
 ## Priority labels: High / Medium / Low, and "From compliance team"
 
