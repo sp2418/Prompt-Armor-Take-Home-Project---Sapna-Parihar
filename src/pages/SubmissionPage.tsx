@@ -182,7 +182,7 @@ export default function SubmissionPage() {
 
       <StatusBanner sub={sub} justSent={justSent} latestDecision={latestDecision} onUpdate={setSub} />
 
-      {aiError && <div className="alert warning">{aiError}</div>}
+      {aiError && !editing && <div className="alert warning">{aiError}</div>}
 
       <div className="split">
         {/* Left: the content */}
@@ -250,6 +250,7 @@ export default function SubmissionPage() {
                 <input type="checkbox" checked={autoSend} onChange={(e) => setAutoSend(e.target.checked)} />
                 If the AI finds no issues, send it to compliance right away
               </label>
+              {aiError && <div className="alert warning">{aiError}</div>}
               <div className="form-actions">
                 {blanksLeft > 0 && (
                   <span className="muted small blanks-left">Fill in {blanksLeft} blank{blanksLeft > 1 ? 's' : ''} marked [FILL IN: …] first.</span>
