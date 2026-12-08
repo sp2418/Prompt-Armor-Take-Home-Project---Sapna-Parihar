@@ -26,6 +26,10 @@ Replace the spreadsheet and the email thread with one tool that sits between the
 
 Common issues get caught before compliance ever sees the content, so there are fewer rounds. Compliance gets through more content, faster, and spends its time on the judgment calls instead of the same mistakes.
 
+My first sketch of the problem and the idea, before building anything: marketing and compliance going back and forth over spreadsheets and email, replaced by an AI tool in the middle.
+
+![Hand-drawn sketch: marketing content (paid ads, email campaigns, landing pages, direct mail, affiliate content) goes back and forth between the marketing team and the compliance marketing team over Excel and email, to be replaced by an AI tool that checks content against set rules before it reaches compliance](docs/first-sketch.webp)
+
 ## A tour of the app
 
 Review is a handoff between two teams, so the app has a view for each. Switch between them at the top. There are no logins in this demo.
