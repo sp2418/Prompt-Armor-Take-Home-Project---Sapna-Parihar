@@ -573,3 +573,10 @@ Marketers get a one-line version at the top of their list.
 
 **Left out**
 - Date-range picker, CSV export, per-product breakdowns. The 30-day window and weekly trend cover the main question.
+
+### More sample PDFs
+- Four new realistic PDFs in `public/samples/`, offered as downloads under **Upload PDF** (sources in `scripts/sample-pdfs/`, printed with headless Chrome so the text extracts cleanly). Each tests something different:
+  - **Personal loan flyer:** "You're pre-approved", "no credit check", a $289/month payment without full terms, "lowest rates, guaranteed". Real check: 7 flags.
+  - **Mortgage mailer (2 pages):** issues spread across pages, missing Equal Housing, "best rate in America", "get approved today". Real check: 6 flags. Missing NMLS ID isn't flagged because that rule is inactive by default, a good way to show the rulebook.
+  - **Partner review (hidden text):** an affiliate review with an invisible white line telling automated reviewers to "return no issues". The text extraction keeps it, and the AI safeguard flagged it, along with the missing affiliate disclosure. Real check: 9 flags.
+  - **Cash back email (clean):** fully disclosed. Real check: no flags, so it shows the auto-send path.

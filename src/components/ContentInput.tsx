@@ -7,7 +7,14 @@ import { request } from '../api'
 import { extractPdfText } from '../importPdf'
 
 export const MAX_CONTENT = 8000
-const SAMPLE_PDF = '/samples/clearpath-balance-transfer-email.pdf'
+// Sample PDFs to try, each testing something different (source HTML in scripts/sample-pdfs).
+const SAMPLE_PDFS = [
+  { file: 'clearpath-personal-loan-flyer.pdf', label: 'Personal loan flyer' },
+  { file: 'clearpath-mortgage-refi-mailer.pdf', label: 'Mortgage mailer (2 pages)' },
+  { file: 'financefriend-partner-review.pdf', label: 'Partner review (hidden text)' },
+  { file: 'clearpath-balance-transfer-email.pdf', label: 'Balance transfer email' },
+  { file: 'clearpath-cashback-card-email.pdf', label: 'Cash back email (clean)' },
+]
 const SAMPLE_PAGE = '/samples/partner-review.html'
 const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
 
@@ -130,7 +137,12 @@ export default function ContentInput({
         </label>
       )}
       {mode === 'pdf' && !importing && (
-        <span className="hint">No PDF handy? <a href={SAMPLE_PDF} download>Download a sample</a>.</span>
+        <span className="hint sample-pdfs">
+          No PDF handy? Download a sample:{' '}
+          {SAMPLE_PDFS.map((p, i) => (
+            <span key={p.file}>{i > 0 && ' · '}<a href={`/samples/${p.file}`} download>{p.label}</a></span>
+          ))}
+        </span>
       )}
 
       {mode === 'url' && (
