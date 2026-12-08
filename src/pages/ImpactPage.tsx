@@ -81,6 +81,7 @@ export default function ImpactPage() {
         <TimeSplit split={data.timeSplit} />
       </div>
 
+      <h2 className="impact-section">What to improve next</h2>
       <div className="impact-grid">
         <section className="panel">
           <h2>Most-flagged rules</h2>
@@ -121,16 +122,8 @@ export default function ImpactPage() {
               ))}
             </ul>
           )}
-          <h3>AI flags marketers kept</h3>
-          <p className="muted small">
-            {data.exceptions.total === 0
-              ? 'No AI flags were left as is.'
-              : `${data.exceptions.total} kept, each with a reason. Compliance accepted ${data.exceptions.accepted}, ${data.exceptions.sentBack} needed a change.`}
-          </p>
         </section>
       </div>
-
-      <BaselineForm baseline={b} onSaved={load} />
 
       <details className="how-measured">
         <summary>How these are measured</summary>
@@ -143,6 +136,11 @@ export default function ImpactPage() {
           <li><strong>Where the time goes:</strong> time waiting for a compliance decision vs. time back with marketing after a send-back.</li>
           <li><strong>Before:</strong> numbers your team enters, e.g. from the old tracking spreadsheet.</li>
         </ul>
+      </details>
+
+      <details className="how-measured">
+        <summary>Edit "before" numbers</summary>
+        <BaselineForm baseline={b} onSaved={load} />
       </details>
     </>
   )
@@ -297,8 +295,7 @@ function BaselineForm({ baseline, onSaved }: { baseline: Baseline | null; onSave
   }
 
   return (
-    <section className="panel baseline-form">
-      <h2>Before this tool</h2>
+    <section className="baseline-form">
       <p className="hint">From your old tracking spreadsheet. Used only for comparison.</p>
       <div className="form-row three">
         <label>Typical time to approval (days)<input type="number" min="0" step="0.5" value={days} onChange={(e) => setDays(e.target.value)} /></label>

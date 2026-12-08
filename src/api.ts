@@ -142,7 +142,6 @@ export interface Impact {
   sentVersions: number
   sentClean: number
   issuesFixed: number
-  exceptions: { total: number; accepted: number; sentBack: number }
   topRules: { id: string; title: string; flagged: number; fixed: number }[]
   aiMisses: { id: string; title: string; count: number; active: boolean }[]
   weekly: { weekStart: string; arrived: number; approved: number; medianHours: number | null }[]

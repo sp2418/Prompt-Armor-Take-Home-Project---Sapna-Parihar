@@ -643,3 +643,10 @@ The page measured speed and quality, not throughput itself. It now leads with th
 - "Exceptions" is now "AI flags kept by marketer" (tag), "AI flags the marketer kept" (review page heading), and "AI flags marketers kept" (Impact). Hovering the tag explains it.
 - Priority pills say "1 high priority" / "1 medium priority" instead of "1 high". "Clean pre-check" is now "No AI flags".
 - Reason tags (affiliate, mortgage) now show only on items that still have AI flags, where they decide the order. Items with no AI flags are ordered by waiting time, so a tag there would suggest a reason that isn't true. A hidden AI instruction always shows.
+
+## Impact page: trimmed
+
+The page reads top to bottom: is throughput up, why, what to fix next.
+- Removed the "AI flags marketers kept" line (a side detail, not throughput). The API no longer computes it.
+- The "Before this tool" form is now a collapsed "Edit 'before' numbers" link at the bottom, next to "How these are measured". The team sets it once.
+- Most-flagged rules and Caught by compliance sit under a "What to improve next" heading, so they read as next steps rather than more scorecard.

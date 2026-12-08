@@ -50,7 +50,7 @@ async function saveBaseline(req: VercelRequest, res: VercelResponse) {
   return res.status(200).json({ ok: true })
 }
 
-type FlagRow = { rule_id: string; rule_title: string | null; source: string; marketer_note: string | null; review_status: string }
+type FlagRow = { rule_id: string; rule_title: string | null; source: string }
 type VersionRow = { id: string; version_number: number; submitted_at: string | null; flags: FlagRow[] }
 type DecisionRow = { version_number: number; action: string; created_at: string }
 type SubRow = { id: string; status: string; versions: VersionRow[]; decisions: DecisionRow[] }
@@ -61,7 +61,7 @@ async function impact() {
 
   const subsQ = await db
     .from('submissions')
-    .select('id, status, versions(id, version_number, submitted_at, flags(rule_id, rule_title, source, marketer_note, review_status)), decisions(version_number, action, created_at)')
+    .select('id, status, versions(id, version_number, submitted_at, flags(rule_id, rule_title, source)), decisions(version_number, action, created_at)')
   if (subsQ.error) throw new Error(subsQ.error.message)
   const subs = subsQ.data as unknown as SubRow[]
 
@@ -134,9 +134,6 @@ async function impact() {
   let issuesFixed = 0
   let sentVersions = 0
   let sentClean = 0
-  let exceptions = 0
-  let exceptionsAccepted = 0
-  let exceptionsSentBack = 0
   const ruleCounts = new Map<string, { flagged: number; fixed: number }>()
   const misses = new Map<string, number>()
   for (const s of subs) {
@@ -159,12 +156,6 @@ async function impact() {
         ruleCounts.set(id, c)
       }
       if (aiFlags.length === 0) sentClean++
-      for (const f of aiFlags) {
-        if (!f.marketer_note) continue
-        exceptions++
-        if (f.review_status === 'dismissed') exceptionsAccepted++
-        if (f.review_status === 'confirmed') exceptionsSentBack++
-      }
       for (const f of v.flags.filter((x) => x.source === 'reviewer')) {
         misses.set(f.rule_id, (misses.get(f.rule_id) ?? 0) + 1)
       }
@@ -203,7 +194,6 @@ async function impact() {
     sentVersions,
     sentClean,
     issuesFixed,
-    exceptions: { total: exceptions, accepted: exceptionsAccepted, sentBack: exceptionsSentBack },
     topRules: [...ruleCounts.entries()]
       .sort((a, b) => b[1].flagged - a[1].flagged)
       .slice(0, 5)
