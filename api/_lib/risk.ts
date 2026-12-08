@@ -6,13 +6,14 @@ import { SEVERITIES, SEVERITY_LABELS, type Channel, type Product, type Severity 
 const SEVERITY_POINTS: Record<Severity, number> = { hard_blocker: 10, human_review: 4, low: 1 }
 
 export interface RiskInput {
+  /** Not scored on its own: product-specific disclosure gaps already show up as flags. */
   product: Product
   channel: Channel
   /** Flags that still count: open or confirmed (dismissed flags don't add risk). */
   flags: { severity: Severity; rule_id: string }[]
 }
 
-export function riskScore({ product, channel, flags }: RiskInput): { score: number; reasons: string[] } {
+export function riskScore({ channel, flags }: RiskInput): { score: number; reasons: string[] } {
   let score = 0
   const reasons: string[] = []
 
@@ -31,10 +32,6 @@ export function riskScore({ product, channel, flags }: RiskInput): { score: numb
   if (channel === 'affiliate') {
     score += 5
     reasons.push('Affiliate (written by an outside partner)')
-  }
-  if (product === 'mortgage') {
-    score += 3
-    reasons.push('Mortgage (more required disclosures)')
   }
   return { score, reasons }
 }
