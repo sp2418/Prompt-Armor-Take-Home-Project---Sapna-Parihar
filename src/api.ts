@@ -113,3 +113,44 @@ export const rulesApi = {
   create: (rule: NewRule) => request<RuleSet>('/api/rules', { method: 'POST', body: JSON.stringify(rule) }),
   toggle: (id: string, isActive: boolean) => patchRules({ action: 'toggle', id, isActive }),
 }
+
+/** "Before this tool" numbers the team typed in. Any can be blank. */
+export interface Baseline {
+  turnaroundHours: number | null
+  firstPassPct: number | null
+  reviewsPerMonth: number | null
+  /** True for the sample numbers Reset demo loads. */
+  demo?: boolean
+}
+
+/** Team-level numbers from /api/impact, over the last `windowDays`. */
+export interface Impact {
+  windowDays: number
+  setupNeeded: boolean
+  baseline: Baseline | null
+  reviews: number
+  medianHours: number | null
+  approvals: number
+  firstPassPct: number | null
+  sentVersions: number
+  sentClean: number
+  issuesFixed: number
+  exceptions: { total: number; accepted: number; sentBack: number }
+  topRules: { id: string; title: string; flagged: number; fixed: number }[]
+  aiMisses: { id: string; title: string; count: number; active: boolean }[]
+  weekly: { weekStart: string; reviews: number; medianHours: number | null }[]
+  waiting: number
+}
+
+export const impactApi = {
+  get: () => request<Impact>('/api/impact'),
+  saveBaseline: (b: Omit<Baseline, 'demo'>) => request<{ ok: true }>('/api/impact', { method: 'PUT', body: JSON.stringify(b) }),
+}
+
+/** "5 hrs", "1.5 days". */
+export function formatHours(h: number | null): string {
+  if (h == null) return '–'
+  if (h < 1) return `${Math.max(1, Math.round(h * 60))} min`
+  if (h < 36) return `${Math.round(h)} hr${Math.round(h) === 1 ? '' : 's'}`
+  return `${(h / 24).toFixed(1).replace(/\.0$/, '')} days`
+}

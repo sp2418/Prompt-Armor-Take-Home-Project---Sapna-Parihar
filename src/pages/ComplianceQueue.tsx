@@ -90,9 +90,12 @@ export default function ComplianceQueue() {
           <h1>Review queue</h1>
           <p className="muted"><strong>Exceptions</strong> are AI flags the marketer left as is, with a reason.</p>
         </div>
-        <Link to="/compliance/rules" className="button">
-          Compliance rulebook ({allRules.filter((r) => r.isActive).length} active)
-        </Link>
+        <div className="head-actions">
+          <Link to="/compliance/impact" className="button">Impact</Link>
+          <Link to="/compliance/rules" className="button">
+            Compliance rulebook ({allRules.filter((r) => r.isActive).length} active)
+          </Link>
+        </div>
       </div>
 
       {error && <div className="alert error">Couldn't load the queue: {error}</div>}

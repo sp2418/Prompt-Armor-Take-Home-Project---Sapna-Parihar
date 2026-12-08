@@ -550,3 +550,26 @@ A running record of what we built, why, and what we left out. Newest entries at 
 ### "Show version history" button on the review page
 - A small button at the top right of each compliance review jumps (smooth scroll) to the History timeline, so reviewers don't have to scroll past long content and flags to find it.
 - Same button on the marketer's submission page, so marketers can jump to their own timeline too.
+
+## Step 7: Impact page
+
+**What it is.** Compliance → Impact. Team-level numbers for the last 30 days, measured from the app's own records, compared with "before" numbers the team enters once (e.g. from their old tracking spreadsheet):
+- Median time to a decision (sent → approved or sent back), with a weekly chart and the "before" line.
+- Approved first time (approvals with no earlier send-back).
+- Reviews completed, plus how many are waiting now.
+- Issues fixed before compliance saw them: rules the AI flagged on a version that were gone by the time it was sent. This is the work the pre-check takes off compliance's plate.
+- Most-flagged rules: what marketers need a template or training for.
+- Caught by compliance, not the AI: issues reviewers added. Tagged when the rule is inactive, with a link to the rulebook. This keeps the page honest about the AI's limits and feeds the rulebook.
+- Marketer exceptions: how many reasons were accepted vs. needed a change.
+Marketers get a one-line version at the top of their list.
+
+**Decisions**
+- Impact over motivation: every number is something a team lead would use to justify the tool or change the process. No vanity counts.
+- No per-person numbers. Team totals only, so it doesn't read as surveillance.
+- No invented "before". The team types it in; Reset demo loads clearly labelled sample numbers and two months of sample history (api/_lib/seed-history.ts, fixed seed so numbers repeat).
+- No timing of "minutes per review": the app can't see when someone is actually reviewing, so it would be a guess. Turnaround is measured exactly.
+- New `ai_checks` log (supabase/impact.sql): re-checking a draft replaces its flags, so without a log we'd lose what the marketer fixed. It stores only rule ids, never content. If the table is missing, checks still work and the page says what's missing.
+- One new serverless function (api/impact.ts), 12 of the Hobby plan's 12.
+
+**Left out**
+- Date-range picker, CSV export, per-product breakdowns. The 30-day window and weekly trend cover the main question.

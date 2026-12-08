@@ -11,6 +11,7 @@ import SubmissionPage from './pages/SubmissionPage'
 import ComplianceQueue from './pages/ComplianceQueue'
 import ReviewPage from './pages/ReviewPage'
 import RulesPage from './pages/RulesPage'
+import ImpactPage from './pages/ImpactPage'
 
 export default function App() {
   const location = useLocation()
@@ -19,7 +20,7 @@ export default function App() {
   const [resetting, setResetting] = useState(false)
 
   async function resetDemo() {
-    if (!confirm('Reset the demo? This deletes all changes and reloads the 7 sample submissions.')) return
+    if (!confirm('Reset the demo? This deletes all changes and reloads the sample data.')) return
     setResetting(true)
     try {
       await api.resetDemo()
@@ -74,6 +75,7 @@ export default function App() {
           <Route path="/marketer/:id" element={<SubmissionPage />} />
           <Route path="/compliance" element={<ComplianceQueue />} />
           <Route path="/compliance/rules" element={<RulesPage />} />
+          <Route path="/compliance/impact" element={<ImpactPage />} />
           <Route path="/compliance/:id" element={<ReviewPage />} />
           <Route path="/rules" element={<Navigate to="/compliance/rules" replace />} />
           <Route path="*" element={<p className="muted">Page not found.</p>} />

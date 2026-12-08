@@ -49,6 +49,11 @@ export async function saveCheck(versionId: string, result: CheckResult) {
     .update({ checked_at: new Date().toISOString(), check_model: result.model, rules_version: result.rulesVersion })
     .eq('id', versionId)
   if (upd.error) throw new Error(upd.error.message)
+
+  // Log which rules this check flagged, for the Impact page ("issues fixed before compliance saw them").
+  // Never blocks the check: if the log table isn't set up yet, the check still counts.
+  const log = await db.from('ai_checks').insert({ version_id: versionId, rule_ids: result.flags.map((f) => f.rule_id) })
+  if (log.error) console.warn('ai_checks log skipped:', log.error.message)
 }
 
 /** Recalculates the queue risk score from the current version's flags (dismissed flags don't count). */
