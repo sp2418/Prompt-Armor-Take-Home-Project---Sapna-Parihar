@@ -548,5 +548,5 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - Comparing any two arbitrary versions (it's always against the previous one), and showing drafts as separate versions. Before a draft is sent, its edits overwrite it in place, because compliance never saw those.
 
 ### "Show version history" button on the review page
-- A small button at the top right of each compliance review jumps (smooth scroll) to the History timeline, so reviewers don't have to scroll past long content and flags to find it. It shows the version count, e.g. "Show version history (2)".
+- A small button at the top right of each compliance review jumps (smooth scroll) to the History timeline, so reviewers don't have to scroll past long content and flags to find it.
 - Same button on the marketer's submission page, so marketers can jump to their own timeline too.

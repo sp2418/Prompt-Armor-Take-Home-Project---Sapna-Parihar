@@ -144,7 +144,7 @@ export default function SubmissionPage() {
           <SubmissionDetails sub={sub} version={version} />
         </div>
         <button className="button small" onClick={() => document.getElementById('history')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-          Show version history ({sub.versions.length})
+          Show version history
         </button>
       </div>
 
