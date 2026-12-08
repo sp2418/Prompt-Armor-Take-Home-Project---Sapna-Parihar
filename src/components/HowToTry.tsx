@@ -18,7 +18,7 @@ const STEPS: { side: string; items: ReactNode[] }[] = [
   {
     side: 'As the compliance team',
     items: [
-      <>In the <Link to="/compliance">review queue</Link>, open it and approve it. It's at the bottom of <b>Needs your review</b>: the queue puts the riskiest content first, and this one has no AI flags. The AI never approves anything; a person does.</>,
+      <>In the <Link to="/compliance">review queue</Link>, open <b>Mortgage prequalification landing page</b> and click <b>Approve v1</b>. It's at the bottom of <b>Needs your review</b>: the queue puts the riskiest content first, and this one has no AI flags. The AI never approves anything; a person does.</>,
     ],
   },
   {
