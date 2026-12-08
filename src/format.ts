@@ -2,11 +2,23 @@
 
 import type { Status } from './types'
 
-export const STATUS_LABELS: Record<Status, string> = {
+export const STATUS_LABELS: Record<DisplayStatus, string> = {
   draft: 'Draft',
   in_review: 'In review',
   changes_requested: 'Changes requested',
   approved: 'Approved',
+  published: 'Published',
+}
+
+/** "Published" isn't a stored status: it's an approved submission whose current version went live. */
+export type DisplayStatus = Status | 'published'
+
+export function displayStatus(s: {
+  status: Status
+  current_version: number
+  published_version: number | null
+}): DisplayStatus {
+  return s.status === 'approved' && s.published_version === s.current_version ? 'published' : s.status
 }
 
 export const MARKETERS = [

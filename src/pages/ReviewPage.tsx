@@ -11,7 +11,7 @@ import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
 import StatusBadge from '../components/StatusBadge'
 import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS, applicableRules, rulesFor } from '../rules'
-import { timeAgo } from '../format'
+import { displayStatus, timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
 import SourceTag from '../components/SourceTag'
@@ -58,7 +58,7 @@ export default function ReviewPage() {
   const confirmed = flags.filter((f) => f.review_status === 'confirmed')
   const rules = rulesFor(sub.product, sub.channel, allRules) // what the AI pre-check evaluates
   const flaggable = applicableRules(sub.product, sub.channel, allRules) // reviewers can flag under any of these
-  const lastDecision = [...sub.decisions].reverse().find((d) => d.action !== 'submitted')
+  const lastDecision = [...sub.decisions].reverse().find((d) => d.action === 'approved' || d.action === 'changes_requested')
   const previousRequest = [...sub.decisions]
     .reverse()
     .find((d) => d.action === 'changes_requested' && d.version_number < sub.current_version)
@@ -124,7 +124,7 @@ export default function ReviewPage() {
         <div>
           <h1>{sub.title}</h1>
           <div className="meta">
-            <StatusBadge status={sub.status} />
+            <StatusBadge status={displayStatus(sub)} />
             <span>v{sub.current_version}</span>
             <span>{PRODUCT_LABELS[sub.product]}</span>
             <span>{CHANNEL_LABELS[sub.channel]}</span>

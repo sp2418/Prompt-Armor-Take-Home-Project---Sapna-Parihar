@@ -378,3 +378,27 @@ A running record of what we built, why, and what we left out. Newest entries at 
   - Upload PDF shows a drag-and-drop area, with "the file isn't uploaded" and a sample PDF link.
   - Import from link shows the address field and Import button.
   - After an import it switches back to Paste text with the extracted text and the "check this matches the original" note, so the marketer always reviews the text before saving.
+
+## Marketer filters and the Published stage
+
+**What we built**
+- **Filter tabs** on the marketing list: **All · Needs your action · Under review · Approved · Published**, each with a count. "Needs your action" turns amber when something's waiting. "All" keeps the grouped view. The chosen tab is in the address (`?view=approved`), so the back button returns to it.
+- **Published stage:** an approved item shows "Publish it exactly as shown, then mark it as published", with an optional "Where is it going live?" note and a **Mark as published** button.
+  - The server only allows it for the exact version compliance approved.
+  - It records who, when and which version (`published_at`, `published_version`, `published_by`), plus a "published" event in the history (`supabase/published.sql`).
+  - If published content is edited later, the new version goes back through review, and the banner shows which version is still live.
+- "Published" is shown as a status (green badge) but isn't stored as one. It means "approved, and the approved version is live", so none of the existing approval logic changed.
+- **Demo data:** the Cash Back Card ad is published, and a new approved **Personal loan rate-check email** (AI-checked: no flags) is ready to publish, so every tab has something in it.
+
+**Why**
+- Marketers plan around "what can I ship now" versus "what's done". Approved-but-not-live is the work in progress they forget about.
+- **Publishing is the moment compliance cares about most:** what went live has to match what was approved. Tying "published" to the approved version number creates that audit trail without extra effort from the marketer.
+- The note is optional, to keep it one click; "where" helps when someone later asks which channels a piece ran on.
+
+**Tested**
+- Each tab shows the right items and counts.
+- Marked the approved email as published with a note: green badge, banner and history entry.
+- Publishing twice is refused, and publishing content that isn't approved is refused.
+
+**Left out**
+- Scheduling a publish date, "unpublished / taken down", and links to where the content went live. All of these are useful for audits, but none are core.

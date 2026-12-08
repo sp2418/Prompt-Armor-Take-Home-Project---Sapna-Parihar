@@ -43,7 +43,7 @@ export interface Decision {
   id: string
   submission_id: string
   version_number: number
-  action: 'submitted' | 'approved' | 'changes_requested'
+  action: 'submitted' | 'approved' | 'changes_requested' | 'published'
   actor_name: string
   comment: string | null
   created_at: string
@@ -60,6 +60,10 @@ export interface Submission {
   status: Status
   current_version: number
   approved_version: number | null
+  /** When the marketer marked it live, and which approved version that was. */
+  published_at: string | null
+  published_version: number | null
+  published_by: string | null
   risk_score: number
   risk_reasons: string[]
   created_at: string

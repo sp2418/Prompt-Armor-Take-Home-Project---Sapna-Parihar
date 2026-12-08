@@ -49,6 +49,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       status: s.status,
       current_version: s.versions.length,
       approved_version: s.approvedVersion ?? null,
+      // Every row sets these (a batch insert fills keys missing from some rows with null).
+      ...(() => {
+        const pub = s.decisions.find((d) => d.action === 'published')
+        return {
+          published_at: pub ? hoursAgo(pub.hoursAgo) : null,
+          published_version: pub?.versionNumber ?? null,
+          published_by: pub?.actorName ?? null,
+        }
+      })(),
       risk_score: risk.score,
       risk_reasons: risk.reasons,
       created_at: hoursAgo(s.versions[0].createdHoursAgo),

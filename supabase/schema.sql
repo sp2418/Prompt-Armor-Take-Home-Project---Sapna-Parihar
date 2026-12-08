@@ -19,6 +19,9 @@ create table submissions (
                   check (status in ('draft', 'in_review', 'changes_requested', 'approved')),
   current_version int  not null default 1,
   approved_version int,                   -- the exact version that was approved, if any
+  published_at    timestamptz,            -- when the marketer marked it live
+  published_version int,                  -- which approved version went live
+  published_by    text,
   risk_score      int  not null default 0,
   risk_reasons    jsonb not null default '[]',
   created_at      timestamptz not null default now(),
@@ -64,7 +67,7 @@ create table decisions (
   id              uuid primary key default gen_random_uuid(),
   submission_id   uuid not null references submissions(id) on delete cascade,
   version_number  int  not null,
-  action          text not null check (action in ('submitted', 'approved', 'changes_requested')),
+  action          text not null check (action in ('submitted', 'approved', 'changes_requested', 'published')),
   actor_name      text not null,
   comment         text,
   created_at      timestamptz not null default now()

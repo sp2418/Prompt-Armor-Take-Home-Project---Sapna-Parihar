@@ -9,7 +9,7 @@ import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
 import StatusBadge from '../components/StatusBadge'
 import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS, rulesFor } from '../rules'
-import { timeAgo } from '../format'
+import { displayStatus, timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
 import SourceTag from '../components/SourceTag'
@@ -65,7 +65,7 @@ export default function SubmissionPage() {
   const canEdit = sub.status !== 'in_review'
   const checked = Boolean(version.checked_at)
   const ruleCount = rulesFor(sub.product, sub.channel, allRules).length
-  const latestDecision = [...sub.decisions].reverse().find((d) => d.action !== 'submitted')
+  const latestDecision = [...sub.decisions].reverse().find((d) => d.action === 'approved' || d.action === 'changes_requested')
   const notesMissing = openFlags.filter((f) => !notes[f.id]?.trim())
 
   async function runCheck(content: string) {
@@ -124,7 +124,7 @@ export default function SubmissionPage() {
         <div>
           <h1>{sub.title}</h1>
           <div className="meta">
-            <StatusBadge status={sub.status} />
+            <StatusBadge status={displayStatus(sub)} />
             <span>v{sub.current_version}</span>
             <span>{PRODUCT_LABELS[sub.product]}</span>
             <span>{CHANNEL_LABELS[sub.channel]}</span>
@@ -135,7 +135,7 @@ export default function SubmissionPage() {
         </div>
       </div>
 
-      <StatusBanner sub={sub} justSent={justSent} latestDecision={latestDecision} />
+      <StatusBanner sub={sub} justSent={justSent} latestDecision={latestDecision} onUpdate={setSub} />
 
       {aiError && <div className="alert warning">{aiError}</div>}
 
@@ -204,7 +204,9 @@ export default function SubmissionPage() {
               {flags.length === 0 ? (
                 <div className="no-flags">
                   <strong>AI pre-check found no issues.</strong>
-                  <div>Compliance review is still required before publishing.</div>
+                  {(sub.status === 'draft' || sub.status === 'changes_requested') && (
+                    <div>Compliance review is still required before publishing.</div>
+                  )}
                 </div>
               ) : (
                 flags.map((f) => (
@@ -247,7 +249,8 @@ export default function SubmissionPage() {
   )
 }
 
-function StatusBanner({ sub, justSent, latestDecision }: {
+function StatusBanner({ sub, justSent, latestDecision, onUpdate }: {
+  onUpdate: (s: SubmissionDetail) => void
   sub: SubmissionDetail
   justSent: boolean
   latestDecision?: SubmissionDetail['decisions'][number]
@@ -272,21 +275,64 @@ function StatusBanner({ sub, justSent, latestDecision }: {
     )
   }
   if (sub.status === 'approved' && latestDecision) {
-    return (
-      <div className="alert success">
-        <strong>Approved</strong> (v{sub.approved_version}) by {latestDecision.actor_name} {timeAgo(latestDecision.created_at)}. Ready to publish
-        exactly as shown.
-      </div>
-    )
+    return <ApprovedBanner sub={sub} approval={latestDecision} onUpdate={onUpdate} />
   }
   if (sub.status === 'draft' && sub.approved_version) {
     return (
       <div className="alert info">
-        v{sub.approved_version} was approved. This new version (v{sub.current_version}) needs compliance review before it can be published.
+        v{sub.approved_version} was approved
+        {sub.published_version ? ` and v${sub.published_version} is live (published ${timeAgo(sub.published_at!)})` : ''}. This new version
+        (v{sub.current_version}) needs compliance review before it can be published.
       </div>
     )
   }
   return null
+}
+
+function ApprovedBanner({ sub, approval, onUpdate }: {
+  sub: SubmissionDetail
+  approval: SubmissionDetail['decisions'][number]
+  onUpdate: (s: SubmissionDetail) => void
+}) {
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const published = sub.published_version === sub.current_version
+  const publishedNote = [...sub.decisions].reverse().find((d) => d.action === 'published')?.comment
+
+  async function publish() {
+    setBusy(true)
+    setError(null)
+    try {
+      onUpdate((await api.publishSubmission(sub.id, note)).submission)
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy(false)
+    }
+  }
+
+  if (published) {
+    return (
+      <div className="alert success">
+        <strong>Published</strong> {timeAgo(sub.published_at!)} by {sub.published_by}: v{sub.published_version} is live
+        {publishedNote ? ` (${publishedNote})` : ''}. Approved by {approval.actor_name} {timeAgo(approval.created_at)}.
+        <div className="small">Editing creates a new version that needs compliance review before it replaces what's live.</div>
+      </div>
+    )
+  }
+  return (
+    <div className="alert success publish-box">
+      <div>
+        <strong>Approved</strong> (v{sub.approved_version}) by {approval.actor_name} {timeAgo(approval.created_at)}. Publish it exactly as
+        shown, then mark it as published so the team knows it's live.
+      </div>
+      <div className="publish-row">
+        <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Where is it going live? (optional, e.g. Instagram, Dec 9 email send)" />
+        <button className="button primary" disabled={busy} onClick={publish}>{busy ? 'Saving…' : 'Mark as published'}</button>
+      </div>
+      {error && <div className="error-text small">{error}</div>}
+    </div>
+  )
 }
 
 function FlagSummary({ flags }: { flags: Flag[] }) {

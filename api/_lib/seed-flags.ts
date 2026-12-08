@@ -325,5 +325,12 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
     "model": "claude-opus-5-5",
     "rulesVersion": "2026-12-07.2",
     "checkedAt": "2026-12-08T00:20:38.060Z"
+  },
+  "7:1": {
+    "flags": [],
+    "dropped": [],
+    "model": "claude-opus-5-5",
+    "rulesVersion": "2026-12-07.2",
+    "checkedAt": "2026-12-08T00:55:42.070Z"
   }
 }

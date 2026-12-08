@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import StatusBadge from '../components/StatusBadge'
 import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS } from '../rules'
-import { timeAgo } from '../format'
+import { displayStatus, timeAgo } from '../format'
 import type { SubmissionListItem } from '../types'
 import { useRules } from '../useRules'
 
@@ -128,7 +128,7 @@ export default function ComplianceQueue() {
                     </div>
                   </div>
                   <div className="row-side">
-                    <StatusBadge status={s.status} />
+                    <StatusBadge status={displayStatus(s)} />
                     <span className="muted small">{timeAgo(s.updated_at)}</span>
                   </div>
                 </Link>

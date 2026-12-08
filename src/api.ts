@@ -52,6 +52,12 @@ export const api = {
     throw new ApiError(res.status, body)
   },
 
+  publishSubmission: (id: string, note: string) =>
+    request<{ submission: SubmissionDetail }>(`/api/submissions/${id}/publish`, {
+      method: 'POST',
+      body: JSON.stringify({ note }),
+    }),
+
   submitSubmission: (id: string, notes: Record<string, string>) =>
     request<{ submission: SubmissionDetail }>(`/api/submissions/${id}/submit`, {
       method: 'POST',

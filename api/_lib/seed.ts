@@ -18,7 +18,7 @@ export interface SeedVersion {
 
 export interface SeedDecision {
   versionNumber: number
-  action: 'submitted' | 'approved' | 'changes_requested'
+  action: 'submitted' | 'approved' | 'changes_requested' | 'published'
   actorName: string
   comment?: string
   hoursAgo: number
@@ -178,6 +178,7 @@ Subject to credit approval. See rates and terms at clearpath.com/cards.`,
     decisions: [
       { versionNumber: 1, action: 'submitted', actorName: 'Marcus Lee', hoursAgo: 72 },
       { versionNumber: 1, action: 'approved', actorName: REVIEWER, comment: 'Looks good.', hoursAgo: 50 },
+      { versionNumber: 1, action: 'published', actorName: 'Marcus Lee', comment: 'Live on Instagram and Facebook.', hoursAgo: 30 },
     ],
   },
 
@@ -233,5 +234,36 @@ ClearPath Financial is an Equal Housing Lender.`,
       },
     ],
     decisions: [],
+  },
+
+  // 8. Approved and ready to go live, not published yet.
+  {
+    title: 'Personal loan rate-check email',
+    product: 'personal_loan',
+    channel: 'email',
+    submittedBy: 'Dana Ortiz',
+    submitterRole: 'Email Marketer',
+    status: 'approved',
+    approvedVersion: 1,
+    versions: [
+      {
+        createdHoursAgo: 27,
+        submittedHoursAgo: 26,
+        content: `Subject: Check your personal loan rate in 2 minutes
+
+Thinking about consolidating credit card debt? See your rate with ClearPath Financial. Checking your rate uses a soft credit inquiry and won't affect your credit score. If you continue with a full application, we'll do a hard credit inquiry.
+
+Personal loans from $2,000 to $50,000. APRs from 8.99% to 29.99% based on creditworthiness, with terms of 24 to 60 months. Example: a $10,000 loan over 36 months at a fixed 14.99% APR is 36 monthly payments of $347.
+
+All loans are subject to credit approval.
+
+ClearPath Financial, 100 Main Street, Columbus, OH 43215
+Unsubscribe from these emails`,
+      },
+    ],
+    decisions: [
+      { versionNumber: 1, action: 'submitted', actorName: 'Dana Ortiz', hoursAgo: 26 },
+      { versionNumber: 1, action: 'approved', actorName: REVIEWER, comment: 'Clean. Good representative example.', hoursAgo: 20 },
+    ],
   },
 ]
