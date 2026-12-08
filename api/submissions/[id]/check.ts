@@ -1,4 +1,8 @@
 // POST /api/submissions/:id/check   Body: { content, title?, source?, autoSend? }
+// POST /api/submissions/:id/check   Body: { action: "rewrite" }
+//   "Fix with AI": returns a rewrite of the current version that addresses its open issues.
+//   Saves nothing; the marketer reviews it, then saves and re-checks as usual. (Lives here
+//   because Vercel's free plan allows 12 server functions and we use all of them.)
 // Saves the marketer's edit (typed, or a revised PDF / web page), then runs the AI pre-check
 // on it and stores the flags.
 // autoSend: if the check finds nothing, send it straight to compliance (the marketer opted in).
@@ -14,6 +18,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { db } from '../../_lib/db.js'
 import { MAX_CONTENT_CHARS, checkContent } from '../../_lib/checker.js'
+import { rewriteContent } from '../../_lib/rewriter.js'
 import { loadSubmission, recomputeRisk, saveCheck, sendToCompliance } from '../../_lib/workflow.js'
 import type { Channel, Product } from '../../../src/rules.js'
 
@@ -23,6 +28,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' })
 
   const id = String(req.query.id)
+  if (req.body?.action === 'rewrite') return rewrite(id, res)
   const { content, title, autoSend } = req.body ?? {}
   const src = req.body?.source
   const source =
@@ -95,4 +101,31 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
   return res.status(aiError ? 503 : 200).json({ submission: updated, error: aiError, autoSent })
+}
+
+/** "Fix with AI": a rewrite of the current version addressing its open issues. Saves nothing. */
+async function rewrite(id: string, res: VercelResponse) {
+  const sub = await loadSubmission(id)
+  if (!sub) return res.status(404).json({ error: 'Submission not found' })
+  if (sub.status === 'in_review') {
+    return res.status(409).json({ error: 'This is with compliance. You can edit it after they respond.' })
+  }
+  const current = sub.versions.find((v: { version_number: number }) => v.version_number === sub.current_version)
+  type F = { rule_title: string | null; rule_id: string; quote: string | null; explanation: string; suggested_fix: string | null; review_status: string }
+  // Everything still standing: open AI flags, and anything compliance marked as needing a change.
+  const issues = (current.flags as F[])
+    .filter((f) => f.review_status !== 'dismissed')
+    .map((f) => ({ rule_title: f.rule_title ?? f.rule_id, quote: f.quote, explanation: f.explanation, suggested_fix: f.suggested_fix }))
+  if (!issues.length) return res.status(400).json({ error: 'There are no issues to fix.' })
+  const lastRequest = [...sub.decisions].reverse().find((d: { action: string }) => d.action === 'changes_requested')
+  const comment = sub.status === 'changes_requested' ? (lastRequest?.comment ?? null) : null
+
+  try {
+    const result = await rewriteContent(current.content, issues, comment)
+    if (result.content.length > MAX_CONTENT_CHARS) return res.status(502).json({ error: 'The AI rewrite came back too long. Try fixing it by hand.' })
+    return res.status(200).json(result)
+  } catch (err) {
+    console.error('AI rewrite failed:', err)
+    return res.status(503).json({ error: 'Fix with AI is unavailable right now. You can still fix it by hand.' })
+  }
 }

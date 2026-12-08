@@ -5,7 +5,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { api, ApiError } from '../api'
+import { api, ApiError, type AiRewrite } from '../api'
+import DiffView from '../components/DiffView'
 import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
 import { SEVERITY_LABELS, rulesFor, SEVERITY_ORDER, SEVERITIES } from '../rules'
@@ -30,6 +31,10 @@ export default function SubmissionPage() {
   const [draftSource, setDraftSource] = useState<ContentSource | null>(null)
   const [importing, setImporting] = useState(false)
   const [showRules, setShowRules] = useState(false)
+  // "Fix with AI": the rewrite being reviewed (the original is kept so it can be compared or restored).
+  const [aiFix, setAiFix] = useState<(AiRewrite & { original: string }) | null>(null)
+  const [fixing, setFixing] = useState(false)
+  const [fixError, setFixError] = useState<string | null>(null)
   const [autoSend, setAutoSend] = useState(true)
   // What the last re-check changed, shown above the flags.
   const [recheck, setRecheck] = useState<{ before: number; after: number; autoSent: boolean; version: number } | null>(null)
@@ -75,6 +80,25 @@ export default function SubmissionPage() {
   const ruleCount = rulesFor(sub.product, sub.channel, allRules).length
   const latestDecision = [...sub.decisions].reverse().find((d) => d.action === 'approved' || d.action === 'changes_requested')
   const notesMissing = openFlags.filter((f) => !notes[f.id]?.trim())
+  const fixable = flags.filter((f) => f.review_status !== 'dismissed').length
+  const blanksLeft = editing ? (draftText.match(/\[FILL IN:[^\]]*\]/g) ?? []).length : 0
+
+  async function fixWithAi() {
+    setFixing(true)
+    setFixError(null)
+    try {
+      const r = await api.rewriteSubmission(id!)
+      setDraftText(r.content)
+      setDraftSource(null)
+      setRecheck(null)
+      setAiFix({ ...r, original: version!.content })
+      setEditing(true)
+    } catch (e) {
+      setFixError((e as Error).message)
+    } finally {
+      setFixing(false)
+    }
+  }
 
   async function runCheck(content: string, revised = false) {
     setChecking(true)
@@ -94,6 +118,7 @@ export default function SubmissionPage() {
       }
       if (autoSent) setJustSent(true)
       setEditing(false)
+      setAiFix(null)
       setActiveFlagId(null)
       setShowNoteErrors(false)
     } catch (e) {
@@ -132,6 +157,7 @@ export default function SubmissionPage() {
     setDraftText(version!.content)
     setDraftSource(null)
     setRecheck(null)
+    setAiFix(null)
     setEditing(true)
   }
   const nextVersion = isDraft ? sub.current_version : sub.current_version + 1
@@ -158,9 +184,9 @@ export default function SubmissionPage() {
         {/* Left: the content */}
         <section className="panel">
           <div className="panel-head">
-            <h2>{editing ? 'Upload a revised version' : 'Content'}</h2>
+            <h2>{editing ? (aiFix ? 'Review the AI fix' : 'Upload a revised version') : 'Content'}</h2>
             {canEdit && !editing && (
-              <button className="button small" onClick={startEditing} disabled={checking}>
+              <button className="button small" onClick={startEditing} disabled={checking || fixing}>
                 {flags.length ? 'Fix and re-check' : 'Edit or replace'}
               </button>
             )}
@@ -168,6 +194,25 @@ export default function SubmissionPage() {
 
           {editing ? (
             <>
+              {aiFix && (
+                <div className="ai-fix">
+                  <div className="ai-fix-head">
+                    <strong>AI rewrite. Review every change before saving.</strong>
+                    <button className="link-button small" onClick={() => { setDraftText(aiFix.original); setAiFix(null) }}>
+                      Discard AI changes
+                    </button>
+                  </div>
+                  <ul className="ai-fix-changes">
+                    {aiFix.changes.map((c, i) => <li key={i}>{c}</li>)}
+                  </ul>
+                  {aiFix.newNumbers.length > 0 && (
+                    <div className="alert warning small">
+                      New numbers the original didn't have: {aiFix.newNumbers.join(', ')}. Check they're correct; the AI may have made them up.
+                    </div>
+                  )}
+                  <DiffView before={aiFix.original} after={draftText} label="Changes from your draft" />
+                </div>
+              )}
               <div className="alert info small">
                 {sub.status === 'draft'
                   ? 'Edit the text or upload your revised file.'
@@ -181,7 +226,7 @@ export default function SubmissionPage() {
                 source={draftSource}
                 onSource={setDraftSource}
                 onBusy={setImporting}
-                pasteLabel="Edit text"
+                pasteLabel={aiFix ? 'Edit the AI version' : 'Edit text'}
                 rows={14}
                 autoFocus
               />
@@ -190,9 +235,12 @@ export default function SubmissionPage() {
                 If the AI finds no issues, send it to compliance right away
               </label>
               <div className="form-actions">
-                <button className="button" onClick={() => setEditing(false)} disabled={checking}>Cancel</button>
+                {blanksLeft > 0 && (
+                  <span className="muted small blanks-left">Fill in {blanksLeft} blank{blanksLeft > 1 ? 's' : ''} marked [FILL IN: …] first.</span>
+                )}
+                <button className="button" onClick={() => { setEditing(false); setAiFix(null) }} disabled={checking}>Cancel</button>
                 <button className="button primary" onClick={() => runCheck(draftText, true)}
-                  disabled={checking || importing || !draftText.trim() || draftText.length > MAX_CONTENT}>
+                  disabled={checking || importing || !draftText.trim() || draftText.length > MAX_CONTENT || blanksLeft > 0}>
                   {checking ? 'Checking…' : 'Save and re-check'}
                 </button>
               </div>
@@ -233,6 +281,19 @@ export default function SubmissionPage() {
               {showRules && <RulesModal rules={rulesFor(sub.product, sub.channel, allRules)} onClose={() => setShowRules(false)} />}
 
               {recheck && <RecheckResult r={recheck} />}
+
+              {canEdit && !editing && fixable > 0 && (
+                <div className="fix-with-ai">
+                  <div>
+                    <strong>Fix with AI</strong>
+                    <div className="muted small">Rewrites the draft to address {fixable === 1 ? 'this issue' : `these ${fixable} issues`}. You review every change, and nothing is saved until you re-check.</div>
+                  </div>
+                  <button className="button small primary" onClick={fixWithAi} disabled={fixing}>
+                    {fixing ? 'Rewriting…' : 'Fix with AI'}
+                  </button>
+                </div>
+              )}
+              {fixError && <div className="alert error small">{fixError}</div>}
 
 
               {flags.length === 0 ? (

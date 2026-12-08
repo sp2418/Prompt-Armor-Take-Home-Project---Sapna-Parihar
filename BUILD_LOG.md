@@ -678,3 +678,13 @@ How do we know the AI pre-check works? An eval: 24 short ads with an answer key,
 - **Result** (2026-12-07, Opus 5.5, rules 2026-12-08.1, 72 checks, about $1.12): caught 50 of 51 real issues (98%), 0 false alarms, every clean ad left clean, every hidden instruction caught (and the hidden violation still flagged), median 2.8 s per check.
 - **The one miss:** tricky-02, "Checking your rate won't affect your credit score. Get your money as soon as tomorrow." Flagged in 2 of 3 runs. Subtle "no credit check" wording is where the checker is least reliable, which is the kind of case compliance should keep an eye on.
 - **Limits:** the cases were written against the rule descriptions, so they're cleaner than real marketing copy; the score is a floor check, not proof. Rerun after any change to the prompt, rules or model.
+
+## Fix with AI (marketing side)
+
+Marketers had to read each flag, copy each suggested fix, paste it in the right place and re-check. "Fix with AI" does that step: one click rewrites the draft to address every open issue (AI flags, plus anything compliance marked as needing a change, plus compliance's comment).
+
+- **The marketer decides.** The rewrite opens in the editor with a list of what changed and a word-level comparison with their draft. They can edit it, discard it, or save and re-check. Nothing is saved until they do, and compliance still reviews it.
+- **No invented facts.** The main risk in compliance is an AI making up an APR, date or fee to complete a disclosure. The prompt forbids new numbers and terms and leaves `[FILL IN: …]` blanks instead; "Save and re-check" stays disabled until every blank is filled. Code also compares numbers in the rewrite with the original and warns about any new ones, so we don't rely on the prompt alone.
+- **Hidden instructions** in the content are removed, not followed (the content is treated as untrusted).
+- Lives in the existing check endpoint (`action: "rewrite"`), since the project uses all 12 functions Vercel's free plan allows.
+- Tested on the Spring Debt flyer: 6 issues, AI rewrite with 6 blanks, no new numbers; after filling the blanks with test values, the re-check went to 3 issues. It even caught that the test values didn't add up ($10,000 over 48 months at 12.99% is about $268 a month, not $289).

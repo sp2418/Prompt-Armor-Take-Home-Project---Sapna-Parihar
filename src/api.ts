@@ -40,6 +40,10 @@ export const api = {
     source?: { type: 'pdf' | 'url'; ref: string }
   }) => request<{ id: string }>('/api/submissions', { method: 'POST', body: JSON.stringify(input) }),
 
+  /** "Fix with AI": a rewrite of the current version that addresses its open issues. Saves nothing. */
+  rewriteSubmission: (id: string) =>
+    request<AiRewrite>(`/api/submissions/${id}/check`, { method: 'POST', body: JSON.stringify({ action: 'rewrite' }) }),
+
   /** Saves the edit and runs the AI check. If the AI fails, the edit is still saved. */
   checkSubmission: async (
     id: string,
@@ -158,4 +162,13 @@ export function formatHours(h: number | null): string {
   if (h < 1) return `${Math.max(1, Math.round(h * 60))} min`
   if (h < 36) return `${Math.round(h)} hr${Math.round(h) === 1 ? '' : 's'}`
   return `${(h / 24).toFixed(1).replace(/\.0$/, '')} days`
+}
+
+/** What "Fix with AI" returns. Blanks look like [FILL IN: APR after the intro period]. */
+export interface AiRewrite {
+  content: string
+  changes: string[]
+  blanks: string[]
+  /** Numbers in the rewrite that weren't in the original: possible invented facts to check. */
+  newNumbers: string[]
 }
