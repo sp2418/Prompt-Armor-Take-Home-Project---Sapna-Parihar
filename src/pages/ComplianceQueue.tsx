@@ -1,10 +1,12 @@
-// The compliance reviewer's home, in two sections:
+// The compliance reviewer's home, with filter tabs (like the marketing list):
 // - Needs your review: exceptions (AI flags the marketer left as is, with a reason) or no AI check,
 //   ordered by an internal risk score that isn't shown; the reasons behind it are.
 // - Ready to go: clean AI pre-check, oldest first. Still needs a person to approve.
+// - Changes requested, Approved, Published: what's already been decided.
+// "All" shows every section. Drafts never reach compliance, so they're not here.
 
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import RowFacts from '../components/RowFacts'
 import StatusBadge from '../components/StatusBadge'
@@ -13,30 +15,75 @@ import { displayStatus, timeAgo } from '../format'
 import type { SubmissionListItem } from '../types'
 import { useRules } from '../useRules'
 
+type View = 'all' | 'review' | 'ready' | 'sent_back' | 'approved' | 'published'
+
+const exceptionCount = (s: SubmissionListItem) => SEVERITIES.reduce((n, sev) => n + s.flag_counts[sev], 0)
+const byRisk = (a: SubmissionListItem, b: SubmissionListItem) => b.risk_score - a.risk_score
+const oldestFirst = (a: SubmissionListItem, b: SubmissionListItem) =>
+  (a.current_submitted_at ?? '').localeCompare(b.current_submitted_at ?? '')
+const latestFirst = (a: SubmissionListItem, b: SubmissionListItem) => b.updated_at.localeCompare(a.updated_at)
+
+const VIEWS: {
+  key: Exclude<View, 'all'>
+  label: string
+  hint: string
+  empty: string
+  match: (s: SubmissionListItem) => boolean
+  sort: (a: SubmissionListItem, b: SubmissionListItem) => number
+  queue?: boolean // waiting on compliance: show exceptions and waiting time
+}[] = [
+  {
+    key: 'review', label: 'Needs your review', queue: true, sort: byRisk,
+    hint: 'Exceptions to rule on, or sent without an AI check. Most important first.',
+    empty: 'Nothing needs a closer look right now.',
+    // Ordered by an internal risk score that isn't shown: severity of what's left,
+    // hidden AI instructions, affiliate and mortgage weigh more.
+    match: (s) => s.status === 'in_review' && (exceptionCount(s) > 0 || !s.ai_checked),
+  },
+  {
+    key: 'ready', label: 'Ready to go', queue: true, sort: oldestFirst,
+    hint: 'Clean AI pre-check, nothing left to rule on. Give it a read-through and approve. Oldest first.',
+    empty: 'Nothing here yet. Content with a clean AI pre-check appears here.',
+    match: (s) => s.status === 'in_review' && exceptionCount(s) === 0 && s.ai_checked,
+  },
+  {
+    key: 'sent_back', label: 'Changes requested', sort: latestFirst,
+    hint: 'Sent back to marketing. It returns to your queue when they send a new version.',
+    empty: 'Nothing is waiting on marketing.',
+    match: (s) => displayStatus(s) === 'changes_requested',
+  },
+  {
+    key: 'approved', label: 'Approved', sort: latestFirst,
+    hint: 'Approved, not live yet. Marketing marks it as published once it goes out.',
+    empty: 'Nothing approved and waiting to go live.',
+    match: (s) => displayStatus(s) === 'approved',
+  },
+  {
+    key: 'published', label: 'Published', sort: latestFirst,
+    hint: 'Live, exactly as approved.',
+    empty: 'Nothing published yet.',
+    match: (s) => displayStatus(s) === 'published',
+  },
+]
+
 export default function ComplianceQueue() {
   const { rules: allRules } = useRules()
   const [items, setItems] = useState<SubmissionListItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [params, setParams] = useSearchParams()
+  const view = (params.get('view') as View) || 'all'
 
   useEffect(() => {
     api.listSubmissions().then(setItems).catch((e) => setError(e.message))
   }, [])
 
-  const exceptionCount = (s: SubmissionListItem) => SEVERITIES.reduce((n, sev) => n + s.flag_counts[sev], 0)
-  const waiting = items?.filter((s) => s.status === 'in_review') ?? []
-  // Needs review: exceptions to rule on, or no AI check. Most important first, using the
-  // (hidden) risk score: severity of what's left, hidden AI instructions, affiliate, mortgage.
-  const needsReview = waiting
-    .filter((s) => exceptionCount(s) > 0 || !s.ai_checked)
-    .sort((a, b) => b.risk_score - a.risk_score)
-  // Ready to go: clean pre-check. Oldest first, so nothing waits forever.
-  const ready = waiting
-    .filter((s) => exceptionCount(s) === 0 && s.ai_checked)
-    .sort((a, b) => (a.current_submitted_at ?? '').localeCompare(b.current_submitted_at ?? ''))
-  const decided = (items ?? [])
-    .filter((s) => s.status === 'approved' || s.status === 'changes_requested')
-    .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
-    .slice(0, 5)
+  const rowsFor = (v: (typeof VIEWS)[number]) => (items ?? []).filter(v.match).sort(v.sort)
+  const shown = view === 'all' ? VIEWS : VIEWS.filter((v) => v.key === view)
+  const total = VIEWS.reduce((n, v) => n + rowsFor(v).length, 0) // drafts never reach compliance
+
+  function setView(v: View) {
+    setParams(v === 'all' ? {} : { view: v }, { replace: true })
+  }
 
   return (
     <>
@@ -58,49 +105,52 @@ export default function ComplianceQueue() {
 
       {items && (
         <>
-          <section className="group">
-            <div className="group-head">
-              <h2>Needs your review <span className="count">{needsReview.length}</span></h2>
-              <span className="muted small">Exceptions to rule on, or sent without an AI check. Most important first.</span>
-            </div>
-            {needsReview.length === 0 ? (
-              <div className="row empty-row muted">Nothing needs a closer look right now.</div>
-            ) : (
-              needsReview.map((s) => <QueueRow key={s.id} s={s} exceptions={exceptionCount(s)} />)
-            )}
-          </section>
+          <div className="filter-tabs" role="tablist" aria-label="Filter submissions">
+            <button role="tab" aria-selected={view === 'all'} className={view === 'all' ? 'active' : ''} onClick={() => setView('all')}>
+              All <span className="count">{total}</span>
+            </button>
+            {VIEWS.map((v) => (
+              <button key={v.key} role="tab" aria-selected={view === v.key} className={view === v.key ? 'active' : ''} onClick={() => setView(v.key)}>
+                {v.label} <span className={`count${v.key === 'review' && rowsFor(v).length ? ' attention' : ''}`}>{rowsFor(v).length}</span>
+              </button>
+            ))}
+          </div>
 
-          <section className="group">
-            <div className="group-head">
-              <h2>Ready to go <span className="count">{ready.length}</span></h2>
-              <span className="muted small">Clean AI pre-check, nothing left to rule on. Give it a read-through and approve. Oldest first.</span>
-            </div>
-            {ready.length === 0 ? (
-              <div className="row empty-row muted">Nothing here yet. Content with a clean AI pre-check appears here.</div>
-            ) : (
-              ready.map((s) => <QueueRow key={s.id} s={s} exceptions={0} />)
-            )}
-          </section>
-
-          {decided.length > 0 && (
-            <section className="group">
-              <div className="group-head">
-                <h2>Recently decided</h2>
-              </div>
-              {decided.map((s) => (
-                <Link key={s.id} to={`/compliance/${s.id}`} className="row">
-                  <div className="row-main">
-                    <div className="row-title">{s.title}</div>
-                    <RowFacts s={s} />
-                  </div>
-                  <div className="row-side">
-                    <StatusBadge status={displayStatus(s)} />
-                    <span className="muted small">{timeAgo(s.updated_at)}</span>
-                  </div>
-                </Link>
-              ))}
-            </section>
-          )}
+          {shown.map((v) => {
+            const rows = rowsFor(v)
+            return (
+              <section key={v.key} className="group">
+                <div className="group-head">
+                  {view === 'all' && (
+                    <h2>
+                      {v.label} <span className="count">{rows.length}</span>
+                    </h2>
+                  )}
+                  <span className="muted small">{v.hint}</span>
+                </div>
+                {rows.length === 0 ? (
+                  <div className="row empty-row muted">{v.empty}</div>
+                ) : v.queue ? (
+                  rows.map((s) => <QueueRow key={s.id} s={s} exceptions={exceptionCount(s)} />)
+                ) : (
+                  rows.map((s) => (
+                    <Link key={s.id} to={`/compliance/${s.id}`} className="row">
+                      <div className="row-main">
+                        <div className="row-title">{s.title}</div>
+                        <RowFacts s={s} />
+                      </div>
+                      <div className="row-side">
+                        <StatusBadge status={displayStatus(s)} />
+                        <span className="muted small">
+                          v{s.current_version} · {timeAgo(displayStatus(s) === 'published' && s.published_at ? s.published_at : s.updated_at)}
+                        </span>
+                      </div>
+                    </Link>
+                  ))
+                )}
+              </section>
+            )
+          })}
         </>
       )}
     </>

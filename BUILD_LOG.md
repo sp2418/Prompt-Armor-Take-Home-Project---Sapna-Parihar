@@ -508,3 +508,4 @@ A running record of what we built, why, and what we left out. Newest entries at 
 **Why**
 - Reviewers think in "what needs my judgement" vs "what I can approve after a read". A number like "34" needed explaining and didn't change what they'd do next. The sections answer the real question directly.
 - Ranking still matters inside "Needs your review", so the score stays as the sort order and the reasons explain it.
+- **Filter tabs on the compliance side too** (later), matching the marketing list: **All · Needs your review · Ready to go · Changes requested · Approved · Published**, each with a count. "Needs your review" turns amber when something's waiting. "All" shows every section; the chosen tab is kept in the address (`?view=ready`). This replaces the "Recently decided" list (last 5 only): reviewers can now find anything they've sent back, approved or seen go live. Drafts never reach compliance, so they're not listed.
