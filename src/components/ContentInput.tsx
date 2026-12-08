@@ -8,7 +8,7 @@ import { extractPdfText } from '../importPdf'
 
 export const MAX_CONTENT = 8000
 // Sample PDFs to try, each testing something different (source HTML in scripts/sample-pdfs).
-const SAMPLE_PDFS = [
+export const SAMPLE_PDFS = [
   { file: 'clearpath-personal-loan-flyer.pdf', label: 'Personal loan flyer' },
   { file: 'clearpath-mortgage-refi-mailer.pdf', label: 'Mortgage mailer (2 pages)' },
   { file: 'financefriend-partner-review.pdf', label: 'Partner review (hidden text)' },

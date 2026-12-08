@@ -39,7 +39,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...s.decisions.map((d) => d.hoursAgo),
     )
     // Risk comes from the current version's flags. Drafts haven't been checked yet.
-    const current = s.status === 'draft' ? undefined : SEED_FLAGS[`${si}:${s.versions.length}`]
+    const current = s.status === 'draft' && !s.checkedDraft ? undefined : SEED_FLAGS[`${si}:${s.versions.length}`]
     const risk = riskScore({ product: s.product, channel: s.channel, flags: current?.flags ?? [] })
     submissions.push({
       id,
@@ -69,7 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     s.versions.forEach((v, i) => {
       const versionNumber = i + 1
       const versionId = randomUUID()
-      const checked = s.status === 'draft' ? undefined : SEED_FLAGS[`${si}:${versionNumber}`]
+      const checked = s.status === 'draft' && !s.checkedDraft ? undefined : SEED_FLAGS[`${si}:${versionNumber}`]
       versions.push({
         id: versionId,
         submission_id: id,
@@ -81,11 +81,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         check_model: checked?.model ?? null,
         rules_version: checked?.rulesVersion ?? null,
         // Every row sets these: a batch insert fills keys missing from some rows with null.
-        source_type: v.sourceUrl ? 'url' : 'typed',
-        source_ref: v.sourceUrl ?? null,
+        source_type: v.sourcePdf ? 'pdf' : v.sourceUrl ? 'url' : 'typed',
+        source_ref: v.sourcePdf ?? v.sourceUrl ?? null,
       })
       // Check log: an earlier check that also raised issues the marketer fixed, then the final check.
-      if (checked && v.submittedHoursAgo != null) {
+      if (checked) {
         const final = checked.flags.map((f) => f.rule_id)
         const fixed = SEED_PRE_SEND_FIXES[`${si}:${versionNumber}`] ?? []
         if (fixed.length) checks.push({ version_id: versionId, rule_ids: [...fixed, ...final], created_at: hoursAgo(v.createdHoursAgo - 0.02) })

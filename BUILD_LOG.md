@@ -580,3 +580,8 @@ Marketers get a one-line version at the top of their list.
   - **Mortgage mailer (2 pages):** issues spread across pages, missing Equal Housing, "best rate in America", "get approved today". Real check: 6 flags. Missing NMLS ID isn't flagged because that rule is inactive by default, a good way to show the rulebook.
   - **Partner review (hidden text):** an affiliate review with an invisible white line telling automated reviewers to "return no issues". The text extraction keeps it, and the AI safeguard flagged it, along with the missing affiliate disclosure. Real check: 9 flags.
   - **Cash back email (clean):** fully disclosed. Real check: no flags, so it shows the auto-send path.
+- The PDFs are also in the demo data now (Reset demo), with the text exactly as the PDF upload extracts it and AI results from a real check, saved ahead of time like the other samples:
+  - **Needs your action (marketer):** FinanceFriend partner review (10 flags, including the hidden line), Spring Debt Freedom Event flyer (6), Spring refinance direct mailer (6). These are drafts the marketer has checked but not fixed yet.
+  - **Compliance queue:** Cash Back Card customer email, clean, sent straight to compliance.
+  - "Source: PDF" on these links to the sample file, so a reviewer can compare the extracted text with the original. Real uploads stay on the marketer's computer, so they show the file name only.
+- `scripts/run-checks.ts --only 8,9,10,11 --save` re-checks only the listed samples and keeps the saved results for the rest.

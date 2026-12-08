@@ -8,13 +8,17 @@
 import { writeFileSync } from 'node:fs'
 import { checkContent, type CheckResult } from '../api/_lib/checker.js'
 import { SEED } from '../api/_lib/seed.js'
+import { SEED_FLAGS } from '../api/_lib/seed-flags.js'
 import { RULE_LIBRARY, RULES_VERSION } from '../src/rules.js'
 
 const save = process.argv.includes('--save')
-const saved: Record<string, CheckResult & { checkedAt: string }> = {}
+// --only 8,9 re-checks just those samples (0-based) and keeps the saved results for the rest.
+const onlyArg = process.argv[process.argv.indexOf('--only') + 1]
+const only = process.argv.includes('--only') ? new Set(onlyArg.split(',').map(Number)) : null
+const saved: Record<string, CheckResult & { checkedAt: string }> = only ? { ...SEED_FLAGS } : {}
 
 const jobs = SEED.flatMap((s, si) =>
-  s.versions.map((v, vi) => ({ key: `${si}:${vi + 1}`, s, v, label: `#${si + 1} v${vi + 1} ${s.title}` })),
+  only && !only.has(si) ? [] : s.versions.map((v, vi) => ({ key: `${si}:${vi + 1}`, s, v, label: `#${si + 1} v${vi + 1} ${s.title}` })),
 )
 
 // Run all checks at once (each takes several seconds).

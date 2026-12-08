@@ -6,6 +6,7 @@ import StatusBadge from './StatusBadge'
 import { CHANNEL_LABELS, PRODUCT_LABELS } from '../rules'
 import { displayStatus, timeAgo } from '../format'
 import type { SubmissionDetail, Version } from '../types'
+import { SAMPLE_PDFS } from './ContentInput'
 
 export default function SubmissionDetails({ sub, version, showSent }: {
   sub: SubmissionDetail
@@ -42,7 +43,13 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
 /** "PDF: file.pdf" or a link to the imported page; null for typed content. */
 function sourceLabel(version: Version) {
   if (!version.source_type || version.source_type === 'typed' || !version.source_ref) return null
-  if (version.source_type === 'pdf') return <>PDF: {version.source_ref}</>
+  if (version.source_type === 'pdf') {
+    // The uploaded file stays on the marketer's computer, so only the sample PDFs can be opened here.
+    const sample = SAMPLE_PDFS.some((p) => p.file === version.source_ref)
+    return sample
+      ? <>PDF: <a href={`/samples/${version.source_ref}`} target="_blank" rel="noopener noreferrer">{version.source_ref}</a></>
+      : <>PDF: {version.source_ref}</>
+  }
   let label = version.source_ref
   try {
     const u = new URL(version.source_ref)
