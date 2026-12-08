@@ -642,4 +642,3 @@ The page measured speed and quality, not throughput itself. It now leads with th
 - "Needs your review" hint: "Riskiest first, so you know where to look." (Order: AI flags the marketer kept, high priority first; affiliate content; mortgages; then items with no flags, oldest first.)
 - "Exceptions" is now "AI flags kept by marketer" (tag), "AI flags the marketer kept" (review page heading), and "AI flags marketers kept" (Impact). Hovering the tag explains it.
 - Priority pills say "1 high priority" / "1 medium priority" instead of "1 high". "Clean pre-check" is now "No AI flags".
-- Removed the "Mortgage (more required disclosures)" tag and its +3 risk points. The row already shows the product, and a missing mortgage disclosure is flagged by the AI, which already raises priority. The affiliate tag stays: it says an outside partner wrote the content, which the row doesn't show otherwise.
