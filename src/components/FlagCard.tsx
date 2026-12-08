@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { SAFEGUARD_RULES, SEVERITY_HINTS, SEVERITY_LABELS } from '../rules'
 import type { Flag } from '../types'
 import { useRules } from '../useRules'
+import SourceLinks from './SourceLinks'
 
 
 interface Props {
@@ -43,6 +44,7 @@ export default function FlagCard({ flag, active, onSelect, children }: Props) {
       {(flag.rule_authority ?? rule?.authority) && (
         <div className="flag-authority">{flag.rule_authority ?? rule?.authority}</div>
       )}
+      <SourceLinks id={flag.rule_id} />
 
       {flag.kind === 'quote' ? (
         <blockquote className="flag-quote">“{flag.quote}”</blockquote>

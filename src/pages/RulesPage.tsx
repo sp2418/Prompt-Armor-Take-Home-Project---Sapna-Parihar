@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { rulesApi, type NewRule } from '../api'
+import SourceLinks from '../components/SourceLinks'
 import {
   CHANNEL_LABELS,
   PRODUCT_LABELS,
@@ -205,6 +206,7 @@ function RuleRow({ rule: r, busy, run }: {
           {r.channels.length ? ` · ${r.channels.map((c) => CHANNEL_LABELS[c]).join(', ')} only` : ''} ·{' '}
           {DETECTS_LABELS[r.detects]}
         </div>
+        <SourceLinks id={r.id} />
         <p className="rule-desc">{r.description}</p>
         {r.exampleViolation && (
           <div className="rule-example">

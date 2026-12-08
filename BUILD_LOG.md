@@ -585,3 +585,31 @@ A running record of what we built, why, and what we left out. Newest entries at 
   - "Source: PDF" on these links to the sample file, so a reviewer can compare the extracted text with the original. Real uploads stay on the marketer's computer, so they show the file name only.
 - `scripts/run-checks.ts --only 8,9,10,11 --save` re-checks only the listed samples and keeps the saved results for the rest.
 - Removed the one-line "Last 30 days" summary from the marketer's list; the numbers live on the compliance Impact page only.
+
+## Rulebook checked against primary sources
+
+**Sources (primary only: regulators and official legal text, no blogs or vendor summaries)**
+- **eCFR** (ecfr.gov), the official current text of each cited regulation, pulled through its API: Reg Z §§ 1026.16, 1026.24, 1026.36, 1026.57, 1026.60; Reg B § 1002.4; Reg V § 1022.54; Reg N § 1014.3; FDIC § 338.3; HUD § 100.75; FTC Endorsement Guides §§ 255.2, 255.5.
+- **CFPB/FFIEC TILA examination procedures** (Oct 2021), "Advertising (Open- and Closed-End)": the checklist examiners use for lender ads.
+- **CFPB UDAAP examination procedures**: what examiners check in marketing materials (net impression, fine print, terms the typical customer can't get).
+- **FTC CAN-SPAM compliance guide** and the **CAN-SPAM statute** (15 U.S.C. § 7704, govinfo.gov).
+
+**What changed**
+- Every citation checked against the official text. Fixed:
+  - Equal Housing: was "Fair Housing Act / Reg B"; the ad requirement is FDIC 12 CFR § 338.3(a) (other bank regulators have the same rule).
+  - NMLS ID: federal law (Reg Z § 1026.36(g)) requires it on loan documents, not ads. The ad requirement comes from state licensing laws, and the rule now says so.
+  - "No credit check": dropped the FCRA citation; the problem is a deceptive claim (UDAAP), not an FCRA rule.
+  - Made citations more exact, e.g. Reg Z § 1026.24(f)(2)–(3), CAN-SPAM § 7704(a)(2), (a)(3), (a)(5), Reg N § 1014.3(n).
+  - Added Reg N § 1014.3 where it covers the same problem for mortgages (guaranteed or pre-approved claims, "no fees", debt elimination).
+  - Email rule now also requires identifying the message as an ad (CAN-SPAM § 7704(a)(5)). The prescreen rule now describes the short and long notices from Reg V.
+- **8 new rules** in the inactive library, each from the exam checklist or regulation text: deferred interest ("no interest if paid in full"), misleading payment comparisons on home loans, using the customer's current lender's name, calling loan officers "counselors", mixed-language disclosures, the tax notice for borrowing above home value, fine print contradicting the headline (UDAAP net impression), and gifts to sign up college students.
+- Every built-in rule links to its sources ("Source: 12 CFR § 1026.24(d) ↗") on the rulebook page and on each flag.
+- The active top 10 didn't change, so a re-check of the mortgage mailer gave the same flags as before. The citations stored on the sample flags were updated to match. The code looks citations up from the rulebook, never from the AI.
+
+**Decisions**
+- Rules only cover what can be judged from the content itself. Some exam checks need internal data (e.g. whether an advertised rate is actually available to customers), so they stay with human reviewers.
+- New rules go in the inactive library. The short active list stays at 10 to keep the AI accurate and avoid over-flagging.
+
+**Not covered (by design or time)**
+- RESPA § 8 referral payments, TCPA (calls and texts), state advertising laws.
+- Sources are primary, but the rulebook is still illustrative. In production, ClearPath's compliance team or counsel signs off on the wording.

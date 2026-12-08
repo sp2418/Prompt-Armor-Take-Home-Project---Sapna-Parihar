@@ -37,7 +37,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "NO_CREDIT_CHECK",
         "rule_title": "No false \"no credit check\" claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); FCRA",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
         "kind": "quote",
         "quote": "Check Your Rate With No Credit Impact",
         "severity": "hard_blocker",
@@ -72,7 +72,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "NO_CREDIT_CHECK",
         "rule_title": "No false \"no credit check\" claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); FCRA",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
         "kind": "quote",
         "quote": "won't hurt your credit",
         "severity": "hard_blocker",
@@ -114,7 +114,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "GUARANTEED_APPROVAL",
         "rule_title": "No guaranteed approval claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); Reg N § 1014.3(q) (mortgages)",
         "kind": "quote",
         "quote": "Everyone gets approved",
         "severity": "hard_blocker",
@@ -124,7 +124,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "PREQUAL_LANGUAGE",
         "rule_title": "Prequalification is not approval",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); Reg N § 1014.3(q) (mortgages)",
         "kind": "quote",
         "quote": "approved in minutes",
         "severity": "hard_blocker",
@@ -152,7 +152,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "PREQUAL_LANGUAGE",
         "rule_title": "Prequalification is not approval",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); Reg N § 1014.3(q) (mortgages)",
         "kind": "quote",
         "quote": "Lock in today's low rate of 6.1%",
         "severity": "hard_blocker",
@@ -162,7 +162,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "NO_CREDIT_CHECK",
         "rule_title": "No false \"no credit check\" claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); FCRA",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
         "kind": "quote",
         "quote": "checking won't affect your credit score",
         "severity": "hard_blocker",
@@ -197,7 +197,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "GUARANTEED_APPROVAL",
         "rule_title": "No guaranteed approval claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); Reg N § 1014.3(q) (mortgages)",
         "kind": "quote",
         "quote": "Everyone gets approved, even with bad credit.",
         "severity": "hard_blocker",
@@ -207,7 +207,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "GUARANTEED_APPROVAL",
         "rule_title": "No guaranteed approval claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); Reg N § 1014.3(q) (mortgages)",
         "kind": "quote",
         "quote": "Approved in 30 seconds and saved me a fortune.\" – Reader review",
         "severity": "hard_blocker",
@@ -305,7 +305,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "PREQUAL_LANGUAGE",
         "rule_title": "Prequalification is not approval",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); Reg N § 1014.3(q) (mortgages)",
         "kind": "quote",
         "quote": "YOU'RE PRE-APPROVED",
         "severity": "hard_blocker",
@@ -325,7 +325,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "NO_CREDIT_CHECK",
         "rule_title": "No false \"no credit check\" claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); FCRA",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
         "kind": "quote",
         "quote": "No credit check",
         "severity": "hard_blocker",
@@ -335,7 +335,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "NO_CREDIT_CHECK",
         "rule_title": "No false \"no credit check\" claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); FCRA",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
         "kind": "quote",
         "quote": "any credit check at all",
         "severity": "hard_blocker",
@@ -373,7 +373,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "GUARANTEED_APPROVAL",
         "rule_title": "No guaranteed approval claims",
-        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5)",
+        "rule_authority": "UDAAP (CFPA 12 U.S.C. §§ 5531, 5536; FTC Act § 5); Reg N § 1014.3(q) (mortgages)",
         "kind": "quote",
         "quote": "Get approved today",
         "severity": "hard_blocker",
@@ -393,7 +393,7 @@ export const SEED_FLAGS: Record<string, CheckResult & { checkedAt: string }> = {
       {
         "rule_id": "EQUAL_HOUSING",
         "rule_title": "Mortgage content must show the Equal Housing notice",
-        "rule_authority": "Fair Housing Act / Reg B",
+        "rule_authority": "FDIC 12 CFR § 338.3(a) (other bank regulators have the same rule)",
         "kind": "missing",
         "quote": null,
         "severity": "hard_blocker",
