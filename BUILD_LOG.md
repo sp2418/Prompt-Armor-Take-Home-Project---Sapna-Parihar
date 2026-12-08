@@ -495,3 +495,16 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - On BestCardsHub, "Needs a change" (with a note) on the hidden-text flag and "Accept reason" on the opinion claim. Approve was blocked ("1 item needs a change"), changes were requested, and the marketer's screen showed both decisions.
 - The clean email shows the clean state with Approve enabled.
 - The queue shows exceptions first.
+
+## Queue sections instead of visible scores
+
+**What we built**
+- The compliance queue has two sections:
+  - **Needs your review:** items with exceptions, or sent without an AI check. Most important first.
+  - **Ready to go:** clean AI pre-check, nothing left to rule on. These still need a read-through and a person's approval. Oldest first, so nothing waits forever.
+- **Score numbers removed** from the queue rows and the review screen. The score still exists behind the scenes: it orders "Needs your review" (high priority exceptions, hidden AI instructions, affiliate and mortgage weigh more). The reasons that matter stay visible as chips, e.g. "Tries to instruct the AI reviewer" or "Affiliate (written by an outside partner)".
+- **Stats strip removed** (waiting / with exceptions / clean / oldest waiting). The section headers already show the counts, and each row shows how long it's been waiting.
+
+**Why**
+- Reviewers think in "what needs my judgement" vs "what I can approve after a read". A number like "34" needed explaining and didn't change what they'd do next. The sections answer the real question directly.
+- Ranking still matters inside "Needs your review", so the score stays as the sort order and the reasons explain it.

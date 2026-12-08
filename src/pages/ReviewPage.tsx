@@ -128,10 +128,6 @@ export default function ReviewPage() {
           <h1>{sub.title}</h1>
           <SubmissionDetails sub={sub} version={version} showSent />
         </div>
-        <div className={`risk-score big risk-${sub.risk_score >= 40 ? 'high' : sub.risk_score >= 15 ? 'medium' : 'low'}`}>
-          <span>{sub.risk_score}</span>
-          <small>risk</small>
-        </div>
       </div>
 
       {/* Context banners */}
