@@ -35,9 +35,8 @@ async function list(res: VercelResponse) {
       ai_checked: Boolean(current?.checked_at),
       current_submitted_at: current?.submitted_at ?? null,
       flag_counts: {
-        high: counting.filter((f) => f.severity === 'high').length,
-        medium: counting.filter((f) => f.severity === 'medium').length,
-        low: counting.filter((f) => f.severity === 'low').length,
+        hard_blocker: counting.filter((f) => f.severity === 'hard_blocker').length,
+        human_review: counting.filter((f) => f.severity === 'human_review').length,
       },
     }
   })

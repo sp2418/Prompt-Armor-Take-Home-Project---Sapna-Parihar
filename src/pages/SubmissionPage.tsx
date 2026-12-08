@@ -8,13 +8,15 @@ import { api, ApiError } from '../api'
 import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
 import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS, rulesFor } from '../rules'
+import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS, rulesFor } from '../rules'
 import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
+import { useRules } from '../useRules'
 
-const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const
+const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
 export default function SubmissionPage() {
+  const { rules: allRules } = useRules()
   const { id } = useParams<{ id: string }>()
   const [params, setParams] = useSearchParams()
   const [sub, setSub] = useState<SubmissionDetail | null>(null)
@@ -61,7 +63,7 @@ export default function SubmissionPage() {
   const isDraft = sub.status === 'draft'
   const canEdit = sub.status !== 'in_review'
   const checked = Boolean(version.checked_at)
-  const ruleCount = rulesFor(sub.product, sub.channel).length
+  const ruleCount = rulesFor(sub.product, sub.channel, allRules).length
   const latestDecision = [...sub.decisions].reverse().find((d) => d.action !== 'submitted')
   const notesMissing = openFlags.filter((f) => !notes[f.id]?.trim())
 
@@ -287,13 +289,13 @@ function StatusBanner({ sub, justSent, latestDecision }: {
 
 function FlagSummary({ flags }: { flags: Flag[] }) {
   if (!flags.length) return <span className="badge status-approved">No flags</span>
-  const counts = (['high', 'medium', 'low'] as const)
+  const counts = (['hard_blocker', 'human_review'] as const)
     .map((s) => [s, flags.filter((f) => f.severity === s).length] as const)
     .filter(([, n]) => n > 0)
   return (
     <span className="flag-summary">
       {counts.map(([s, n]) => (
-        <span key={s} className={`sev-pill sev-${s}`}>{n} {s}</span>
+        <span key={s} className={`sev-pill sev-${s}`}>{n} {SEVERITY_LABELS[s].toLowerCase()}</span>
       ))}
     </span>
   )

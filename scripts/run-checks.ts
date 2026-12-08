@@ -8,6 +8,7 @@
 import { writeFileSync } from 'node:fs'
 import { checkContent, type CheckResult } from '../api/_lib/checker.js'
 import { SEED } from '../api/_lib/seed.js'
+import { RULE_LIBRARY, RULES_VERSION } from '../src/rules.js'
 
 const save = process.argv.includes('--save')
 const saved: Record<string, CheckResult & { checkedAt: string }> = {}
@@ -21,7 +22,7 @@ const results = await Promise.all(
   jobs.map(async (j) => {
     const t = Date.now()
     try {
-      const r = await checkContent(j.v.content, j.s.product, j.s.channel)
+      const r = await checkContent(j.v.content, j.s.product, j.s.channel, { rules: RULE_LIBRARY, version: RULES_VERSION }) // samples use the default rulebook
       return { j, r, ms: Date.now() - t }
     } catch (e) {
       return { j, err: String(e), ms: Date.now() - t }

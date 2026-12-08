@@ -5,10 +5,12 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { CHANNEL_LABELS, PRODUCT_LABELS, rulesFor, type Channel, type Product } from '../rules'
 import { MARKETERS } from '../format'
+import { useRules } from '../useRules'
 
 const MAX = 8000
 
 export default function NewSubmission() {
+  const { rules: allRules } = useRules()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [product, setProduct] = useState<Product>('personal_loan')
@@ -19,7 +21,7 @@ export default function NewSubmission() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const ruleCount = rulesFor(product, channel).length
+  const ruleCount = rulesFor(product, channel, allRules).length
   const canSave = title.trim() && content.trim() && content.length <= MAX && (channel !== 'affiliate' || partnerName.trim())
 
   async function save() {

@@ -31,6 +31,8 @@ export async function saveCheck(versionId: string, result: CheckResult) {
       result.flags.map((f) => ({
         version_id: versionId,
         rule_id: f.rule_id,
+        rule_title: f.rule_title,
+        rule_authority: f.rule_authority,
         kind: f.kind,
         quote: f.quote,
         severity: f.severity,

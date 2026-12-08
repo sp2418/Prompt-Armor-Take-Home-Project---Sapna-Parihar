@@ -1,9 +1,9 @@
 // Risk score for the compliance queue. Deliberately simple and explainable:
 // every point comes with a reason a reviewer can read.
 
-import type { Channel, Product, Severity } from '../../src/rules.js'
+import { SEVERITY_LABELS, type Channel, type Product, type Severity } from '../../src/rules.js'
 
-const SEVERITY_POINTS: Record<Severity, number> = { high: 10, medium: 4, low: 1 }
+const SEVERITY_POINTS: Record<Severity, number> = { hard_blocker: 10, human_review: 4 }
 
 export interface RiskInput {
   product: Product
@@ -17,11 +17,11 @@ export function riskScore({ product, channel, flags }: RiskInput): { score: numb
   const reasons: string[] = []
 
   const count = (s: Severity) => flags.filter((f) => f.severity === s).length
-  for (const s of ['high', 'medium', 'low'] as Severity[]) {
+  for (const s of ['hard_blocker', 'human_review'] as Severity[]) {
     const n = count(s)
     if (n > 0) {
       score += n * SEVERITY_POINTS[s]
-      reasons.push(`${n} ${s} flag${n > 1 ? 's' : ''}`)
+      reasons.push(`${n} ${SEVERITY_LABELS[s].toLowerCase()} flag${n > 1 ? 's' : ''}`)
     }
   }
   if (flags.some((f) => f.rule_id === 'AI_INSTRUCTION')) {

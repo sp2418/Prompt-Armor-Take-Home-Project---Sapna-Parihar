@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     ...init,
     headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
@@ -78,4 +78,27 @@ export const reviewApi = {
       method: 'POST',
       body: JSON.stringify({ action: 'decide', decision, comment }),
     }),
+}
+
+export interface NewRule {
+  title: string
+  authority: string
+  productScope: string[]
+  channels: string[]
+  severity: 'hard_blocker' | 'human_review'
+  description: string
+  exampleViolation: string
+  whyItMatters: string
+  detects: 'quote' | 'missing' | 'either'
+  isActive: boolean
+}
+
+type RuleSet = import('./useRules').RuleSet
+const patchRules = (body: object) => request<RuleSet>('/api/rules', { method: 'PATCH', body: JSON.stringify(body) })
+
+export const rulesApi = {
+  create: (rule: NewRule) => request<RuleSet>('/api/rules', { method: 'POST', body: JSON.stringify(rule) }),
+  toggle: (id: string, isActive: boolean) => patchRules({ action: 'toggle', id, isActive }),
+  move: (id: string, direction: 'up' | 'down') => patchRules({ action: 'move', id, direction }),
+  pin: (id: string) => patchRules({ action: 'pin', id }),
 }

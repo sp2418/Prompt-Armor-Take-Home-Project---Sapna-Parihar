@@ -136,7 +136,7 @@ Apply today.`,
         submittedHoursAgo: 3,
         content: `Simplify your debt with one fixed monthly payment.
 
-Example: a $10,000 loan over 36 months at 11.99% APR is $332/month. Checking your rate uses a soft credit check and won't affect your score; if you accept a loan, we'll do a hard credit inquiry.
+Example: a $10,000 loan over 36 months at a fixed 11.99% APR is 36 payments of $332/month. Checking your rate uses a soft credit check and won't affect your score; if you accept a loan, we'll do a hard credit inquiry.
 
 All loans subject to credit approval. Apply today.`,
       },

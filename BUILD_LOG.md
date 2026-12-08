@@ -290,3 +290,42 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out**
 - Editing rules in the app. Changing a rule changes what the AI enforces, so it needs an approval step and a change log. For now rules change through Git, which gives that history. Listed as a next step.
+
+## Compliance Rulebook upgrade
+
+**What we built**
+- **A 28-rule library** (`src/rules.ts`), each rule with an ID, title, **authority** (e.g. Reg Z § 1026.24(d), § 1026.16(g), UDAAP, ECOA/Reg B, Fair Housing, FTC Endorsement Guides, FCRA prescreen, CAN-SPAM, Reg N, or "ClearPath House Rule"), product scope, severity, priority rank, active flag, plain-English description and an **example violation**.
+  - **Top 10 active by default:** guaranteed approval, loan trigger terms, intro APR terms, prequalification ≠ approval, "no credit check", fair lending, provable claims, affiliate disclosure, the prequal "not a commitment to lend" house rule, Equal Housing notice.
+  - **18 more in the library, off by default:** e.g. rates stated as APR, NMLS ID, card trigger terms, "fixed" misuse, "as low as" ranges, "no fees", ClearPath loan limits ($2k–$50k), government-affiliation mailers, debt-relief and credit-score promises, testimonials, competitor comparisons, prescreen opt-out, CAN-SPAM, rates-and-fees table, balance transfer fees, mortgage payment examples, pressure/urgency.
+- **Two severities:** **Hard blocker** (a clear requirement; content can't go out with it) and **Human review** (depends on context; a reviewer decides). Risk score: 10 and 4 points.
+- **Database table `rules`** (`supabase/rulebook.sql`): the library is loaded into it on first use and by Reset demo. Compliance changes are stored there: on/off, priority order, custom rules.
+- **Rulebook page** (`/compliance/rules`):
+  - "10 active priority rules • 28 total rules in library", with a short explanation that only active rules are checked.
+  - Active rules in priority order, then the library.
+  - One-click on/off switch, ↑/↓, **Pin to top**, filters (product scope, channel, status), and **+ Add custom rule** (title, authority, what to check, example, why, severity, what it flags, scope, "turn on now").
+- **AI check:** sends only **active** rules matching the product (or Global) and channel, **sorted by priority**, with each rule's title, authority, severity and example. Each flag shows "Hard blocker · Reg Z § 1026.16(g)" under the rule title.
+- **Reviewers** can still flag by hand under any rule that applies, including inactive library rules ("not pre-checked" group).
+- Sample AI results were regenerated against the new rulebook. `docs/prompt-example.md` was regenerated from the code.
+
+**Why**
+- **A short active list keeps checks fast and low-noise.** Every extra rule adds prompt length and more chances of false flags. Reviewers learn to ignore a tool that over-flags.
+- **The citation on a flag comes from the rulebook, not the AI's own words.** The AI returns only the rule ID; the code looks up the title, authority and severity and stores them on the flag. The AI can't misquote a regulation. Old flags keep their citation even if the rulebook changes later.
+- **The prompt-injection check is an always-on safeguard, outside the rulebook.** A compliance toggle shouldn't be able to switch off protection against content that tells the AI to approve it.
+- **Product scope is a list, not one value.** Some laws cover two products (Reg Z § 1026.24 covers personal loans and mortgages), and splitting them would create duplicate rules.
+- **Channel scope kept.** Otherwise the affiliate-disclosure rule would fire on ClearPath's own email.
+- **Rules can't be deleted or edited, only turned off.** Past flags point to them, so every past check stays explainable. To change a custom rule, turn it off and add a new one.
+- **Rulebook version** changes with every edit (e.g. `2026-12-07.2+edit.20261208-0027`, UTC). Each check records it, so you can tell exactly which rules a past check used.
+
+**Tested**
+- Moved, toggled, pinned and turned off rules.
+- Added the custom rule "Mortgage rate quotes need an as-of date" and ran a real check on the mortgage draft: the custom rule and the newly turned-on APR rule both caught "today's low rate of 6.1%". The turned-off pressure rule did not flag "before it's gone".
+- Reset demo restores the defaults.
+
+**Assumptions**
+- Rules are illustrative and simplified; not legal advice. Citations point to where each requirement comes from, not to every condition in the regulation.
+- One debt consolidation sample was edited to say "fixed 11.99% APR". The AI had flagged the old wording for not saying whether the rate could change, which was over-cautious (that's only required when the rate can increase).
+
+**Left out**
+- Editing rule wording in the app, an approval step for rulebook changes, and a change log showing who changed what. These are needed in production; for now the version label and Git history cover it.
+- Testing a rule against sample content before turning it on ("dry run"). It would be the next step: it shows compliance how noisy a rule is before it goes live.
+- Per-rule accuracy stats (how often reviewers dismiss each rule's flags) to suggest which rules to promote or demote.

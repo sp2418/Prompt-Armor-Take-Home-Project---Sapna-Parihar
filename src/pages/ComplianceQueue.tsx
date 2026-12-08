@@ -5,9 +5,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS, RULES } from '../rules'
+import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS } from '../rules'
 import { timeAgo } from '../format'
 import type { SubmissionListItem } from '../types'
+import { useRules } from '../useRules'
 
 function riskLevel(score: number) {
   if (score >= 40) return 'high'
@@ -16,6 +17,7 @@ function riskLevel(score: number) {
 }
 
 export default function ComplianceQueue() {
+  const { rules: allRules } = useRules()
   const [items, setItems] = useState<SubmissionListItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -42,7 +44,7 @@ export default function ComplianceQueue() {
           <p className="muted">Sorted by risk. The AI has pointed out likely issues; you make every decision.</p>
         </div>
         <Link to="/compliance/rules" className="button">
-          Check the rules ({RULES.length})
+          Compliance rulebook ({allRules.filter((r) => r.isActive).length} active)
         </Link>
       </div>
 
@@ -97,9 +99,9 @@ export default function ComplianceQueue() {
                   </div>
                   <div className="row-side">
                     <span className="flag-summary">
-                      {(['high', 'medium', 'low'] as const).map((sev) =>
+                      {(['hard_blocker', 'human_review'] as const).map((sev) =>
                         s.flag_counts[sev] ? (
-                          <span key={sev} className={`sev-pill sev-${sev}`}>{s.flag_counts[sev]} {sev}</span>
+                          <span key={sev} className={`sev-pill sev-${sev}`}>{s.flag_counts[sev]} {SEVERITY_LABELS[sev].toLowerCase()}</span>
                         ) : null,
                       )}
                     </span>

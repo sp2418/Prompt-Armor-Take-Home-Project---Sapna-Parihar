@@ -10,13 +10,15 @@ import { api, reviewApi } from '../api'
 import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
 import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS, rulesFor } from '../rules'
+import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS, applicableRules, rulesFor } from '../rules'
 import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
+import { useRules } from '../useRules'
 
-const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const
+const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
 export default function ReviewPage() {
+  const { rules: allRules } = useRules()
   const { id } = useParams<{ id: string }>()
   const [sub, setSub] = useState<SubmissionDetail | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -53,7 +55,8 @@ export default function ReviewPage() {
   const reviewing = sub.status === 'in_review'
   const open = flags.filter((f) => f.review_status === 'open')
   const confirmed = flags.filter((f) => f.review_status === 'confirmed')
-  const rules = rulesFor(sub.product, sub.channel)
+  const rules = rulesFor(sub.product, sub.channel, allRules) // what the AI pre-check evaluates
+  const flaggable = applicableRules(sub.product, sub.channel, allRules) // reviewers can flag under any of these
   const lastDecision = [...sub.decisions].reverse().find((d) => d.action !== 'submitted')
   const previousRequest = [...sub.decisions]
     .reverse()
@@ -194,7 +197,7 @@ export default function ReviewPage() {
           <div className="muted small check-meta">
             {version.checked_at ? `AI pre-check: ${version.check_model} · rules ${version.rules_version} · ` : ''}
             <Link to={`/compliance/rules?product=${sub.product}&channel=${sub.channel}&from=${sub.id}`}>
-              See the {rules.length} rules for this item
+              See the {rules.length} active rules for this item
             </Link>
           </div>
 
@@ -234,7 +237,16 @@ export default function ReviewPage() {
                     Rule
                     <select value={newRule} onChange={(e) => setNewRule(e.target.value)}>
                       <option value="">Choose a rule…</option>
-                      {rules.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.severity})</option>)}
+                      <optgroup label="In the AI pre-check">
+                        {flaggable.filter((r) => r.isActive).map((r) => (
+                          <option key={r.id} value={r.id}>{r.title} ({SEVERITY_LABELS[r.severity]})</option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Other rules in the library (not pre-checked)">
+                        {flaggable.filter((r) => !r.isActive).map((r) => (
+                          <option key={r.id} value={r.id}>{r.title} ({SEVERITY_LABELS[r.severity]})</option>
+                        ))}
+                      </optgroup>
                     </select>
                   </label>
                   <label>

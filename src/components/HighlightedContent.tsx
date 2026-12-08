@@ -5,7 +5,7 @@
 
 import type { Flag } from '../types'
 
-const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const
+const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
 interface Props {
   content: string

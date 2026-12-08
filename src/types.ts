@@ -8,6 +8,9 @@ export interface Flag {
   id: string
   version_id: string
   rule_id: string
+  /** The rule's title and authority at the time of the flag (null on very old flags). */
+  rule_title: string | null
+  rule_authority: string | null
   kind: 'quote' | 'missing'
   quote: string | null
   severity: Severity
@@ -64,7 +67,7 @@ export interface Submission {
 export interface SubmissionListItem extends Submission {
   ai_checked: boolean
   current_submitted_at: string | null
-  flag_counts: { high: number; medium: number; low: number }
+  flag_counts: Record<Severity, number>
 }
 
 export interface SubmissionDetail extends Submission {

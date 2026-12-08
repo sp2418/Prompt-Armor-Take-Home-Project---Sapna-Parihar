@@ -17,7 +17,8 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { db } from '../../_lib/db.js'
 import { findQuote } from '../../_lib/quotes.js'
 import { loadSubmission, recomputeRisk } from '../../_lib/workflow.js'
-import { rulesFor, type Channel, type Product } from '../../../src/rules.js'
+import { loadRulebook } from '../../_lib/rulebook.js'
+import { applicableRules, type Channel, type Product } from '../../../src/rules.js'
 
 const REVIEWER_NAME = 'Alex Rivera' // no logins in this demo; see BUILD_LOG
 
@@ -52,7 +53,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // --- Add an issue the AI missed ---
   if (body.action === 'add_flag') {
-    const rule = rulesFor(sub.product as Product, sub.channel as Channel).find((r) => r.id === body.ruleId)
+    // Reviewers can flag under any rule that applies, including ones not in the AI pre-check.
+    const { rules: rulebook } = await loadRulebook()
+    const rule = applicableRules(sub.product as Product, sub.channel as Channel, rulebook).find((r) => r.id === body.ruleId)
     if (!rule) return res.status(400).json({ error: 'Pick a rule that applies to this product and channel' })
     const note = typeof body.note === 'string' ? body.note.trim() : ''
     if (!note) return res.status(400).json({ error: 'Add a short note explaining the issue' })
@@ -65,6 +68,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const { error } = await db.from('flags').insert({
       version_id: version.id,
       rule_id: rule.id,
+      rule_title: rule.title,
+      rule_authority: rule.authority,
       kind: quote ? 'quote' : 'missing',
       quote,
       severity: rule.severity,

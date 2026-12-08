@@ -9,6 +9,7 @@ import { SEED } from './_lib/seed.js'
 import { riskScore } from './_lib/risk.js'
 // AI results saved ahead of time by scripts/run-checks.ts, keyed "sampleIndex:versionNumber".
 import { SEED_FLAGS } from './_lib/seed-flags.js'
+import { seedRulebook } from './_lib/rulebook.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -74,6 +75,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         flags.push({
           version_id: versionId,
           rule_id: f.rule_id,
+          rule_title: f.rule_title,
+          rule_authority: f.rule_authority,
           kind: f.kind,
           quote: f.quote,
           severity: f.severity,
@@ -107,8 +110,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (error) return res.status(500).json({ error: `${table}: ${error.message}` })
   }
 
+  // 4. Rulebook back to the default library (top 10 active). Skipped if the table isn't set up yet.
+  let rulebook = 'reset'
+  try {
+    await seedRulebook()
+  } catch (e) {
+    rulebook = `not reset: ${(e as Error).message}`
+  }
+
   return res.status(200).json({
     ok: true,
+    rulebook,
     submissions: submissions.length,
     versions: versions.length,
     flags: flags.length,
