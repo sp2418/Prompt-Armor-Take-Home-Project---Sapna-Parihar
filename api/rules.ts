@@ -85,7 +85,7 @@ async function create(req: VercelRequest, res: VercelResponse, rules: Rule[]) {
   const description = text(b.description, 1000)
   if (!title) return res.status(400).json({ error: 'Give the rule a title (up to 100 characters).' })
   if (!description) return res.status(400).json({ error: 'Describe what the AI should check (up to 1000 characters).' })
-  if (!['hard_blocker', 'human_review'].includes(b.severity)) return res.status(400).json({ error: 'Pick a severity.' })
+  if (!['hard_blocker', 'human_review', 'low'].includes(b.severity)) return res.status(400).json({ error: 'Pick a priority.' })
   if (!['quote', 'missing', 'either'].includes(b.detects)) return res.status(400).json({ error: 'Pick what the rule looks for.' })
 
   // A readable, stable ID: CUSTOM_ + the title in capitals, made unique if needed.

@@ -8,14 +8,13 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
-import { SEVERITY_LABELS, rulesFor } from '../rules'
+import { SEVERITY_LABELS, rulesFor, SEVERITY_ORDER, SEVERITIES } from '../rules'
 import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
 import SubmissionDetails from '../components/SubmissionDetails'
 import ContentInput, { MAX_CONTENT, type ContentSource } from '../components/ContentInput'
 
-const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
 export default function SubmissionPage() {
   const { rules: allRules } = useRules()
@@ -383,7 +382,7 @@ function RecheckResult({ r }: { r: { before: number; after: number; autoSent: bo
 
 function FlagSummary({ flags }: { flags: Flag[] }) {
   if (!flags.length) return <span className="badge status-approved">No flags</span>
-  const counts = (['hard_blocker', 'human_review'] as const)
+  const counts = SEVERITIES
     .map((s) => [s, flags.filter((f) => f.severity === s).length] as const)
     .filter(([, n]) => n > 0)
   return (
@@ -421,7 +420,7 @@ function FlagFooter({ flag, editableNote, note, showError, onNote }: {
       {flag.marketer_note && <div className="flag-meta">Marketer's note: “{flag.marketer_note}”</div>}
       {flag.review_status !== 'open' && (
         <div className={`flag-meta review-${flag.review_status}`}>
-          Reviewer {flag.review_status}{flag.review_note ? `: “${flag.review_note}”` : ''}
+          Compliance team {flag.review_status}{flag.review_note ? `: “${flag.review_note}”` : ''}
         </div>
       )}
     </>

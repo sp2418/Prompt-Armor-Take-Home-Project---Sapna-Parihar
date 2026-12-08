@@ -4,8 +4,8 @@
 // Reused by the compliance review screen.
 
 import type { Flag } from '../types'
+import { SEVERITY_ORDER } from '../rules'
 
-const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
 interface Props {
   content: string

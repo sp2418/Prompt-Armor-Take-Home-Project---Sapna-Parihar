@@ -2,7 +2,7 @@
 // Optional children render below (e.g. the marketer's note field).
 
 import { useState, type ReactNode } from 'react'
-import { SAFEGUARD_RULES, SEVERITY_LABELS } from '../rules'
+import { SAFEGUARD_RULES, SEVERITY_HINTS, SEVERITY_LABELS } from '../rules'
 import type { Flag } from '../types'
 import { useRules } from '../useRules'
 
@@ -34,10 +34,10 @@ export default function FlagCard({ flag, active, onSelect, children }: Props) {
       onClick={onSelect}
     >
       <div className="flag-head">
-        <span className={`sev-pill sev-${flag.severity}`}>{SEVERITY_LABELS[flag.severity]}</span>
+        <span className={`sev-pill sev-${flag.severity}`} title={SEVERITY_HINTS[flag.severity]}>{SEVERITY_LABELS[flag.severity]}</span>
         <span className="flag-rule">{flag.rule_title ?? rule?.title ?? flag.rule_id}</span>
         {rule?.isCustom && <span className="badge subtle">Custom rule</span>}
-        {flag.source === 'reviewer' && <span className="badge subtle">Added by reviewer</span>}
+        {flag.source === 'reviewer' && <span className="badge from-compliance">From compliance team</span>}
       </div>
 
       {(flag.rule_authority ?? rule?.authority) && (

@@ -13,9 +13,19 @@ export const RULES_VERSION = '2026-12-07.2'
 export type Product = 'personal_loan' | 'credit_card' | 'mortgage'
 export type Channel = 'paid_ad' | 'email' | 'landing_page' | 'affiliate'
 
-/** hard_blocker: a clear legal or policy requirement; content can't go out with it.
- *  human_review: depends on context; a reviewer makes the call. */
-export type Severity = 'hard_blocker' | 'human_review'
+/** Priority of a rule (and of each flag it raises). Shown as High / Medium / Low priority.
+ *  hard_blocker (High): a clear legal or policy requirement; content can't go out with it.
+ *  human_review (Medium): depends on context; a compliance reviewer makes the call.
+ *  low (Low): house style or tone; worth fixing, unlikely to cause legal trouble.
+ *  (The ids predate the labels; they stay so stored data doesn't need migrating.) */
+export type Severity = 'hard_blocker' | 'human_review' | 'low'
+export const SEVERITIES: Severity[] = ['hard_blocker', 'human_review', 'low']
+export const SEVERITY_ORDER: Record<Severity, number> = { hard_blocker: 0, human_review: 1, low: 2 }
+export const SEVERITY_HINTS: Record<Severity, string> = {
+  hard_blocker: 'Breaks a clear rule or law. This can\'t go out as written.',
+  human_review: 'Depends on context. Compliance makes the call.',
+  low: 'House style or tone. Worth fixing, unlikely to cause legal trouble.',
+}
 
 export const PRODUCT_LABELS: Record<Product, string> = {
   personal_loan: 'Personal loan',
@@ -31,8 +41,9 @@ export const CHANNEL_LABELS: Record<Channel, string> = {
 }
 
 export const SEVERITY_LABELS: Record<Severity, string> = {
-  hard_blocker: 'Hard blocker',
-  human_review: 'Human review',
+  hard_blocker: 'High priority',
+  human_review: 'Medium priority',
+  low: 'Low priority',
 }
 
 export interface Rule {
@@ -401,7 +412,7 @@ const LIBRARY: LibraryRule[] = [
     id: 'PRESSURE_URGENCY',
     title: 'No pressure or false urgency',
     authority: 'ClearPath House Rule',
-    severity: 'human_review',
+    severity: 'low',
     description:
       'Do not rush people into borrowing with deadlines or scarcity that aren\'t real ("act now", "today only", "offer ends soon", "only 3 spots left"). A deadline is fine if the content states the real end date of a real offer. Plain calls to action ("Apply today", "Check your rate") are fine.',
     exampleViolation: 'Only 3 approvals left today — act now before it\'s gone!',

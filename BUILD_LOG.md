@@ -444,3 +444,19 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out**
 - The list rows on the marketer and compliance lists keep the short form. They're scanned in bulk, and labels there would double their height.
+
+## Priority labels: High / Medium / Low, and "From compliance team"
+
+**What we built**
+- **Severity is now called priority:** "Hard blocker" → **High priority** (red), "Human review" → **Medium priority** (amber), plus a new **Low priority** (grey) for house style and tone. Hovering a tag explains it, e.g. "Breaks a clear rule or law. This can't go out as written."
+- **Flags a compliance reviewer adds by hand** carry a blue **From compliance team** badge (was "Added by reviewer"). On the marketer's screen, a reviewer's decision on a flag reads "Compliance team confirmed / dismissed".
+- **Low priority rules:** "No pressure or false urgency" (a house rule, in the library but off by default) is now Low. The Add custom rule form offers all three levels. Low adds 1 risk point (High 10, Medium 4).
+- **Behind the scenes:** the stored ids (`hard_blocker`, `human_review`) didn't change, so no existing data needed migrating. Only `low` was added (`supabase/priority-low.sql`).
+
+**Why**
+- "Hard blocker" is compliance jargon, and "Human review" read as "a human flagged this", which clashed with flags that compliance reviewers add by hand. High / Medium / Low priority is how marketers already triage work.
+- Separating *who* raised a flag (AI vs compliance team) from *how serious* it is removes that ambiguity.
+- Low gives teams a place for brand and tone rules without them inflating the risk score or reading like legal problems.
+
+**Left out**
+- Nothing in the default top 10 is Low: those are all legal requirements.

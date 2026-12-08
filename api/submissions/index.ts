@@ -38,6 +38,7 @@ async function list(res: VercelResponse) {
       flag_counts: {
         hard_blocker: counting.filter((f) => f.severity === 'hard_blocker').length,
         human_review: counting.filter((f) => f.severity === 'human_review').length,
+        low: counting.filter((f) => f.severity === 'low').length,
       },
     }
   })

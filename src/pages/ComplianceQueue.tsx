@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import StatusBadge from '../components/StatusBadge'
-import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITY_LABELS } from '../rules'
+import { CHANNEL_LABELS, PRODUCT_LABELS, SEVERITIES, SEVERITY_LABELS } from '../rules'
 import { displayStatus, timeAgo } from '../format'
 import type { SubmissionListItem } from '../types'
 import { useRules } from '../useRules'
@@ -99,7 +99,7 @@ export default function ComplianceQueue() {
                   </div>
                   <div className="row-side">
                     <span className="flag-summary">
-                      {(['hard_blocker', 'human_review'] as const).map((sev) =>
+                      {SEVERITIES.map((sev) =>
                         s.flag_counts[sev] ? (
                           <span key={sev} className={`sev-pill sev-${sev}`}>{s.flag_counts[sev]} {SEVERITY_LABELS[sev].toLowerCase()}</span>
                         ) : null,

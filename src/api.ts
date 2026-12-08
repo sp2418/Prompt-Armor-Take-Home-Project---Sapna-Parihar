@@ -2,7 +2,7 @@
 // talks to the database or to Claude directly.
 
 import type { SubmissionDetail, SubmissionListItem } from './types'
-import type { Channel, Product } from './rules'
+import type { Channel, Product, Severity } from './rules'
 
 export class ApiError extends Error {
   status: number
@@ -98,7 +98,7 @@ export interface NewRule {
   authority: string
   productScope: string[]
   channels: string[]
-  severity: 'hard_blocker' | 'human_review'
+  severity: Severity
   description: string
   exampleViolation: string
   whyItMatters: string

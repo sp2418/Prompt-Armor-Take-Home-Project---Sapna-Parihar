@@ -63,7 +63,7 @@ export function systemPrompt(rules: Rule[]): string {
     .map(
       (r, i) =>
         `${i + 1}. ${r.id}: ${r.title}\n` +
-        `   Authority: ${r.authority} · Severity: ${SEVERITY_LABELS[r.severity]}\n` +
+        `   Authority: ${r.authority} · Priority: ${SEVERITY_LABELS[r.severity]}\n` +
         `   Can flag: ${r.detects === 'either' ? 'text that is present OR required text that is missing' : r.detects === 'quote' ? 'text that is present' : 'required text that is missing'}\n` +
         `   Check: ${r.description}` +
         (r.exampleViolation ? `\n   Example of a violation: ${r.exampleViolation}` : ''),

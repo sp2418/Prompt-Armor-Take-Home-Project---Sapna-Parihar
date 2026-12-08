@@ -50,7 +50,7 @@ create table flags (
   rule_id         text not null,          -- matches a rule ID in the rules table
   kind            text not null check (kind in ('quote', 'missing')),
   quote           text,                   -- exact text from the content; null for 'missing'
-  severity        text not null check (severity in ('hard_blocker', 'human_review')),
+  severity        text not null check (severity in ('hard_blocker', 'human_review', 'low')),
   rule_title      text,                   -- the rule's title and authority when the flag was made
   rule_authority  text,
   explanation     text not null,
@@ -90,7 +90,7 @@ create table rules (
   authority          text not null,               -- e.g. 'Reg Z § 1026.24(d)', 'ClearPath House Rule'
   product_scope      text[] not null default '{}', -- empty = Global
   channels           text[] not null default '{}', -- empty = every channel
-  severity           text not null check (severity in ('hard_blocker', 'human_review')),
+  severity           text not null check (severity in ('hard_blocker', 'human_review', 'low')),
   priority_rank      int  not null,               -- 1 = highest
   is_active          boolean not null default false,
   description        text not null,

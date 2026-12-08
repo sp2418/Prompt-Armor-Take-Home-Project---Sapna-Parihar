@@ -9,13 +9,12 @@ import { Link, useParams } from 'react-router-dom'
 import { api, reviewApi } from '../api'
 import FlagCard from '../components/FlagCard'
 import HighlightedContent from '../components/HighlightedContent'
-import { SEVERITY_LABELS, applicableRules, rulesFor } from '../rules'
+import { SEVERITY_LABELS, applicableRules, rulesFor, SEVERITY_ORDER } from '../rules'
 import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
 import SubmissionDetails from '../components/SubmissionDetails'
 
-const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
 export default function ReviewPage() {
   const { rules: allRules } = useRules()

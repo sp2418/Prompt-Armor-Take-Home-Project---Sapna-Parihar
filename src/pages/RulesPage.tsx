@@ -11,6 +11,7 @@ import {
   CHANNEL_LABELS,
   PRODUCT_LABELS,
   SAFEGUARD_RULES,
+  SEVERITY_HINTS,
   SEVERITY_LABELS,
   appliesTo,
   rulesFor,
@@ -174,7 +175,7 @@ export default function RulesPage() {
               <div className="rule-main">
                 <div className="rule-title-line">
                   <strong>{r.title}</strong>
-                  <span className={`sev-pill sev-${r.severity}`}>{SEVERITY_LABELS[r.severity]}</span>
+                  <span className={`sev-pill sev-${r.severity}`} title={SEVERITY_HINTS[r.severity]}>{SEVERITY_LABELS[r.severity]}</span>
                   <span className="badge subtle">Always on</span>
                 </div>
                 <div className="rule-sub">AI review safeguard · Global · can't be turned off, so a rulebook change can never let content that tries to instruct the AI slip through</div>
@@ -225,7 +226,7 @@ function RuleRow({ rule: r, groupIndex, groupSize, busy, canMove, run }: {
       <div className="rule-main">
         <div className="rule-title-line">
           <strong>{r.title}</strong>
-          <span className={`sev-pill sev-${r.severity}`}>{SEVERITY_LABELS[r.severity]}</span>
+          <span className={`sev-pill sev-${r.severity}`} title={SEVERITY_HINTS[r.severity]}>{SEVERITY_LABELS[r.severity]}</span>
           {r.isCustom && <span className="badge team">Custom</span>}
         </div>
         <div className="rule-sub">
@@ -362,11 +363,12 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
         </label>
 
         <fieldset>
-          <legend>Severity</legend>
+          <legend>Priority</legend>
           <div className="choice-row">
             {([
-              ['hard_blocker', 'Hard blocker', 'A clear requirement: the content can\'t go out with this'],
-              ['human_review', 'Human review', 'Depends on context: a reviewer makes the call'],
+              ['hard_blocker', SEVERITY_LABELS.hard_blocker, SEVERITY_HINTS.hard_blocker],
+              ['human_review', SEVERITY_LABELS.human_review, SEVERITY_HINTS.human_review],
+              ['low', SEVERITY_LABELS.low, SEVERITY_HINTS.low],
             ] as const).map(([v, label, hint]) => (
               <label key={v} className={`choice${rule.severity === v ? ' selected' : ''}`}>
                 <input type="radio" checked={rule.severity === v} onChange={() => set('severity', v)} />
