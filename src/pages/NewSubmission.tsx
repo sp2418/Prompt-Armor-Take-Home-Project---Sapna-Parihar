@@ -121,6 +121,13 @@ export default function NewSubmission() {
             onSource={setSource}
             onSuggestTitle={(t) => !title.trim() && setTitle(t)}
             onBusy={setImporting}
+            onSample={(x) => {
+              setTitle(x.title)
+              setProduct(x.product)
+              setChannel(x.channel)
+              setPartnerName(x.partner ?? '')
+              setSubmitter(x.submitter)
+            }}
             hint={<>{ruleCount} active rules apply to {PRODUCT_LABELS[product].toLowerCase()} {CHANNEL_LABELS[channel].toLowerCase()}</>}
           />
         </div>

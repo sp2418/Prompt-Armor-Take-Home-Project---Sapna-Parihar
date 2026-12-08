@@ -5,22 +5,18 @@
 
 import { useState, type ReactNode } from 'react'
 import { extractPdfText } from '../importPdf'
+import { CHANNEL_LABELS, PRODUCT_LABELS } from '../rules'
+import { SAMPLES, type Sample } from '../samples'
 
 export const MAX_CONTENT = 8000
-// Sample PDFs to try, each testing something different (source HTML in scripts/sample-pdfs).
-export const SAMPLE_PDFS = [
-  { file: 'clearpath-personal-loan-flyer.pdf', label: 'Personal loan flyer' },
-  { file: 'clearpath-mortgage-refi-mailer.pdf', label: 'Mortgage mailer (2 pages)' },
-  { file: 'financefriend-partner-review.pdf', label: 'Partner review (hidden text)' },
-  { file: 'clearpath-balance-transfer-email.pdf', label: 'Balance transfer email' },
-  { file: 'clearpath-cashback-card-email.pdf', label: 'Cash back email (clean)' },
-]
 
 export interface ContentSource {
   type: 'pdf' | 'url'
   ref: string
   detail: string
   warnings: string[]
+  /** In this browser only: a link to open the PDF, to compare it with the extracted text. */
+  viewUrl?: string
 }
 
 interface Props {
@@ -37,11 +33,13 @@ interface Props {
   /** Extra text after the character count. */
   hint?: ReactNode
   autoFocus?: boolean
+  /** Offer samples to try. Called after a sample's text is loaded, to fill in the rest of the form. */
+  onSample?: (s: Sample) => void
 }
 
 export default function ContentInput({
   content, onContent, source, onSource, onSuggestTitle, onBusy,
-  pasteLabel = 'Paste text', placeholder, rows = 12, hint, autoFocus,
+  pasteLabel = 'Paste text', placeholder, rows = 12, hint, autoFocus, onSample,
 }: Props) {
   const [mode, setMode] = useState<'paste' | 'pdf'>('paste')
   const [dragging, setDragging] = useState(false)
@@ -57,30 +55,65 @@ export default function ContentInput({
     onContent(text)
     onSource(next)
     if (suggestedTitle) onSuggestTitle?.(suggestedTitle.slice(0, 120))
-    setMode('paste')
   }
 
   function okToReplace() {
     return !content.trim() || confirm('Replace the current content with the imported text?')
   }
 
-  async function onPdf(file: File | undefined) {
-    if (!file || !okToReplace()) return
+  async function onPdf(file: File | undefined, sample?: Sample) {
+    if (!file || (!sample && !okToReplace())) return
     setImporting(true)
     setImportError(null)
     try {
       const pdf = await extractPdfText(file)
       applyImport(
         pdf.text,
-        { type: 'pdf', ref: file.name, detail: `${pdf.pages} page${pdf.pages > 1 ? 's' : ''}`, warnings: pdf.warnings },
+        {
+          type: 'pdf', ref: file.name, detail: `${pdf.pages} page${pdf.pages > 1 ? 's' : ''}`, warnings: pdf.warnings,
+          viewUrl: sample?.kind === 'pdf' ? `/samples/${sample.file}` : URL.createObjectURL(file),
+        },
         file.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' '),
       )
+      if (sample) onSample?.(sample)
     } catch (e) {
       setImportError((e as Error).message)
     } finally {
       setImporting(false)
     }
   }
+
+  async function useSample(sample: Sample) {
+    if (!okToReplace()) return
+    setImportError(null)
+    if (sample.kind === 'text') {
+      onContent(sample.text)
+      onSource(null)
+      onSample?.(sample)
+      setMode('paste')
+      return
+    }
+    // Load the sample PDF exactly as if it had been uploaded.
+    try {
+      const res = await fetch(`/samples/${sample.file}`)
+      if (!res.ok) throw new Error()
+      const blob = await res.blob()
+      await onPdf(new File([blob], sample.file, { type: 'application/pdf' }), sample)
+    } catch {
+      setImportError('That sample couldn\'t be loaded. Try downloading it instead.')
+    }
+  }
+
+
+  // Once a PDF is read, the Upload PDF tab shows its text (to check) instead of the drop zone.
+  const pdfLoaded = source?.type === 'pdf' && Boolean(content.trim()) && !importing
+  const showEditor = mode === 'paste' || (mode === 'pdf' && pdfLoaded)
+  const fileInput = (
+    <input type="file" accept="application/pdf,.pdf" hidden disabled={importing}
+      onChange={(e) => { onPdf(e.target.files?.[0]); e.target.value = '' }} />
+  )
+
+  const samples = onSample ? SAMPLES.filter((x) => x.kind === (mode === 'pdf' ? 'pdf' : 'text')) : []
 
   return (
     <div className="content-field">
@@ -96,15 +129,14 @@ export default function ContentInput({
         ))}
       </div>
 
-      {mode === 'pdf' && (
+      {mode === 'pdf' && !pdfLoaded && (
         <label
           className={`drop-zone${dragging ? ' dragging' : ''}${importing ? ' busy' : ''}`}
           onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
           onDragLeave={() => setDragging(false)}
           onDrop={(e) => { e.preventDefault(); setDragging(false); onPdf(e.dataTransfer.files?.[0]) }}
         >
-          <input type="file" accept="application/pdf,.pdf" hidden disabled={importing}
-            onChange={(e) => { onPdf(e.target.files?.[0]); e.target.value = '' }} />
+          {fileInput}
           {importing ? (
             <span className="drop-title"><span className="spinner small" /> Reading the PDF…</span>
           ) : (
@@ -115,30 +147,29 @@ export default function ContentInput({
           )}
         </label>
       )}
-      {mode === 'pdf' && !importing && (
-        <span className="hint sample-pdfs">
-          No PDF handy? Download a sample:{' '}
-          {SAMPLE_PDFS.map((p, i) => (
-            <span key={p.file}>{i > 0 && ' · '}<a href={`/samples/${p.file}`} download>{p.label}</a></span>
-          ))}
-        </span>
-      )}
 
       {importError && <div className="alert error">{importError}</div>}
 
-      {mode === 'paste' && (
+      {showEditor && (
         <>
           {source && (
             <div className="alert info import-note">
               <div>
-                Imported from {source.type === 'pdf' ? 'PDF' : 'web page'} <strong>{source.type === 'pdf' ? source.ref : source.detail}</strong>
+                Imported from {source.type === 'pdf' ? 'PDF' : 'web page'}{' '}
+                <strong>
+                  {source.viewUrl
+                    ? <a href={source.viewUrl} target="_blank" rel="noopener noreferrer" title="Open the PDF in a new tab">{source.ref}</a>
+                    : source.type === 'pdf' ? source.ref : source.detail}
+                </strong>
                 {source.type === 'pdf' ? ` (${source.detail})` : ''}. <strong>Check the text matches the original.</strong> Images aren't checked.
               </div>
               {source.warnings.map((w) => <div key={w} className="import-warning">⚠ {w}</div>)}
               {content.length > MAX_CONTENT && (
                 <div className="import-warning">⚠ Over the {MAX_CONTENT.toLocaleString()}-character limit. Trim it to the part being reviewed.</div>
               )}
-              <button type="button" className="link-button small" onClick={() => onSource(null)}>Don't record the source</button>
+              {mode === 'pdf' && (
+                <label className="link-button small import-replace">{fileInput}Upload a different PDF</label>
+              )}
             </div>
           )}
           <textarea className="editor" rows={rows} value={content} onChange={(e) => onContent(e.target.value)} autoFocus={autoFocus}
@@ -147,9 +178,37 @@ export default function ContentInput({
       )}
       <span className={`hint ${content.length > MAX_CONTENT ? 'error-text' : ''}`}>
         {content.length.toLocaleString()} / {MAX_CONTENT.toLocaleString()} characters
-        {mode !== 'paste' && content ? ' already entered (an import replaces it)' : ''}
+        {!showEditor && content ? ' already entered (an import replaces it)' : ''}
         {hint ? <> · {hint}</> : null}
       </span>
+
+      {samples.length > 0 && !importing && (
+        <div className="samples">
+          <div className="samples-head">
+            <strong>{content.trim() ? 'Try another sample' : mode === 'pdf' ? 'No PDF handy? Try a sample' : 'Nothing to paste? Try a sample'}</strong>
+            <span className="muted small">
+              None of these are in the demo yet. <b>Use this</b> fills in the whole form and puts the text in the box, ready to check.
+            </span>
+          </div>
+          <ul className="sample-list">
+            {samples.map((x) => (
+              <li key={x.id} className="sample-card">
+                <div className="sample-main">
+                  <div className="sample-title">{x.title}</div>
+                  <div className="muted small">
+                    {PRODUCT_LABELS[x.product]} · {CHANNEL_LABELS[x.channel]}{x.partner ? ` · ${x.partner}` : ''}
+                  </div>
+                  <div className="sample-expect small"><span className="muted">What the AI should find:</span> {x.expect}</div>
+                </div>
+                <div className="sample-actions">
+                  <button type="button" className="button small" disabled={importing} onClick={() => useSample(x)}>Use this</button>
+                  {x.kind === 'pdf' && <a className="small" href={`/samples/${x.file}`} download>Download PDF</a>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

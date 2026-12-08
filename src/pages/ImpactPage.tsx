@@ -109,7 +109,7 @@ export default function ImpactPage() {
 
         <section className="panel">
           <h2>Caught by compliance, not the AI</h2>
-          <p className="hint">Turn on or reword these rules so the AI catches them next time.</p>
+          <p className="hint">Turn these rules on, or add a custom rule, so the AI catches them next time.</p>
           {data.aiMisses.length === 0 ? (
             <p className="muted">None. Every issue was raised by the AI first.</p>
           ) : (

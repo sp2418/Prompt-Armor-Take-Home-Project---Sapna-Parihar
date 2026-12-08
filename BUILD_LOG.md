@@ -286,7 +286,7 @@ A running record of what we built, why, and what we left out. Newest entries at 
 **Why**
 - Reviewers need to know what the AI did and didn't look for. "No flags" only means something if you know which rules were checked.
 - The page reads the same `src/rules.ts` file the server sends to the AI, so it can't drift from what the checker actually uses.
-- Also helps marketers and new reviewers learn the rules (the user asked for this so compliance can see the rules behind each check).
+- Also helps marketers and new reviewers learn the rules (Sapna asked for this so compliance can see the rules behind each check).
 
 **Left out**
 - Editing rules in the app. Changing a rule changes what the AI enforces, so it needs an approval step and a change log. For now rules change through Git, which gives that history. Listed as a next step.
@@ -363,7 +363,7 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **What we built**
 - `src/components/Modal.tsx`: one shared pop-up, built on the browser's `<dialog>` element. It keeps keyboard focus inside, closes with Esc, × or a click outside, dims the page, and stops the page behind from scrolling. The action buttons stay pinned at the bottom while the form scrolls.
-- **New submission** opens as a pop-up over the marketer's list (the user asked for this). The address `/marketer/new` still works, so a direct link or the back button opens or closes it.
+- **New submission** opens as a pop-up over the marketer's list (Sapna asked for this). The address `/marketer/new` still works, so a direct link or the back button opens or closes it.
 - **Add custom rule** opens as a pop-up over the rulebook, instead of a form pushing the rule list down.
 - **Unsaved work is protected:** if anything has been typed, closing asks "Discard what you've entered?" first.
 
@@ -748,3 +748,20 @@ Removed two features to keep the product focused on the core loop (marketer chec
 ## README
 
 - Wrote `README.md` from an interview with Sapna: the problem, the idea, the two views, key decisions, what was cut and why, where the rules came from, the eval (with its caveat), what comes next, and how it was built.
+
+## Morning polish: Published collapsed, samples to try
+
+- **Published starts collapsed** under "All" on both the marketing list and the compliance queue (it's the longest list and the least actionable). "Show all 25" / "Hide" in the section header; the Published tab still lists everything.
+- **Samples on New submission**, as cards under each tab: text samples under Paste text, PDF samples under Upload PDF. (A separate "Try a sample" tab was tried first; samples under each tab keep the choice to two tabs.) The old sample list was a row of small download links under the drop zone, easy to miss, and every sample was already in the demo data. Now:
+  - Six samples, none of them in the demo data: 3 PDFs (balance transfer email; new homebuyer seminar flyer and credit builder postcard, sources in `scripts/sample-pdfs/`) and 3 text (back-to-school card ad, MoneyMentor affiliate post, and a clean personal loan email that shows the auto-send path). Defined in `src/samples.ts`.
+  - Each card shows the product and channel, and **what the AI should find**, taken from a real check of each sample against the live rulebook. The campus ad also points at a rule that's off by default ("No free gifts to sign up college students"), a way into the Rulebook.
+  - **Use this** fills in the whole form (title, product, channel, partner, who submitted it) and puts the text in the box, ready to check. PDF samples go through the same in-browser reading as an upload, with the same "check the text matches" note. PDFs can still be downloaded and uploaded by hand.
+- **PDF imports stay on the Upload PDF tab.** Before, a PDF's text landed in the Paste text tab, which felt like being sent somewhere else. Now the Upload PDF tab swaps the drop zone for the "check the text matches" note and the extracted text, with "Upload a different PDF".
+- **The imported PDF's name is a link** that opens it in a new tab, to compare with the text (a sample opens from the site; your own upload opens from the browser and is never uploaded). Removed "Don't record the source": there was no good reason to hide where content came from.
+- **Impact wording:** "Caught by compliance, not the AI" said to "turn on or reword these rules", but rules can't be edited in the app. It now says to turn them on or add a custom rule.
+- Tested: both kinds of sample fill the form correctly; type-check and build pass. Nothing was saved, so the demo data is unchanged.
+
+## README: full tour
+
+- Expanded the README from Sapna's walkthrough of the whole app: the problem in more detail (marketing's own content plus affiliate content; spreadsheet and email), the flow in five steps, and a **tour of every screen** for both teams (lists and statuses, new submission, the submission page and its flag cards, the review queue and its tags, reviewing, Impact, Rulebook).
+- Added the decisions that were only implied before: the human review is intentional, and an approval covers one exact version. "About the rules" now says 36 rules, 10 on by default, plus the always-on hidden-instructions rule. "Running it locally" notes Node 22+.

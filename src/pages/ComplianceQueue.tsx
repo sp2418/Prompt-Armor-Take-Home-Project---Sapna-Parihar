@@ -69,6 +69,8 @@ export default function ComplianceQueue() {
   const [error, setError] = useState<string | null>(null)
   const [params, setParams] = useSearchParams()
   const view = (params.get('view') as View) || 'all'
+  // Published is the longest list and the least actionable, so it starts collapsed under "All".
+  const [showPublished, setShowPublished] = useState(false)
 
   useEffect(() => {
     api.listSubmissions().then(setItems).catch((e) => setError(e.message))
@@ -109,6 +111,8 @@ export default function ComplianceQueue() {
 
           {shown.map((v) => {
             const rows = rowsFor(v)
+            const collapsible = view === 'all' && v.key === 'published' && rows.length > 0
+            const collapsed = collapsible && !showPublished
             return (
               <section key={v.key} className="group">
                 <div className="group-head">
@@ -118,8 +122,13 @@ export default function ComplianceQueue() {
                     </h2>
                   )}
                   <span className="muted small">{v.hint}</span>
+                  {collapsible && (
+                    <button className="link-button small group-toggle" aria-expanded={!collapsed} onClick={() => setShowPublished(!showPublished)}>
+                      {collapsed ? `Show all ${rows.length}` : 'Hide'}
+                    </button>
+                  )}
                 </div>
-                {rows.length === 0 ? (
+                {collapsed ? null : rows.length === 0 ? (
                   <div className="row empty-row muted">{v.empty}</div>
                 ) : v.queue ? (
                   rows.map((s) => <QueueRow key={s.id} s={s} exceptions={exceptionCount(s)} />)

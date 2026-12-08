@@ -99,6 +99,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #bcd0fb; border-c
 /* Lists */
 .group { margin-bottom: 28px; }
 .group-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.group-toggle { margin-left: auto; }
 .count { color: var(--muted); font-weight: 500; margin-left: 4px; }
 .row {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -282,6 +283,8 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .field-label { font-weight: 500; font-size: 14px; }
 .button.disabled { opacity: 0.5; pointer-events: none; }
 .import-note { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 13px; }
+
+.import-replace { cursor: pointer; }
 .import-warning { color: var(--medium); font-weight: 500; }
 .source-line { font-size: 12px; color: var(--muted); }
 
@@ -501,3 +504,14 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .topnav button, .role-switch a { white-space: nowrap; }
 @media (max-width: 1280px) { .app.with-howto .role-label { display: none; } }
 .app.with-howto .topbar { flex-wrap: wrap; row-gap: 8px; }
+
+/* Samples to try, on New submission */
+.samples { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+.samples-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.sample-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sample-card { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.sample-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sample-title { font-weight: 600; }
+.sample-expect { margin-top: 4px; line-height: 1.45; }
+.sample-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.sample-actions a { white-space: nowrap; }
