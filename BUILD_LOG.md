@@ -530,3 +530,19 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - **Shorter copy everywhere** (later): page intros, tab hints, empty states, banners, the New submission subtitle, the import hints and notes, the review screen's clean and exceptions text, and the footer ("Illustrative rules, not legal advice. The AI flags; people decide.") are each down to one short line. Nobody reads paragraphs in a work tool. The reasoning lives here in the build log instead. The flag-count pills now read "2 high" rather than "2 high priority", so they fit beside the panel title.
 - **Removed the "10 active rules" summary box** (later). The section headings already show the counts ("Active: checked by the AI (10)", "Library (18)"). The rulebook version is still recorded on every AI check and shown on each submission's check details.
 - **"Library" renamed to "Inactive"** (later): the section is "Inactive: not checked by the AI", the status filter reads "Active and inactive" / "Inactive only", and the reviewer's rule picker groups them as "Inactive rules (not pre-checked)". "Library" suggested a separate catalogue; it's just rules that are switched off.
+
+## Step 6: Version history and "what changed"
+
+**What we built**
+- **"Changes since vN" on resubmissions (compliance):** when a revised version comes back, the Content panel opens on a word-level comparison with the version they sent back. Added words are green; removed words are red and struck through. A summary reads e.g. "Compared with v1: +52 words, −17 words". A toggle switches to the current text, and clicking a flag switches back automatically, since highlights live on the current text.
+- **History timeline (both screens):** every version created (noting whether it came from a PDF or web page), sent to compliance, changes requested (with the reviewer's comment), approved (with comment) and published (with where), with who and when, oldest first.
+- **View any version read-only:** "View v1" opens a pop-up with that version's text and its flags, showing the marketer's reason and compliance's call on each. From v2 on, it has a "Changes from v1" tab.
+- **Readable diffs:** a plain word diff turns a rewritten sentence into confetti ("~~your~~ your ~~debt~~ a"). A cleanup pass folds one- or two-word leftovers between changes into the change, so each rewrite reads as "old phrase → new phrase".
+
+**Why**
+- On a resubmission the reviewer's question is "did they do what I asked?". Re-reading the whole piece wastes the time the pre-check saved. The comparison opens next to the "Round 2. On v1 you asked: …" banner, so they can tick it off.
+- The timeline is the audit trail a regulator or internal audit would ask for: what ran, who approved which version, and what changed in between.
+- No database changes: it's built from the versions and decisions we already store. Sent versions were already frozen and decisions only ever added, so the history can't be rewritten.
+
+**Left out**
+- Comparing any two arbitrary versions (it's always against the previous one), and showing drafts as separate versions. Before a draft is sent, its edits overwrite it in place, because compliance never saw those.

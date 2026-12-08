@@ -357,3 +357,30 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .subhead { font-size: 14px; margin: 18px 0 8px; }
 .queue-clean { background: var(--ok-bg); color: var(--ok); }
 .queue-exceptions { background: var(--medium-bg); color: var(--medium); }
+
+/* Version history and diff */
+.history { margin-top: 20px; }
+.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+.timeline li { position: relative; padding: 0 0 14px 22px; }
+.timeline li::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: 0; width: 2px; background: var(--border); }
+.timeline li:last-child::before { display: none; }
+.tl-dot { position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--muted); }
+.tl-submitted .tl-dot { border-color: var(--brand); }
+.tl-changes_requested .tl-dot { border-color: var(--medium); background: var(--medium-bg); }
+.tl-approved .tl-dot { border-color: var(--ok); background: var(--ok-bg); }
+.tl-published .tl-dot { border-color: var(--ok); background: var(--ok); }
+.tl-line { font-size: 14px; }
+.tl-view { margin-left: 8px; }
+.tl-comment { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.view-toggle button { background: var(--surface); border: 0; padding: 4px 10px; font-size: 13px; cursor: pointer; color: var(--muted); }
+.view-toggle button + button { border-left: 1px solid var(--border); }
+.view-toggle button.active { background: var(--info-bg); color: var(--brand); font-weight: 600; }
+.diff-summary { margin-bottom: 8px; }
+.diff-added { background: #dcf5e4; color: #14532d; text-decoration: none; border-radius: 3px; }
+.diff-removed { background: #fde2e0; color: #8a1c13; border-radius: 3px; }
+.diff-added-count { color: var(--ok); font-weight: 600; }
+.diff-removed-count { color: var(--high); font-weight: 600; }
+.old-version-content { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-top: 10px; max-height: 40vh; overflow: auto; }
+.old-flags { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.old-flags .badge { margin-left: 6px; }

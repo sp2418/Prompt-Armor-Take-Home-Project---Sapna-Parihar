@@ -17,6 +17,8 @@ import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
 import SubmissionDetails from '../components/SubmissionDetails'
+import DiffView from '../components/DiffView'
+import VersionHistory from '../components/VersionHistory'
 
 
 export default function ReviewPage() {
@@ -35,6 +37,9 @@ export default function ReviewPage() {
   const [newRule, setNewRule] = useState('')
   const [newKind, setNewKind] = useState<'quote' | 'missing'>('quote')
   const [newNote, setNewNote] = useState('')
+
+  // Resubmissions open on "what changed since the version you sent back" (null = not chosen yet).
+  const [showChangesChoice, setShowChanges] = useState<boolean | null>(null)
 
   // Decision
   const [comment, setComment] = useState('')
@@ -55,6 +60,8 @@ export default function ReviewPage() {
       (a.kind === 'missing' ? 1 : 0) - (b.kind === 'missing' ? 1 : 0),
   )
   const reviewing = sub.status === 'in_review'
+  const previousVersion = sub.versions.find((v) => v.version_number === sub.current_version - 1)
+  const showChanges = Boolean(previousVersion) && (showChangesChoice ?? reviewing)
   const exceptions = flags.filter((f) => f.source === 'ai')
   const added = flags.filter((f) => f.source === 'reviewer')
   const open = flags.filter((f) => f.review_status === 'open')
@@ -109,6 +116,7 @@ export default function ReviewPage() {
   }
 
   function selectFlag(flagId: string) {
+    setShowChanges(false) // highlights live on the current text
     setActiveFlagId(flagId)
     document.getElementById(`flag-${flagId}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
@@ -161,11 +169,26 @@ export default function ReviewPage() {
         <section className="panel">
           <div className="panel-head">
             <h2>Content</h2>
-            {reviewing && <span className="muted small">Select text to flag an issue</span>}
+            {previousVersion ? (
+              <div className="view-toggle" role="tablist" aria-label="Show">
+                <button role="tab" aria-selected={!showChanges} className={!showChanges ? 'active' : ''} onClick={() => setShowChanges(false)}>
+                  v{sub.current_version}
+                </button>
+                <button role="tab" aria-selected={showChanges} className={showChanges ? 'active' : ''} onClick={() => setShowChanges(true)}>
+                  Changes since v{previousVersion.version_number}
+                </button>
+              </div>
+            ) : (
+              reviewing && <span className="muted small">Select text to flag an issue</span>
+            )}
           </div>
-          <div ref={contentRef} onMouseUp={reviewing ? captureSelection : undefined}>
-            <HighlightedContent content={version.content} flags={flags} activeFlagId={activeFlagId} onSelect={selectFlag} />
-          </div>
+          {showChanges && previousVersion ? (
+            <DiffView before={previousVersion.content} after={version.content} fromVersion={previousVersion.version_number} />
+          ) : (
+            <div ref={contentRef} onMouseUp={reviewing ? captureSelection : undefined}>
+              <HighlightedContent content={version.content} flags={flags} activeFlagId={activeFlagId} onSelect={selectFlag} />
+            </div>
+          )}
           {reviewing && selection && !adding && (
             <div className="selection-bar">
               <span>Selected: “{selection.length > 60 ? selection.slice(0, 60) + '…' : selection}”</span>
@@ -288,6 +311,8 @@ export default function ReviewPage() {
           )}
         </section>
       </div>
+
+      <VersionHistory sub={sub} />
     </>
   )
 }

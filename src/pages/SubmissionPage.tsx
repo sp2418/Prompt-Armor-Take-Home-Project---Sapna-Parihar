@@ -13,6 +13,7 @@ import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
 import SubmissionDetails from '../components/SubmissionDetails'
+import VersionHistory from '../components/VersionHistory'
 import ContentInput, { MAX_CONTENT, type ContentSource } from '../components/ContentInput'
 
 
@@ -270,6 +271,8 @@ export default function SubmissionPage() {
           )}
         </section>
       </div>
+
+      <VersionHistory sub={sub} />
     </>
   )
 }
