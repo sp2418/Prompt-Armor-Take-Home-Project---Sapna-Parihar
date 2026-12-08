@@ -41,14 +41,20 @@ export const api = {
   }) => request<{ id: string }>('/api/submissions', { method: 'POST', body: JSON.stringify(input) }),
 
   /** Saves the edit and runs the AI check. If the AI fails, the edit is still saved. */
-  checkSubmission: async (id: string, content: string, title?: string) => {
+  checkSubmission: async (
+    id: string,
+    content: string,
+    opts: { title?: string; source?: { type: 'pdf' | 'url'; ref: string }; autoSend?: boolean } = {},
+  ) => {
     const res = await fetch(`/api/submissions/${id}/check`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ content, title }),
+      body: JSON.stringify({ content, ...opts }),
     })
     const body = await res.json().catch(() => ({}))
-    if (body.submission) return { submission: body.submission as SubmissionDetail, aiError: body.error as string | null }
+    if (body.submission) {
+      return { submission: body.submission as SubmissionDetail, aiError: body.error as string | null, autoSent: body.autoSent === true }
+    }
     throw new ApiError(res.status, body)
   },
 

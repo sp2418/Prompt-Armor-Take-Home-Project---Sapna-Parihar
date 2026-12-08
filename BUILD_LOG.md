@@ -402,3 +402,31 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out**
 - Scheduling a publish date, "unpublished / taken down", and links to where the content went live. All of these are useful for audits, but none are core.
+
+## Fix and re-check: upload a revised version
+
+**What we built**
+- On the marketer's submission page, once the AI has flagged something, a **"Made the changes?"** box sits above the flags with an **Upload revised version** button. The Content panel's button reads **Fix and re-check**.
+- **Three ways to bring in the revision:** edit the text in place, **upload a revised PDF**, or **import from a link**. It's the same picker as New submission, now one shared component, so both behave the same way, including the "check the text matches the original" note.
+- **The re-check result** is shown above the flags. For example: "Re-check: 2 issues still to fix (down from 3)". The flags list then shows only what's left.
+- **Auto-send when clean:** the checkbox "If the AI finds no issues, send it to compliance right away" is on by default. If the re-check finds nothing, the item goes straight into the compliance queue ("Re-check passed: no issues found. Sent to compliance automatically."). If issues remain, it stays with the marketer, who fixes and uploads again or sends with a note on each flag.
+- The source of each revision (PDF name or link) is recorded on that version, like the first version.
+
+**Why**
+- Before, the loop stopped at "here are the issues"; the Edit button was easy to miss and only took typed text. Most marketing teams revise in their own tools (Google Docs, Figma, the partner's site) and come back with a new file or link, not a hand edit.
+- **Auto-send saves a click on the happy path but isn't an approval:** a clean AI check only moves the item into the human review queue. That keeps the rule that the AI flags and people decide. The checkbox is visible, so the marketer can turn it off to look first.
+- "Down from 3" gives the marketer a sense of progress and tells compliance the loop worked before they ever see it.
+
+**How versions work here**
+- Content that hasn't been sent yet is updated in place: it's still a draft, and compliance never saw the earlier text.
+- Content that compliance has already seen (changes requested, approved or published) becomes a new version (v2, v3…), and the earlier ones stay in the history. That's what the audit trail and Step 6's history and diff are built on.
+
+**Tested**
+- Mortgage draft: the first check found 3 hard blockers.
+- A partly fixed revision gave "2 issues still to fix (down from 3)".
+- A fully fixed revision gave "Re-check passed", was sent automatically, the status changed to In review, and the item appeared in the compliance queue.
+- The changes-requested item shows the new prompt and banner text.
+- The New submission pop-up still works after moving the picker into the shared component.
+
+**Left out**
+- A side-by-side "what changed since the last check" view. That's part of Step 6's version diff.

@@ -67,3 +67,35 @@ export async function recomputeRisk(submissionId: string) {
     .eq('id', submissionId)
   if (error) throw new Error(error.message)
 }
+
+/**
+ * Sends the current draft version to compliance: saves the marketer's note on each open flag,
+ * freezes the version, sets the status to in review, and records a "submitted" decision.
+ * Returns an error message, or null on success. The caller checks the notes first.
+ */
+export async function sendToCompliance(
+  sub: { id: string; current_version: number; submitted_by: string; versions: { id: string; version_number: number }[] },
+  notes: Record<string, string>,
+): Promise<string | null> {
+  for (const [flagId, note] of Object.entries(notes)) {
+    const { error } = await db.from('flags').update({ marketer_note: note.trim() }).eq('id', flagId)
+    if (error) return error.message
+  }
+  const current = sub.versions.find((v) => v.version_number === sub.current_version)!
+  const now = new Date().toISOString()
+  const steps = [
+    db.from('versions').update({ submitted_at: now }).eq('id', current.id),
+    db.from('submissions').update({ status: 'in_review', updated_at: now }).eq('id', sub.id),
+    db.from('decisions').insert({
+      submission_id: sub.id,
+      version_number: sub.current_version,
+      action: 'submitted',
+      actor_name: sub.submitted_by,
+    }),
+  ]
+  for (const step of steps) {
+    const { error } = await step
+    if (error) return error.message
+  }
+  return null
+}

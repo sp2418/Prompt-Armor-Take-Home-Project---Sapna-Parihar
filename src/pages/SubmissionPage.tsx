@@ -1,6 +1,7 @@
 // The marketer's view of one submission:
 // content with highlights on the left, AI flags on the right,
-// edit + re-check, and send to compliance (with a note for any flag left open).
+// upload a revised version (edit, PDF or link) and re-check, and send to compliance
+// (automatically if the re-check is clean, or with a note for any flag left open).
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -13,6 +14,7 @@ import { displayStatus, timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
 import SourceTag from '../components/SourceTag'
+import ContentInput, { MAX_CONTENT, type ContentSource } from '../components/ContentInput'
 
 const SEVERITY_ORDER = { hard_blocker: 0, human_review: 1 } as const
 
@@ -25,6 +27,11 @@ export default function SubmissionPage() {
 
   const [editing, setEditing] = useState(false)
   const [draftText, setDraftText] = useState('')
+  const [draftSource, setDraftSource] = useState<ContentSource | null>(null)
+  const [importing, setImporting] = useState(false)
+  const [autoSend, setAutoSend] = useState(true)
+  // What the last re-check changed, shown above the flags.
+  const [recheck, setRecheck] = useState<{ before: number; after: number; autoSent: boolean; version: number } | null>(null)
   const [checking, setChecking] = useState(false)
   const [aiError, setAiError] = useState<string | null>(null)
 
@@ -68,14 +75,23 @@ export default function SubmissionPage() {
   const latestDecision = [...sub.decisions].reverse().find((d) => d.action === 'approved' || d.action === 'changes_requested')
   const notesMissing = openFlags.filter((f) => !notes[f.id]?.trim())
 
-  async function runCheck(content: string) {
+  async function runCheck(content: string, revised = false) {
     setChecking(true)
     setAiError(null)
     setJustSent(false)
+    setRecheck(null)
+    const before = version!.checked_at ? openFlags.length : null
     try {
-      const { submission, aiError } = await api.checkSubmission(id!, content)
+      const { submission, aiError, autoSent } = await api.checkSubmission(id!, content, revised
+        ? { source: draftSource ? { type: draftSource.type, ref: draftSource.ref } : undefined, autoSend }
+        : {})
       setSub(submission)
       setAiError(aiError)
+      const v = submission.versions.find((x) => x.version_number === submission.current_version)
+      if (revised && before !== null && !aiError && v) {
+        setRecheck({ before, after: v.flags.length, autoSent, version: submission.current_version })
+      }
+      if (autoSent) setJustSent(true)
       setEditing(false)
       setActiveFlagId(null)
       setShowNoteErrors(false)
@@ -113,8 +129,11 @@ export default function SubmissionPage() {
 
   function startEditing() {
     setDraftText(version!.content)
+    setDraftSource(null)
+    setRecheck(null)
     setEditing(true)
   }
+  const nextVersion = isDraft ? sub.current_version : sub.current_version + 1
 
   return (
     <>
@@ -143,27 +162,41 @@ export default function SubmissionPage() {
         {/* Left: the content */}
         <section className="panel">
           <div className="panel-head">
-            <h2>Content</h2>
+            <h2>{editing ? 'Upload a revised version' : 'Content'}</h2>
             {canEdit && !editing && (
               <button className="button small" onClick={startEditing} disabled={checking}>
-                Edit
+                {flags.length ? 'Fix and re-check' : 'Edit or replace'}
               </button>
             )}
           </div>
 
           {editing ? (
             <>
-              {sub.status !== 'draft' && (
-                <div className="alert info small">
-                  {sub.status === 'approved'
-                    ? `v${sub.current_version} is approved. Saving an edit creates v${sub.current_version + 1}, which needs compliance review again.`
-                    : `Your edit will be saved as v${sub.current_version + 1}. v${sub.current_version} stays in the history.`}
-                </div>
-              )}
-              <textarea className="editor" rows={14} value={draftText} onChange={(e) => setDraftText(e.target.value)} />
+              <div className="alert info small">
+                {sub.status === 'draft'
+                  ? 'Edit the text here, or bring in your revised file. The AI checks it again against the same rules.'
+                  : sub.status === 'approved'
+                    ? `v${sub.current_version} is approved. This becomes v${nextVersion}, which needs compliance review again before it can replace what's approved.`
+                    : `This becomes v${nextVersion}. v${sub.current_version} and the reviewer's comments stay in the history.`}
+              </div>
+              <ContentInput
+                content={draftText}
+                onContent={setDraftText}
+                source={draftSource}
+                onSource={setDraftSource}
+                onBusy={setImporting}
+                pasteLabel="Edit text"
+                rows={14}
+                autoFocus
+              />
+              <label className="checkbox-row">
+                <input type="checkbox" checked={autoSend} onChange={(e) => setAutoSend(e.target.checked)} />
+                If the AI finds no issues, send it to compliance right away
+              </label>
               <div className="form-actions">
                 <button className="button" onClick={() => setEditing(false)} disabled={checking}>Cancel</button>
-                <button className="button primary" onClick={() => runCheck(draftText)} disabled={checking || !draftText.trim()}>
+                <button className="button primary" onClick={() => runCheck(draftText, true)}
+                  disabled={checking || importing || !draftText.trim() || draftText.length > MAX_CONTENT}>
                   {checking ? 'Checking…' : 'Save and re-check'}
                 </button>
               </div>
@@ -201,6 +234,18 @@ export default function SubmissionPage() {
                 Checked {timeAgo(version.checked_at!)} · {ruleCount} rules · {version.check_model} · rules {version.rules_version}
               </div>
 
+              {recheck && <RecheckResult r={recheck} />}
+
+              {flags.length > 0 && canEdit && !editing && (
+                <div className="fix-prompt">
+                  <div>
+                    <strong>Made the changes?</strong> Upload the revised version (edit the text, or bring in a PDF or link) and the AI
+                    checks it again.{isDraft ? ' If nothing comes up, it can go straight to compliance.' : ''}
+                  </div>
+                  <button className="button primary small" onClick={startEditing}>Upload revised version</button>
+                </div>
+              )}
+
               {flags.length === 0 ? (
                 <div className="no-flags">
                   <strong>AI pre-check found no issues.</strong>
@@ -233,7 +278,7 @@ export default function SubmissionPage() {
               )}
               {checked && openFlags.length > 0 && (
                 <p className="muted small">
-                  Fix flags by editing and re-checking. For any you leave as is, add a note so the reviewer knows why
+                  Or send it as is: for each flag you're leaving, add a note so the reviewer knows why
                   ({openFlags.length - notesMissing.length} of {openFlags.length} noted).
                 </p>
               )}
@@ -270,7 +315,7 @@ function StatusBanner({ sub, justSent, latestDecision, onUpdate }: {
         <strong>{latestDecision.actor_name} requested changes</strong> on v{latestDecision.version_number}{' '}
         {timeAgo(latestDecision.created_at)}:
         <div className="quote-comment">“{latestDecision.comment}”</div>
-        Edit the content to create a new version, re-check it, and send it back.
+        Upload a revised version below: the AI re-checks it, then it goes back to compliance.
       </div>
     )
   }
@@ -331,6 +376,25 @@ function ApprovedBanner({ sub, approval, onUpdate }: {
         <button className="button primary" disabled={busy} onClick={publish}>{busy ? 'Saving…' : 'Mark as published'}</button>
       </div>
       {error && <div className="error-text small">{error}</div>}
+    </div>
+  )
+}
+
+function RecheckResult({ r }: { r: { before: number; after: number; autoSent: boolean; version: number } }) {
+  if (r.after === 0) {
+    return (
+      <div className="alert success small recheck-result">
+        <strong>Re-check passed: no issues found.</strong>{' '}
+        {r.autoSent ? 'Sent to compliance automatically.' : 'Ready to send to compliance.'}
+      </div>
+    )
+  }
+  const fewer = r.after < r.before
+  return (
+    <div className="alert warning small recheck-result">
+      <strong>Re-check: {r.after} issue{r.after > 1 ? 's' : ''} still to fix</strong>{' '}
+      ({fewer ? `down from ${r.before}` : r.after === r.before ? `same as before` : `up from ${r.before}`}). Fix and upload again, or send it
+      with a note on each flag you're leaving as is.
     </div>
   )
 }

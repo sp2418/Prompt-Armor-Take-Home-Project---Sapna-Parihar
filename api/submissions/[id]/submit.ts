@@ -5,8 +5,7 @@
 // - A "submitted" decision is recorded for the audit trail.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { db } from '../../_lib/db.js'
-import { loadSubmission, recomputeRisk } from '../../_lib/workflow.js'
+import { loadSubmission, recomputeRisk, sendToCompliance } from '../../_lib/workflow.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' })
@@ -33,26 +32,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
   }
 
-  for (const f of openFlags) {
-    const { error } = await db.from('flags').update({ marketer_note: (notes[f.id] as string).trim() }).eq('id', f.id)
-    if (error) return res.status(500).json({ error: error.message })
-  }
-
-  const now = new Date().toISOString()
-  const steps = [
-    db.from('versions').update({ submitted_at: now }).eq('id', current.id),
-    db.from('submissions').update({ status: 'in_review', updated_at: now }).eq('id', id),
-    db.from('decisions').insert({
-      submission_id: id,
-      version_number: sub.current_version,
-      action: 'submitted',
-      actor_name: sub.submitted_by,
-    }),
-  ]
-  for (const step of steps) {
-    const { error } = await step
-    if (error) return res.status(500).json({ error: error.message })
-  }
+  const failed = await sendToCompliance(
+    sub,
+    Object.fromEntries(openFlags.map((f) => [f.id, notes[f.id] as string])),
+  )
+  if (failed) return res.status(500).json({ error: failed })
 
   await recomputeRisk(id)
   return res.status(200).json({ submission: await loadSubmission(id) })
