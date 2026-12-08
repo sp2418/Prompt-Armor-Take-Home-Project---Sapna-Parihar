@@ -35,7 +35,7 @@ const DETECTS_LABELS: Record<Rule['detects'], string> = {
 type StatusFilter = '' | 'active' | 'inactive'
 
 export default function RulesPage() {
-  const { rules, version, editable, loaded } = useRules()
+  const { rules, editable, loaded } = useRules()
   const [params, setParams] = useSearchParams()
   const product = (params.get('product') ?? '') as Product | 'global' | ''
   const channel = (params.get('channel') ?? '') as Channel | ''
@@ -94,15 +94,6 @@ export default function RulesPage() {
             + Add custom rule
           </button>
         )}
-      </div>
-
-      <div className="rulebook-summary">
-        <div className="rulebook-counts">
-          <strong>{active.length} active rules</strong> <span className="dot">•</span> {rules.length} total rules
-          in library
-        </div>
-        <p>The AI only checks active rules.</p>
-        <span className="muted small" title="Each AI check records the rulebook version it used.">Version <code>{version}</code></span>
       </div>
 
       {loaded && !editable && (
