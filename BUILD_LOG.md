@@ -744,3 +744,7 @@ Removed two features to keep the product focused on the core loop (marketer chec
 - **Import from link**: pasting text and uploading a PDF already cover how content gets in, and fetching outside web pages was the app's biggest security surface. Removed the tab, `api/import-url.ts`, `api/_lib/safe-fetch.ts`, the sample web page and the `html-to-text` package. Sample items that were imported from a link still show their source.
 - "How to try this" step 5 now points at the Rulebook itself instead of suggestions.
 - 10 serverless functions now (of 12). Type-check, build and a click-through of the Rulebook, New submission, the edit screen and the guide all pass.
+
+## README
+
+- Wrote `README.md` from an interview with Sapna: the problem, the idea, the two views, key decisions, what was cut and why, where the rules came from, the eval (with its caveat), what comes next, and how it was built.
