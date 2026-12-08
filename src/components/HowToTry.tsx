@@ -24,7 +24,7 @@ const STEPS: { side: string; items: ReactNode[] }[] = [
   {
     side: 'If you have a few more minutes',
     items: [
-      <>In the queue, open the <b>BestCardsHub</b> review: the partner hid a note telling the AI reviewer to flag nothing, and the AI flagged the note.</>,
+      <>In the queue, open the <b>BestCardsHub</b> review: the affiliate partner hid a note telling the AI reviewer to flag nothing, and the AI flagged the note.</>,
       <>In the <Link to="/compliance/rules">Rulebook</Link>, click <b>Add custom rule</b>, then <b>Find suggestions</b>: rules suggested from issues compliance kept catching by hand.</>,
       <><Link to="/compliance/impact">Impact</Link> shows whether more is getting approved, and faster.</>,
     ],
