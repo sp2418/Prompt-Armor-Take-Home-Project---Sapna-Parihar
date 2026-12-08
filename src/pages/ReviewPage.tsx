@@ -245,7 +245,7 @@ export default function ReviewPage() {
                           <option key={r.id} value={r.id}>{r.title} ({SEVERITY_LABELS[r.severity]})</option>
                         ))}
                       </optgroup>
-                      <optgroup label="Other rules in the library (not pre-checked)">
+                      <optgroup label="Inactive rules (not pre-checked)">
                         {flaggable.filter((r) => !r.isActive).map((r) => (
                           <option key={r.id} value={r.id}>{r.title} ({SEVERITY_LABELS[r.severity]})</option>
                         ))}

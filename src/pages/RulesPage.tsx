@@ -123,9 +123,9 @@ export default function RulesPage() {
         <label>
           Status
           <select value={status} onChange={(e) => setFilter('status', e.target.value)}>
-            <option value="">Active and library</option>
+            <option value="">Active and inactive</option>
             <option value="active">Active only</option>
-            <option value="inactive">Library (inactive) only</option>
+            <option value="inactive">Inactive only</option>
           </select>
         </label>
         <div className="rules-count">
@@ -172,10 +172,10 @@ export default function RulesPage() {
       {status !== 'active' && (
         <section className="rule-section">
           <h2>
-            Library: not in the AI pre-check <span className="muted">({shownLibrary.length})</span>
+            Inactive: not checked by the AI <span className="muted">({shownLibrary.length})</span>
           </h2>
           {shownLibrary.map((r) => <RuleRow key={r.id} rule={r} {...rowProps} />)}
-          {shownLibrary.length === 0 && <p className="muted small">No library rules match these filters.</p>}
+          {shownLibrary.length === 0 && <p className="muted small">No inactive rules match these filters.</p>}
         </section>
       )}
 
@@ -273,7 +273,7 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       title="Add a custom rule"
-      subtitle="For ClearPath-specific policies on top of the library: phrases legal has banned, partner requirements, lessons from past complaints. It applies from the next AI check; past checks keep the rules they ran with."
+      subtitle="For ClearPath-specific policies, like banned phrases or partner requirements. Applies from the next AI check."
       onClose={onClose}
       dirty={dirty && !saving}
       footer={
