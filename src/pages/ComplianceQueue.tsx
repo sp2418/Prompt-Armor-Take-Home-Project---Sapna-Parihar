@@ -1,7 +1,7 @@
 // The compliance reviewer's home, with filter tabs (like the marketing list):
-// - Needs your review: exceptions (AI flags the marketer left as is, with a reason) or no AI check,
-//   ordered by an internal risk score that isn't shown; the reasons behind it are.
-// - Ready to go: clean AI pre-check, oldest first. Still needs a person to approve.
+// - Needs your review: everything waiting on compliance. Exceptions (AI flags the marketer left as
+//   is, with a reason) or no AI check first, ordered by an internal risk score that isn't shown
+//   (the reasons behind it are); then clean pre-checks, oldest first.
 // - Changes requested, Approved, Published: what's already been decided.
 // "All" shows every section. Drafts never reach compliance, so they're not here.
 
@@ -15,12 +15,18 @@ import { displayStatus, timeAgo } from '../format'
 import type { SubmissionListItem } from '../types'
 import { useRules } from '../useRules'
 
-type View = 'all' | 'review' | 'ready' | 'sent_back' | 'approved' | 'published'
+type View = 'all' | 'review' | 'sent_back' | 'approved' | 'published'
 
 const exceptionCount = (s: SubmissionListItem) => SEVERITIES.reduce((n, sev) => n + s.flag_counts[sev], 0)
-const byRisk = (a: SubmissionListItem, b: SubmissionListItem) => b.risk_score - a.risk_score
-const oldestFirst = (a: SubmissionListItem, b: SubmissionListItem) =>
-  (a.current_submitted_at ?? '').localeCompare(b.current_submitted_at ?? '')
+const isClean = (s: SubmissionListItem) => s.ai_checked && exceptionCount(s) === 0
+// Waiting on compliance: items with exceptions (or no AI check) first, most important first by an
+// internal risk score that isn't shown (severity of what's left, hidden AI instructions, affiliate,
+// mortgage). Then clean pre-checks, oldest first so nothing waits forever.
+const reviewOrder = (a: SubmissionListItem, b: SubmissionListItem) =>
+  Number(isClean(a)) - Number(isClean(b)) ||
+  (isClean(a)
+    ? (a.current_submitted_at ?? '').localeCompare(b.current_submitted_at ?? '')
+    : b.risk_score - a.risk_score)
 const latestFirst = (a: SubmissionListItem, b: SubmissionListItem) => b.updated_at.localeCompare(a.updated_at)
 
 const VIEWS: {
@@ -33,18 +39,10 @@ const VIEWS: {
   queue?: boolean // waiting on compliance: show exceptions and waiting time
 }[] = [
   {
-    key: 'review', label: 'Needs your review', queue: true, sort: byRisk,
-    hint: 'Exceptions to rule on, or sent without an AI check. Most important first.',
-    empty: 'Nothing needs a closer look right now.',
-    // Ordered by an internal risk score that isn't shown: severity of what's left,
-    // hidden AI instructions, affiliate and mortgage weigh more.
-    match: (s) => s.status === 'in_review' && (exceptionCount(s) > 0 || !s.ai_checked),
-  },
-  {
-    key: 'ready', label: 'Ready to go', queue: true, sort: oldestFirst,
-    hint: 'Clean AI pre-check, nothing left to rule on. Give it a read-through and approve. Oldest first.',
-    empty: 'Nothing here yet. Content with a clean AI pre-check appears here.',
-    match: (s) => s.status === 'in_review' && exceptionCount(s) === 0 && s.ai_checked,
+    key: 'review', label: 'Needs your review', queue: true, sort: reviewOrder,
+    hint: 'Exceptions to rule on come first, then clean pre-checks that just need a read-through and approval.',
+    empty: 'Nothing waiting. New submissions from marketing appear here.',
+    match: (s) => s.status === 'in_review',
   },
   {
     key: 'sent_back', label: 'Changes requested', sort: latestFirst,
