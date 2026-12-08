@@ -426,3 +426,8 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .source-links { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
 .source-links a { color: var(--brand); text-decoration: none; }
 .source-links a:hover { text-decoration: underline; }
+.area-tabs { background: var(--surface); border-bottom: 1px solid var(--border); }
+.area-tabs-inner { max-width: 1200px; margin: 0 auto; padding: 0 28px; display: flex; gap: 4px; }
+.area-tabs a { padding: 10px 14px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; align-items: center; gap: 6px; }
+.area-tabs a:hover { color: var(--text); }
+.area-tabs a.active { color: var(--text); border-bottom-color: var(--brand); }

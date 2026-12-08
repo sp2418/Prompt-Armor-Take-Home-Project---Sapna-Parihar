@@ -12,6 +12,7 @@ import ComplianceQueue from './pages/ComplianceQueue'
 import ReviewPage from './pages/ReviewPage'
 import RulesPage from './pages/RulesPage'
 import ImpactPage from './pages/ImpactPage'
+import ComplianceTabs from './components/ComplianceTabs'
 
 export default function App() {
   const location = useLocation()
@@ -58,6 +59,7 @@ export default function App() {
           </button>
         </nav>
       </header>
+      {role === 'compliance' && <ComplianceTabs />}
 
       <main className="page">
         <Routes>

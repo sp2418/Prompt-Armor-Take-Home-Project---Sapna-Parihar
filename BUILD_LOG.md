@@ -619,3 +619,9 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - Status tags: "Draft" → **Not sent yet**; "Changes requested" → **Sent back for changes** (badges, the compliance filter tab, the review banner and the history timeline all match).
 - Group descriptions: Needs your action = "Not sent yet, or sent back for changes." (it now explains the two tags below it); Under review = "Waiting on the compliance team."; compliance Needs your review = "Items with exceptions first, then clean ones."
 - Names show the role in parentheses everywhere: "Priya Shah (Affiliate Manager)".
+
+## Compliance tabs: Review queue · Impact · Rulebook
+- Compliance has three jobs (review, track impact, manage rules), so they're now three tabs under the header on every compliance page, instead of two buttons on the queue page. The Review queue tab shows how many items are waiting and stays selected while you're inside a review.
+- Chose tabs over a dashboard home page: reviewing is most of the day, so the queue stays the landing page with no extra click, and the other two areas are one click from anywhere.
+- Removed the now-duplicate buttons and "← Review queue" links. The rulebook keeps "← Back to the review" when opened from a review.
+- Marketing side unchanged: one job, one page.

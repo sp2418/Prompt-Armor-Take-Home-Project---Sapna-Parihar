@@ -13,7 +13,6 @@ import StatusBadge from '../components/StatusBadge'
 import { SEVERITIES, SEVERITY_LABELS } from '../rules'
 import { displayStatus, timeAgo } from '../format'
 import type { SubmissionListItem } from '../types'
-import { useRules } from '../useRules'
 
 type View = 'all' | 'review' | 'sent_back' | 'approved' | 'published'
 
@@ -65,7 +64,6 @@ const VIEWS: {
 ]
 
 export default function ComplianceQueue() {
-  const { rules: allRules } = useRules()
   const [items, setItems] = useState<SubmissionListItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [params, setParams] = useSearchParams()
@@ -89,12 +87,6 @@ export default function ComplianceQueue() {
         <div>
           <h1>Review queue</h1>
           <p className="muted"><strong>Exceptions</strong> are AI flags the marketer left as is, with a reason.</p>
-        </div>
-        <div className="head-actions">
-          <Link to="/compliance/impact" className="button">Impact</Link>
-          <Link to="/compliance/rules" className="button">
-            Compliance rulebook ({allRules.filter((r) => r.isActive).length} active)
-          </Link>
         </div>
       </div>
 

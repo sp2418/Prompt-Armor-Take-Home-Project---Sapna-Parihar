@@ -81,9 +81,9 @@ export default function RulesPage() {
 
   return (
     <>
-      <Link to={from ? `/compliance/${from}` : '/compliance'} className="back">
-        ← {from ? 'Back to the review' : 'Review queue'}
-      </Link>
+      {from && (
+        <Link to={`/compliance/${from}`} className="back">← Back to the review</Link>
+      )}
 
       <div className="page-head">
         <div>

@@ -21,7 +21,6 @@ export default function ImpactPage() {
 
   return (
     <>
-      <Link to="/compliance" className="back">← Review queue</Link>
       <div className="page-head">
         <div>
           <h1>Impact</h1>
