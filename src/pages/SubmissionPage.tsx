@@ -143,6 +143,9 @@ export default function SubmissionPage() {
           <h1>{sub.title}</h1>
           <SubmissionDetails sub={sub} version={version} />
         </div>
+        <button className="button small" onClick={() => document.getElementById('history')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          Show version history ({sub.versions.length})
+        </button>
       </div>
 
       <StatusBanner sub={sub} justSent={justSent} latestDecision={latestDecision} onUpdate={setSub} />
