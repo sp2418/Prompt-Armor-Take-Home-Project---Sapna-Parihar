@@ -491,7 +491,26 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
   .flag-summary { flex-wrap: wrap; }
 }
 
-/* How to try this */
-.how-to h3 { font-size: 14px; margin: 4px 0 6px; }
-.how-to ol { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
+/* How to try this: a side panel that stays open while you use the app */
+.how-to {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 50; overflow-y: auto;
+  background: var(--surface); border-left: 1px solid var(--border); box-shadow: -4px 0 16px rgba(0,0,0,0.06);
+  padding: 18px 20px; font-size: 14px;
+}
+.app.with-howto { padding-right: 340px; }
+.how-to-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.how-to-head h2 { font-size: 17px; margin: 0; }
+.how-to h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 18px 0 8px; }
+.how-to ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.how-to li { display: grid; grid-template-columns: 18px 18px 1fr; gap: 6px; align-items: start; line-height: 1.45; }
+.how-to li input { margin: 3px 0 0; width: 15px; height: 15px; }
+.how-to-num { color: var(--muted); }
+.how-to li.done > span:last-child { color: var(--muted); text-decoration: line-through; }
 .how-to code { font-size: 12px; }
+@media (max-width: 900px) {
+  .how-to { top: auto; left: 0; width: auto; max-height: 45vh; border-left: none; border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgba(0,0,0,0.08); }
+  .app.with-howto { padding-right: 0; padding-bottom: 45vh; }
+}
+.topnav button, .role-switch a { white-space: nowrap; }
+@media (max-width: 1280px) { .app.with-howto .role-label { display: none; } }
+.app.with-howto .topbar { flex-wrap: wrap; row-gap: 8px; }

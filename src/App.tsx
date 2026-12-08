@@ -20,7 +20,12 @@ export default function App() {
   const navigate = useNavigate()
   const role = location.pathname.startsWith('/compliance') ? 'compliance' : 'marketer'
   const [resetting, setResetting] = useState(false)
-  const [showHowTo, setShowHowTo] = useState(false)
+  // The guide panel stays open across pages and reloads (Reset demo reloads the page).
+  const [showHowTo, setShowHowToState] = useState(() => localStorage.getItem('howto-open') === '1')
+  const setShowHowTo = (open: boolean) => {
+    setShowHowToState(open)
+    localStorage.setItem('howto-open', open ? '1' : '0')
+  }
 
   async function resetDemo() {
     if (!confirm('Reset the demo? This deletes all changes and reloads the sample data.')) return
@@ -36,7 +41,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={`app${showHowTo ? ' with-howto' : ''}`}>
       <header className="topbar">
         <Link to="/" className="brand">
           <span className="brand-mark">CP</span>
@@ -56,7 +61,7 @@ export default function App() {
         </div>
 
         <nav className="topnav">
-          <button className="link-button" onClick={() => setShowHowTo(true)}>
+          <button className="link-button" onClick={() => setShowHowTo(!showHowTo)} aria-expanded={showHowTo}>
             How to try this
           </button>
           <button className="link-button" onClick={resetDemo} disabled={resetting}>
