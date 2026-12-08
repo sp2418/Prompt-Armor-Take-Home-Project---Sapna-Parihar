@@ -123,7 +123,7 @@ export default function RulesPage() {
         <label>
           Status
           <select value={status} onChange={(e) => setFilter('status', e.target.value)}>
-            <option value="">Active and inactive</option>
+            <option value="">All</option>
             <option value="active">Active only</option>
             <option value="inactive">Inactive only</option>
           </select>
