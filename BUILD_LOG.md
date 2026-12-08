@@ -561,7 +561,6 @@ A running record of what we built, why, and what we left out. Newest entries at 
 - Most-flagged rules: what marketers need a template or training for.
 - Caught by compliance, not the AI: issues reviewers added. Tagged when the rule is inactive, with a link to the rulebook. This keeps the page honest about the AI's limits and feeds the rulebook.
 - Marketer exceptions: how many reasons were accepted vs. needed a change.
-Marketers get a one-line version at the top of their list.
 
 **Decisions**
 - Impact over motivation: every number is something a team lead would use to justify the tool or change the process. No vanity counts.
@@ -585,3 +584,4 @@ Marketers get a one-line version at the top of their list.
   - **Compliance queue:** Cash Back Card customer email, clean, sent straight to compliance.
   - "Source: PDF" on these links to the sample file, so a reviewer can compare the extracted text with the original. Real uploads stay on the marketer's computer, so they show the file name only.
 - `scripts/run-checks.ts --only 8,9,10,11 --save` re-checks only the listed samples and keeps the saved results for the rest.
+- Removed the one-line "Last 30 days" summary from the marketer's list; the numbers live on the compliance Impact page only.

@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { api, formatHours, impactApi, type Impact } from '../api'
+import { api } from '../api'
 import RowFacts from '../components/RowFacts'
 import StatusBadge from '../components/StatusBadge'
 import { displayStatus, timeAgo, type DisplayStatus } from '../format'
@@ -55,8 +55,6 @@ export default function MarketerList() {
           New submission
         </Link>
       </div>
-
-      <ImpactStrip />
 
       {error && <div className="alert error">Couldn't load submissions: {error}</div>}
       {!items && !error && <p className="muted">Loading…</p>}
@@ -113,23 +111,5 @@ export default function MarketerList() {
         </>
       )}
     </>
-  )
-}
-
-/** One line on what the AI pre-check saved the team this month, plus the issues it raises most. */
-function ImpactStrip() {
-  const [d, setD] = useState<Impact | null>(null)
-  useEffect(() => { impactApi.get().then(setD, () => {}) }, [])
-  if (!d || d.sentVersions === 0) return null
-  const top = d.topRules.slice(0, 3).map((r) => r.title)
-  return (
-    <div className="impact-strip">
-      <div>
-        <strong>Last {d.windowDays} days:</strong> {d.issuesFixed} issues fixed before sending
-        {d.firstPassPct != null && <> · {d.firstPassPct}% approved first time</>}
-        {d.medianHours != null && <> · {formatHours(d.medianHours)} median to a decision</>}
-      </div>
-      {top.length > 0 && <div className="muted small">Most common: {top.join(' · ')}</div>}
-    </div>
   )
 }
