@@ -358,3 +358,19 @@ A running record of what we built, why, and what we left out. Newest entries at 
 **Left out**
 - **Image upload** (display and social ads): needs AI transcription, a check of the transcription, and the image shown to the reviewer. It's the top next step.
 - Re-importing into an existing submission (marketers paste the new text into Edit). Pages that need a login or render text with JavaScript (marketers paste instead). OCR for scanned PDFs.
+
+## Pop-ups for New submission and Add custom rule
+
+**What we built**
+- `src/components/Modal.tsx`: one shared pop-up, built on the browser's `<dialog>` element. It keeps keyboard focus inside, closes with Esc, × or a click outside, dims the page, and stops the page behind from scrolling. The action buttons stay pinned at the bottom while the form scrolls.
+- **New submission** opens as a pop-up over the marketer's list (the user asked for this). The address `/marketer/new` still works, so a direct link or the back button opens or closes it.
+- **Add custom rule** opens as a pop-up over the rulebook, instead of a form pushing the rule list down.
+- **Unsaved work is protected:** if anything has been typed, closing asks "Discard what you've entered?" first.
+
+**Why**
+- Both are quick, focused tasks that start from a list. A pop-up keeps the list in view behind it and returns you to the same place when done.
+- The rulebook itself stays a full page: it's a list people scan and work through, not a quick task.
+
+**Tested**
+- Open, Esc to close (page scrolling restored), × with typed text asks before discarding and keeps the text when you say no.
+- Adding a rule through the pop-up closes it and shows the rule in the list.

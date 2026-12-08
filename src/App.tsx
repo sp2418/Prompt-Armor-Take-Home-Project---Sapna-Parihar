@@ -62,7 +62,15 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/marketer" replace />} />
           <Route path="/marketer" element={<MarketerList />} />
-          <Route path="/marketer/new" element={<NewSubmission />} />
+          <Route
+            path="/marketer/new"
+            element={
+              <>
+                <MarketerList />
+                <NewSubmission />
+              </>
+            }
+          />
           <Route path="/marketer/:id" element={<SubmissionPage />} />
           <Route path="/compliance" element={<ComplianceQueue />} />
           <Route path="/compliance/rules" element={<RulesPage />} />

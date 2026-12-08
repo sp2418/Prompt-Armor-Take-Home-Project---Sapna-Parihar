@@ -21,6 +21,7 @@ import {
 } from '../rules'
 import { setRuleSet, useRules, type RuleSet } from '../useRules'
 import { timeAgo } from '../format'
+import Modal from '../components/Modal'
 
 const DETECTS_LABELS: Record<Rule['detects'], string> = {
   quote: 'Flags wording that is there',
@@ -88,7 +89,7 @@ export default function RulesPage() {
             ClearPath house rules. The AI only flags; reviewers decide.
           </p>
         </div>
-        {!adding && editable && (
+        {editable && (
           <button className="button primary" onClick={() => setAdding(true)}>
             + Add custom rule
           </button>
@@ -306,13 +307,26 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
     }
   }
 
+  const dirty = Boolean(rule.title.trim() || rule.description.trim() || rule.exampleViolation.trim() || rule.whyItMatters.trim())
+
   return (
-    <section className="panel add-rule">
-      <h2>Add a custom rule</h2>
-      <p className="muted small">
-        For ClearPath-specific policies on top of the library: phrases legal has banned, partner requirements, lessons
-        from past complaints. It applies from the next AI check; past checks keep the rules they ran with.
-      </p>
+    <Modal
+      title="Add a custom rule"
+      subtitle="For ClearPath-specific policies on top of the library: phrases legal has banned, partner requirements, lessons from past complaints. It applies from the next AI check; past checks keep the rules they ran with."
+      onClose={onClose}
+      dirty={dirty && !saving}
+      footer={
+        <>
+          <span className="footer-note">Rules can be turned off later, not edited or deleted.</span>
+          <button className="button" disabled={saving} onClick={() => (!dirty || confirm('Discard what you\'ve entered?')) && onClose()}>
+            Cancel
+          </button>
+          <button className="button primary" onClick={save} disabled={saving || !rule.title.trim() || !rule.description.trim()}>
+            {saving ? 'Saving…' : 'Add rule'}
+          </button>
+        </>
+      }
+    >
       {error && <div className="alert error">{error}</div>}
 
       <div className="form">
@@ -343,7 +357,7 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
         </label>
 
         <label>
-          Why it matters <span className="muted">(optional, shown to marketers)</span>
+          <span>Why it matters <span className="muted">(optional, shown to marketers)</span></span>
           <textarea rows={2} value={rule.whyItMatters} maxLength={600} onChange={(e) => set('whyItMatters', e.target.value)} />
         </label>
 
@@ -400,13 +414,7 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
           </label>
         </div>
 
-        <div className="form-actions">
-          <button className="button" onClick={onClose} disabled={saving}>Cancel</button>
-          <button className="button primary" onClick={save} disabled={saving || !rule.title.trim() || !rule.description.trim()}>
-            {saving ? 'Saving…' : 'Add rule'}
-          </button>
-        </div>
       </div>
-    </section>
+    </Modal>
   )
 }

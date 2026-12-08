@@ -1,10 +1,12 @@
-// Create a draft. On save we go straight to the submission page and start the AI check.
+// Create a draft, in a pop-up over the marketer's list. On save we go straight to the
+// submission page and start the AI check.
 // Content can be pasted, extracted from a PDF (in the browser), or imported from a public web page.
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, request } from '../api'
 import { extractPdfText } from '../importPdf'
+import Modal from '../components/Modal'
 import { CHANNEL_LABELS, PRODUCT_LABELS, rulesFor, type Channel, type Product } from '../rules'
 import { MARKETERS } from '../format'
 import { useRules } from '../useRules'
@@ -85,6 +87,8 @@ export default function NewSubmission() {
   }
 
   const ruleCount = rulesFor(product, channel, allRules).length
+  const dirty = Boolean(title.trim() || content.trim() || partnerName.trim())
+  const close = () => navigate('/marketer')
   const canSave = title.trim() && content.trim() && content.length <= MAX && (channel !== 'affiliate' || partnerName.trim())
 
   async function save() {
@@ -110,12 +114,22 @@ export default function NewSubmission() {
   }
 
   return (
-    <div className="narrow">
-      <h1>New submission</h1>
-      <p className="muted">
-        Paste the copy exactly as it will appear, or import it from a PDF or a web page. The AI checks it against the active
-        rules for its product and channel.
-      </p>
+    <Modal
+      title="New submission"
+      subtitle="Paste the copy exactly as it will appear, or import it from a PDF or a web page. The AI checks it against the active rules for its product and channel."
+      onClose={close}
+      dirty={dirty && !saving}
+      footer={
+        <>
+          <button className="button" onClick={() => (!dirty || confirm('Discard what you\'ve entered?')) && close()}>
+            Cancel
+          </button>
+          <button className="button primary" disabled={!canSave || saving} onClick={save}>
+            {saving ? 'Saving…' : 'Save and run AI check'}
+          </button>
+        </>
+      }
+    >
 
       <div className="form">
         <label>
@@ -216,14 +230,7 @@ export default function NewSubmission() {
         </div>
 
         {error && <div className="alert error">{error}</div>}
-
-        <div className="form-actions">
-          <button className="button" onClick={() => navigate('/marketer')}>Cancel</button>
-          <button className="button primary" disabled={!canSave || saving} onClick={save}>
-            {saving ? 'Saving…' : 'Save and run AI check'}
-          </button>
-        </div>
       </div>
-    </div>
+    </Modal>
   )
 }
