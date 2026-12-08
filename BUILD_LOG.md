@@ -406,7 +406,7 @@ A running record of what we built, why, and what we left out. Newest entries at 
 ## Fix and re-check: upload a revised version
 
 **What we built**
-- On the marketer's submission page, once the AI has flagged something, a **"Made the changes?"** box sits above the flags with an **Upload revised version** button. The Content panel's button reads **Fix and re-check**.
+- On the marketer's submission page, the Content panel's button reads **Fix and re-check** when there are flags (otherwise "Edit or replace"). It opens an "Upload a revised version" panel in place of the content. (A second "Made the changes?" prompt above the flags was tried and removed: it duplicated the button.)
 - **Three ways to bring in the revision:** edit the text in place, **upload a revised PDF**, or **import from a link**. It's the same picker as New submission, now one shared component, so both behave the same way, including the "check the text matches the original" note.
 - **The re-check result** is shown above the flags. For example: "Re-check: 2 issues still to fix (down from 3)". The flags list then shows only what's left.
 - **Auto-send when clean:** the checkbox "If the AI finds no issues, send it to compliance right away" is on by default. If the re-check finds nothing, the item goes straight into the compliance queue ("Re-check passed: no issues found. Sent to compliance automatically."). If issues remain, it stays with the marketer, who fixes and uploads again or sends with a note on each flag.

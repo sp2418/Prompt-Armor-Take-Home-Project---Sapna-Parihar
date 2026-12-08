@@ -236,15 +236,6 @@ export default function SubmissionPage() {
 
               {recheck && <RecheckResult r={recheck} />}
 
-              {flags.length > 0 && canEdit && !editing && (
-                <div className="fix-prompt">
-                  <div>
-                    <strong>Made the changes?</strong> Upload the revised version (edit the text, or bring in a PDF or link) and the AI
-                    checks it again.{isDraft ? ' If nothing comes up, it can go straight to compliance.' : ''}
-                  </div>
-                  <button className="button primary small" onClick={startEditing}>Upload revised version</button>
-                </div>
-              )}
 
               {flags.length === 0 ? (
                 <div className="no-flags">
@@ -315,7 +306,7 @@ function StatusBanner({ sub, justSent, latestDecision, onUpdate }: {
         <strong>{latestDecision.actor_name} requested changes</strong> on v{latestDecision.version_number}{' '}
         {timeAgo(latestDecision.created_at)}:
         <div className="quote-comment">“{latestDecision.comment}”</div>
-        Upload a revised version below: the AI re-checks it, then it goes back to compliance.
+        Use <strong>Fix and re-check</strong> to upload a revised version: the AI re-checks it, then it goes back to compliance.
       </div>
     )
   }
