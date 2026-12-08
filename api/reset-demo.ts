@@ -81,7 +81,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         source_type: v.sourceUrl ? 'url' : 'typed',
         source_ref: v.sourceUrl ?? null,
       })
-      // If a reviewer already sent this version back, treat its flags as confirmed.
+      // The marketer's reason for each flag left as is, and the reviewer's call on it (if any).
+      // A version sent back without a recorded call on a flag treats it as "needs a change".
       const sentBack = s.decisions.some((d) => d.versionNumber === versionNumber && d.action === 'changes_requested')
       for (const f of checked?.flags ?? []) {
         flags.push({
@@ -95,7 +96,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           explanation: f.explanation,
           suggested_fix: f.suggested_fix,
           source: 'ai',
-          review_status: sentBack ? 'confirmed' : 'open',
+          // Every row sets these (a batch insert fills keys missing from some rows with null).
+          marketer_note: v.notes?.[f.rule_id] ?? null,
+          review_status: v.reviews?.[f.rule_id]?.status ?? (sentBack ? 'confirmed' : 'open'),
+          review_note: v.reviews?.[f.rule_id]?.note ?? null,
         })
       }
     })

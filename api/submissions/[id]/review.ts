@@ -8,8 +8,8 @@
 //
 // Rules enforced here:
 // - Only items "in review" can be reviewed.
-// - Approving requires every flag to have a human decision, and no confirmed issues
-//   (if there's a real issue, request changes instead).
+// - Approving requires a decision on every exception (AI flag the marketer left with a reason),
+//   and none marked "needs a change" (confirmed). If something needs a change, request changes.
 // - Requesting changes requires a comment for the marketer.
 // - Approval records the exact version approved.
 
@@ -90,10 +90,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (body.decision === 'approved') {
       const open = flags.filter((f) => f.review_status === 'open').length
       const confirmed = flags.filter((f) => f.review_status === 'confirmed').length
-      if (open) return res.status(400).json({ error: `Review every flag first (${open} still open).` })
+      if (open) return res.status(400).json({ error: `Decide on every exception first (${open} left).` })
       if (confirmed) {
         return res.status(400).json({
-          error: `You confirmed ${confirmed} issue${confirmed > 1 ? 's' : ''}. Request changes instead, or dismiss ${confirmed > 1 ? 'them' : 'it'}.`,
+          error: `${confirmed} item${confirmed > 1 ? 's need' : ' needs'} a change. Request changes instead, or undo ${confirmed > 1 ? 'them' : 'it'}.`,
         })
       }
     } else if (body.decision === 'changes_requested') {

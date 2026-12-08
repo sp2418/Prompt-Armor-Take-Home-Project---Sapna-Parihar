@@ -348,3 +348,14 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 /* Labeled facts in list rows */
 .row-facts { display: flex; flex-wrap: wrap; gap: 2px 16px; }
 .fact-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); opacity: 0.8; margin-right: 2px; }
+
+/* Exceptions review */
+.clean-box { background: var(--ok-bg); color: #14532d; border-radius: 8px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px; }
+.exceptions-intro { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.marketer-note { font-size: 14px; border-left: 3px solid var(--brand); padding: 8px 12px; }
+.marketer-note-label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 3px; }
+.button.accept { border-color: #c1e6cf; color: var(--ok); }
+.button.accept:hover { background: var(--ok-bg); }
+.subhead { font-size: 14px; margin: 18px 0 8px; }
+.queue-clean { background: var(--ok-bg); color: var(--ok); }
+.queue-exceptions { background: var(--medium-bg); color: var(--medium); }

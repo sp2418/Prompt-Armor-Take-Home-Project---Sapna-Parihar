@@ -459,3 +459,39 @@ A running record of what we built, why, and what we left out. Newest entries at 
 
 **Left out**
 - Nothing in the default top 10 is Low: those are all legal requirements.
+
+## Compliance reviews exceptions, not the AI's work
+
+**The problem (spotted by Sapna):** the compliance screen asked reviewers to "Confirm issue" or "Dismiss" every AI flag, as if they were double-checking the AI. But the pre-check exists so marketers fix routine issues *before* compliance sees anything. And the in-review demo samples had 3–7 high-priority flags with no marketer notes, which the app's own rules don't allow (sending requires a note on every flag left as is).
+
+**What we built**
+- **Exceptions:** the only AI flags compliance sees are ones the marketer *chose to leave*, with their reason. Each card shows the AI flag and a highlighted **"Marketer's reason for leaving it"**, with two buttons:
+  - **Accept reason**: one click.
+  - **Needs a change**: an optional "what should change?" note, which the marketer sees.
+  - Both have Undo. They're stored as the existing dismissed / confirmed statuses, so nothing in the database changed.
+- **Clean items** show "Clean AI pre-check. No AI flags were left open, so there's nothing for you to rule on. Read the content and decide."
+- **Issues the reviewer adds** (things the AI missed) are listed separately under "Issues you added".
+- **Approving** requires a decision on every exception and none marked "needs a change". The messages use the new words.
+- **On the marketer's side:** "Your reason for leaving it" and "Compliance accepted your reason" / "Compliance: needs a change: …".
+- **Queue:**
+  - Each row shows **"2 exceptions · 1 high · 1 medium"** or a green **"Clean pre-check"**.
+  - Items with exceptions come first, then items sent without an AI check, then clean ones.
+  - Stats: Waiting · With exceptions · Clean pre-check · Oldest waiting.
+  - The intro explains what an exception is.
+- **Demo data rewritten** to tell the real story (3 samples re-checked by the AI; every sent flag has a believable reason):
+  - **BestCardsHub:** the partner fixed most of its review. Two exceptions remain: a "best rewards card" opinion (reason: it's their labeled editorial review) and the hidden note aimed at the AI (reason: "their CMS adds it; readers never see it"). The intended call is to accept the first and send back the second.
+  - **Spring search ad:** one judgement call. "No credit impact" is true for the soft-pull rate check, and the reason is that the headline has no room to explain the hard inquiry.
+  - **Homebuyer email:** rewritten as clean prequalification copy with the disclaimer, NMLS ID and Equal Housing Lender.
+  - **Earlier rounds** (debt consolidation v1, LoanSavvy) now carry the marketer's reasons and the reviewer's per-flag notes that explain why they were sent back.
+
+**Why**
+- Compliance time is the expensive part. Their job is the judgement calls: is the marketer's reason good enough? Re-validating flags that were already fixed is wasted work.
+- "Accept reason / Needs a change" also gives marketers specific feedback per issue, not just one overall comment.
+
+**Left out**
+- Blocking sends that still have open **High** priority flags. We discussed it and kept the reason-based override: the AI is sometimes wrong, and the reviewer sees the reason anyway.
+
+**Tested**
+- On BestCardsHub, "Needs a change" (with a note) on the hidden-text flag and "Accept reason" on the opinion claim. Approve was blocked ("1 item needs a change"), changes were requested, and the marketer's screen showed both decisions.
+- The clean email shows the clean state with Approve enabled.
+- The queue shows exceptions first.

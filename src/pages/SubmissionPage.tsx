@@ -417,10 +417,11 @@ function FlagFooter({ flag, editableNote, note, showError, onNote }: {
   }
   return (
     <>
-      {flag.marketer_note && <div className="flag-meta">Marketer's note: “{flag.marketer_note}”</div>}
-      {flag.review_status !== 'open' && (
+      {flag.marketer_note && <div className="flag-meta">Your reason for leaving it: “{flag.marketer_note}”</div>}
+      {flag.review_status !== 'open' && flag.source === 'ai' && (
         <div className={`flag-meta review-${flag.review_status}`}>
-          Compliance team {flag.review_status}{flag.review_note ? `: “${flag.review_note}”` : ''}
+          {flag.review_status === 'confirmed' ? 'Compliance: needs a change' : 'Compliance accepted your reason'}
+          {flag.review_note ? `: “${flag.review_note}”` : ''}
         </div>
       )}
     </>

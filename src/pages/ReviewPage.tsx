@@ -1,7 +1,10 @@
 // The compliance reviewer's screen for one submission:
 // - content with highlights (select text to add an issue the AI missed)
-// - every flag with the AI's reasoning and the marketer's note; confirm or dismiss each
-// - approve (only when every flag has a human decision and none are confirmed)
+// - "exceptions": AI flags the marketer chose to leave as is, each with their reason.
+//   Marketers fix what the AI raises before sending, so these are the only flags compliance sees.
+//   For each: accept the reason, or say it needs a change. (Stored as dismissed / confirmed.)
+// - clean items (no exceptions) just need a read-through and a decision
+// - approve (only when every exception is decided and none need a change)
 //   or request changes (with a comment for the marketer)
 
 import { useEffect, useRef, useState } from 'react'
@@ -52,6 +55,8 @@ export default function ReviewPage() {
       (a.kind === 'missing' ? 1 : 0) - (b.kind === 'missing' ? 1 : 0),
   )
   const reviewing = sub.status === 'in_review'
+  const exceptions = flags.filter((f) => f.source === 'ai')
+  const added = flags.filter((f) => f.source === 'reviewer')
   const open = flags.filter((f) => f.review_status === 'open')
   const confirmed = flags.filter((f) => f.review_status === 'confirmed')
   const rules = rulesFor(sub.product, sub.channel, allRules) // what the AI pre-check evaluates
@@ -109,9 +114,9 @@ export default function ReviewPage() {
   }
 
   const approveBlocker = open.length
-    ? `Review every flag first (${open.length} still open).`
+    ? `Decide on every exception first (${open.length} left).`
     : confirmed.length
-      ? `You confirmed ${confirmed.length} issue${confirmed.length > 1 ? 's' : ''}, so this can't be approved as is.`
+      ? `${confirmed.length} item${confirmed.length > 1 ? 's need' : ' needs'} a change, so this can't be approved as is. Request changes instead.`
       : null
 
   return (
@@ -136,7 +141,7 @@ export default function ReviewPage() {
           <strong>{sub.status === 'approved' ? `Approved v${sub.approved_version}` : 'Changes requested'}</strong> by{' '}
           {lastDecision.actor_name} {timeAgo(lastDecision.created_at)}
           {lastDecision.comment && <div className="quote-comment">“{lastDecision.comment}”</div>}
-          {sub.status === 'changes_requested' && <div>The marketer will see your comment and the confirmed issues.</div>}
+          {sub.status === 'changes_requested' && <div>The marketer sees your comment and everything marked as needing a change.</div>}
         </div>
       )}
       {!reviewing && sub.status === 'draft' && (
@@ -150,7 +155,7 @@ export default function ReviewPage() {
       )}
       {reviewing && !version.checked_at && (
         <div className="alert warning">
-          Sent without an AI pre-check. There are no AI flags, so review the content from scratch.
+          Sent without an AI pre-check (for example, the AI was unavailable). Review the content from scratch.
         </div>
       )}
       {actionError && <div className="alert error">{actionError}</div>}
@@ -177,10 +182,10 @@ export default function ReviewPage() {
         {/* Right: flags and decision */}
         <section className="panel flags-panel">
           <div className="panel-head">
-            <h2>Flags</h2>
-            {flags.length > 0 && (
+            <h2>{exceptions.length ? 'Exceptions' : 'AI pre-check'}</h2>
+            {exceptions.length > 0 && (
               <span className="muted small">
-                {flags.length - open.length} of {flags.length} reviewed
+                {exceptions.filter((f) => f.review_status !== 'open').length} of {exceptions.length} decided
               </span>
             )}
           </div>
@@ -192,17 +197,30 @@ export default function ReviewPage() {
             </Link>
           </div>
 
-          {flags.length === 0 && (
-            <div className="no-flags">
-              <strong>{version.checked_at ? 'The AI pre-check found no issues.' : 'No flags.'}</strong>
-              {reviewing && <div>That doesn't mean it's compliant. Read the content and decide.</div>}
+          {version.checked_at && exceptions.length === 0 && (
+            <div className="clean-box">
+              <strong>Clean AI pre-check.</strong> No AI flags were left open (anything raised was fixed before sending), so
+              there's nothing for you to rule on. Read the content and decide.
             </div>
           )}
+          {exceptions.length > 0 && (
+            <p className="exceptions-intro">
+              The marketer left {exceptions.length === 1 ? 'this AI flag' : `these ${exceptions.length} AI flags`} as is and explained
+              why. For each, accept the reason or say it needs a change.
+            </p>
+          )}
 
-          {flags.map((f) => (
+          {exceptions.map((f) => (
             <FlagCard key={f.id} flag={f} active={f.id === activeFlagId} onSelect={() => selectFlag(f.id)}>
-              <ReviewControls flag={f} editable={reviewing && f.source === 'ai'} busy={busy}
+              <ReviewControls flag={f} editable={reviewing} busy={busy}
                 onSet={(status, note) => act(() => reviewApi.setFlag(id!, f.id, status, note))} />
+            </FlagCard>
+          ))}
+
+          {added.length > 0 && <h3 className="subhead">Issues you added</h3>}
+          {added.map((f) => (
+            <FlagCard key={f.id} flag={f} active={f.id === activeFlagId} onSelect={() => selectFlag(f.id)}>
+              <ReviewControls flag={f} editable={false} busy={busy} onSet={async () => false} />
             </FlagCard>
           ))}
 
@@ -261,7 +279,7 @@ export default function ReviewPage() {
               <label className="flag-note">
                 Comment for the marketer
                 <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)}
-                  placeholder="Required when requesting changes. The marketer also sees every confirmed issue." />
+                  placeholder="Required when requesting changes. The marketer also sees everything you marked as needing a change." />
               </label>
               {approveBlocker && <p className="muted small">{approveBlocker}</p>}
               <div className="decision-buttons">
@@ -286,39 +304,41 @@ function ReviewControls({ flag, editable, busy, onSet }: {
   busy: boolean
   onSet: (status: 'confirmed' | 'dismissed' | 'open', note?: string) => Promise<boolean>
 }) {
-  const [dismissing, setDismissing] = useState(false)
-  const [reason, setReason] = useState('')
+  const [explaining, setExplaining] = useState(false)
+  const [note, setNote] = useState('')
 
   return (
     <div onClick={(e) => e.stopPropagation()}>
-      {flag.marketer_note && (
+      {flag.source === 'ai' && (
         <div className="marketer-note">
-          <strong>Marketer's note:</strong> “{flag.marketer_note}”
+          <span className="marketer-note-label">Marketer's reason for leaving it</span>
+          {flag.marketer_note ? `“${flag.marketer_note}”` : <span className="muted">No reason given.</span>}
         </div>
       )}
 
       {flag.source === 'reviewer' ? (
-        <div className="flag-meta review-confirmed">Added by you · counts as a confirmed issue</div>
+        <div className="flag-meta review-confirmed">Added by you · needs a change</div>
       ) : flag.review_status !== 'open' ? (
         <div className={`flag-meta review-${flag.review_status}`}>
-          {flag.review_status === 'confirmed' ? 'Confirmed as an issue' : 'Dismissed'}
+          {flag.review_status === 'confirmed' ? '✗ Needs a change' : '✓ Reason accepted'}
           {flag.review_note ? `: “${flag.review_note}”` : ''}
           {editable && (
             <button className="link-button small undo" disabled={busy} onClick={() => onSet('open')}>Undo</button>
           )}
         </div>
-      ) : editable && !dismissing ? (
+      ) : editable && !explaining ? (
         <div className="review-buttons">
-          <button className="button small confirm" disabled={busy} onClick={() => onSet('confirmed')}>Confirm issue</button>
-          <button className="button small" disabled={busy} onClick={() => setDismissing(true)}>Dismiss</button>
+          <button className="button small accept" disabled={busy} onClick={() => onSet('dismissed')}>Accept reason</button>
+          <button className="button small confirm" disabled={busy} onClick={() => setExplaining(true)}>Needs a change</button>
         </div>
-      ) : editable && dismissing ? (
+      ) : editable && explaining ? (
         <div className="dismiss-box">
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why is this OK? (optional)" autoFocus />
-          <button className="button small" disabled={busy} onClick={async () => { if (await onSet('dismissed', reason)) setDismissing(false) }}>
-            Dismiss flag
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What should change? (optional, the marketer sees this)" autoFocus
+            onKeyDown={async (e) => { if (e.key === 'Enter' && (await onSet('confirmed', note))) setExplaining(false) }} />
+          <button className="button small confirm" disabled={busy} onClick={async () => { if (await onSet('confirmed', note)) setExplaining(false) }}>
+            Save
           </button>
-          <button className="link-button small" onClick={() => setDismissing(false)}>Cancel</button>
+          <button className="link-button small" onClick={() => setExplaining(false)}>Cancel</button>
         </div>
       ) : null}
     </div>
