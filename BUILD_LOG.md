@@ -688,3 +688,4 @@ Marketers had to read each flag, copy each suggested fix, paste it in the right 
 - **Hidden instructions** in the content are removed, not followed (the content is treated as untrusted).
 - Lives in the existing check endpoint (`action: "rewrite"`), since the project uses all 12 functions Vercel's free plan allows.
 - Tested on the Spring Debt flyer: 6 issues, AI rewrite with 6 blanks, no new numbers; after filling the blanks with test values, the re-check went to 3 issues. It even caught that the test values didn't add up ($10,000 over 48 months at 12.99% is about $268 a month, not $289).
+- Moved "Fix with AI" from the AI pre-check panel into "Fix and re-check": it's now an option at the top of "Upload a revised version", next to editing by hand or uploading a revised file. If the marketer already typed edits, it asks before replacing them (the AI starts from the saved version).

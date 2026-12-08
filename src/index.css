@@ -462,7 +462,7 @@ a.row:hover { border-color: #c0c7d0; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 .rules-modal-list li { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
 .rules-modal-list li:last-child { border-bottom: none; }
 .rules-modal-list p { margin: 6px 0 4px; }
-.fix-with-ai { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; margin: 10px 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.fix-with-ai { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; margin: 0 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
 .fix-with-ai .button { flex-shrink: 0; }
 .ai-fix { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; background: var(--bg); }
 .ai-fix-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }

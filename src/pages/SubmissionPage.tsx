@@ -84,6 +84,8 @@ export default function SubmissionPage() {
   const blanksLeft = editing ? (draftText.match(/\[FILL IN:[^\]]*\]/g) ?? []).length : 0
 
   async function fixWithAi() {
+    // The AI rewrites the saved version, so edits typed here would be replaced.
+    if (draftText !== version!.content && !confirm('Fix with AI starts from the saved version and replaces your edits here. Continue?')) return
     setFixing(true)
     setFixError(null)
     try {
@@ -158,6 +160,7 @@ export default function SubmissionPage() {
     setDraftSource(null)
     setRecheck(null)
     setAiFix(null)
+    setFixError(null)
     setEditing(true)
   }
   const nextVersion = isDraft ? sub.current_version : sub.current_version + 1
@@ -194,11 +197,23 @@ export default function SubmissionPage() {
 
           {editing ? (
             <>
+              {!aiFix && fixable > 0 && (
+                <div className="fix-with-ai">
+                  <div>
+                    <strong>Fix with AI</strong>
+                    <div className="muted small">Rewrites the text to address {fixable === 1 ? 'the flagged issue' : `the ${fixable} flagged issues`}. You review every change before saving.</div>
+                  </div>
+                  <button className="button small primary" onClick={fixWithAi} disabled={fixing || checking}>
+                    {fixing ? 'Rewriting…' : 'Fix with AI'}
+                  </button>
+                </div>
+              )}
+              {fixError && <div className="alert error small">{fixError}</div>}
               {aiFix && (
                 <div className="ai-fix">
                   <div className="ai-fix-head">
                     <strong>AI rewrite. Review every change before saving.</strong>
-                    <button className="link-button small" onClick={() => { setDraftText(aiFix.original); setAiFix(null) }}>
+                    <button className="link-button small" onClick={() => { setDraftText(aiFix.original); setAiFix(null); setFixError(null) }}>
                       Discard AI changes
                     </button>
                   </div>
@@ -281,19 +296,6 @@ export default function SubmissionPage() {
               {showRules && <RulesModal rules={rulesFor(sub.product, sub.channel, allRules)} onClose={() => setShowRules(false)} />}
 
               {recheck && <RecheckResult r={recheck} />}
-
-              {canEdit && !editing && fixable > 0 && (
-                <div className="fix-with-ai">
-                  <div>
-                    <strong>Fix with AI</strong>
-                    <div className="muted small">Rewrites the draft to address {fixable === 1 ? 'this issue' : `these ${fixable} issues`}. You review every change, and nothing is saved until you re-check.</div>
-                  </div>
-                  <button className="button small primary" onClick={fixWithAi} disabled={fixing}>
-                    {fixing ? 'Rewriting…' : 'Fix with AI'}
-                  </button>
-                </div>
-              )}
-              {fixError && <div className="alert error small">{fixError}</div>}
 
 
               {flags.length === 0 ? (
