@@ -635,3 +635,10 @@ The page measured speed and quality, not throughput itself. It now leads with th
 - **What's driving it:** approved first time, issues fixed before compliance saw them, and where the time goes (waiting on compliance vs. back with marketing, as averages so they add up).
 - **Chart:** switches between "Arrived vs. approved, by week" and "Time to approval, by week" (with the "before" line). One measure per view, still has a table option.
 - "Before" fields renamed to match: time to approval, approved first time, submissions approved a month.
+
+## Review queue: plainer wording
+
+- Page description now explains the queue: "Content the marketing team sent for approval. Items most likely to need changes are at the top."
+- The "Needs your review" hint says how it's ordered: AI flags the marketer kept (high priority first), affiliate content and mortgages first; items with no flags last, oldest first.
+- "Exceptions" is now "AI flags kept by marketer" (tag), "AI flags the marketer kept" (review page heading), and "AI flags marketers kept" (Impact). Hovering the tag explains it.
+- Priority pills say "1 high priority" / "1 medium priority" instead of "1 high". "Clean pre-check" is now "No AI flags".

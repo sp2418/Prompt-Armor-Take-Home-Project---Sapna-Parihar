@@ -1,6 +1,6 @@
 // The compliance reviewer's home, with filter tabs (like the marketing list):
-// - Needs your review: everything waiting on compliance. Exceptions (AI flags the marketer left as
-//   is, with a reason) or no AI check first, ordered by an internal risk score that isn't shown
+// - Needs your review: everything waiting on compliance. AI flags the marketer kept (left as is,
+//   with a reason) or no AI check first, ordered by an internal risk score that isn't shown
 //   (the reasons behind it are); then clean pre-checks, oldest first.
 // - Sent back for changes, Approved, Published: what's already been decided.
 // "All" shows every section. Drafts never reach compliance, so they're not here.
@@ -39,7 +39,7 @@ const VIEWS: {
 }[] = [
   {
     key: 'review', label: 'Needs your review', queue: true, sort: reviewOrder,
-    hint: 'Items with exceptions first, then clean ones.',
+    hint: 'Highest risk first: AI flags the marketer kept (high priority first), affiliate content, mortgages. Items with no flags last, oldest first.',
     empty: 'Nothing waiting.',
     match: (s) => s.status === 'in_review',
   },
@@ -86,7 +86,7 @@ export default function ComplianceQueue() {
       <div className="page-head">
         <div>
           <h1>Review queue</h1>
-          <p className="muted"><strong>Exceptions</strong> are AI flags the marketer left as is, with a reason.</p>
+          <p className="muted">Content the marketing team sent for approval. Items most likely to need changes are at the top.</p>
         </div>
       </div>
 
@@ -170,17 +170,19 @@ function QueueRow({ s, exceptions }: { s: SubmissionListItem; exceptions: number
       <div className="row-side">
         {exceptions > 0 ? (
           <span className="flag-summary">
-            <span className="badge queue-exceptions">{exceptions} exception{exceptions > 1 ? 's' : ''}</span>
+            <span className="badge queue-exceptions" title="AI flags the marketer left as is, each with a reason for you to accept or reject">
+              {exceptions} AI flag{exceptions > 1 ? 's' : ''} kept by marketer
+            </span>
             {SEVERITIES.map((sev) =>
               s.flag_counts[sev] ? (
                 <span key={sev} className={`sev-pill sev-${sev}`} title={`${s.flag_counts[sev]} ${SEVERITY_LABELS[sev].toLowerCase()}`}>
-                  {s.flag_counts[sev]} {SEVERITY_LABELS[sev].replace(' priority', '').toLowerCase()}
+                  {s.flag_counts[sev]} {SEVERITY_LABELS[sev].toLowerCase()}
                 </span>
               ) : null,
             )}
           </span>
         ) : s.ai_checked ? (
-          <span className="badge queue-clean">Clean pre-check</span>
+          <span className="badge queue-clean">No AI flags</span>
         ) : null}
         <span className="muted small">
           {s.current_submitted_at ? `Waiting ${timeAgo(s.current_submitted_at).replace(' ago', '')}` : ''}

@@ -1,6 +1,6 @@
 // The compliance reviewer's screen for one submission:
 // - content with highlights (select text to add an issue the AI missed)
-// - "exceptions": AI flags the marketer chose to leave as is, each with their reason.
+// - "exceptions" (shown as "AI flags the marketer kept"): AI flags the marketer chose to leave as is, each with their reason.
 //   Marketers fix what the AI raises before sending, so these are the only flags compliance sees.
 //   For each: accept the reason, or say it needs a change. (Stored as dismissed / confirmed.)
 // - clean items (no exceptions) just need a read-through and a decision
@@ -122,7 +122,7 @@ export default function ReviewPage() {
   }
 
   const approveBlocker = open.length
-    ? `Decide on every exception first (${open.length} left).`
+    ? `Decide on every kept flag first (${open.length} left).`
     : confirmed.length
       ? `${confirmed.length} item${confirmed.length > 1 ? 's need' : ' needs'} a change, so this can't be approved as is. Request changes instead.`
       : null
@@ -204,7 +204,7 @@ export default function ReviewPage() {
         {/* Right: flags and decision */}
         <section className="panel flags-panel">
           <div className="panel-head">
-            <h2>{exceptions.length ? 'Exceptions' : 'AI pre-check'}</h2>
+            <h2>{exceptions.length ? 'AI flags the marketer kept' : 'AI pre-check'}</h2>
             {exceptions.length > 0 && (
               <span className="muted small">
                 {exceptions.filter((f) => f.review_status !== 'open').length} of {exceptions.length} decided

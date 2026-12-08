@@ -121,11 +121,11 @@ export default function ImpactPage() {
               ))}
             </ul>
           )}
-          <h3>Marketer exceptions</h3>
+          <h3>AI flags marketers kept</h3>
           <p className="muted small">
             {data.exceptions.total === 0
               ? 'No AI flags were left as is.'
-              : `${data.exceptions.total} AI flags left as is with a reason: ${data.exceptions.accepted} accepted, ${data.exceptions.sentBack} needed a change.`}
+              : `${data.exceptions.total} kept, each with a reason. Compliance accepted ${data.exceptions.accepted}, ${data.exceptions.sentBack} needed a change.`}
           </p>
         </section>
       </div>
