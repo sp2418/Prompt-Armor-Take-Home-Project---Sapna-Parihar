@@ -61,7 +61,7 @@ export default function VersionHistory({ sub }: { sub: SubmissionDetail }) {
   const shown = viewing ? sub.versions.find((v) => v.version_number === viewing) : null
 
   return (
-    <section className="panel history">
+    <section className="panel history" id="history">
       <div className="panel-head">
         <h2>History</h2>
         <span className="muted small">{sub.versions.length} version{sub.versions.length > 1 ? 's' : ''}</span>
