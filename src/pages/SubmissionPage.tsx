@@ -14,6 +14,7 @@ import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
 import SubmissionDetails from '../components/SubmissionDetails'
 import VersionHistory from '../components/VersionHistory'
+import RulesModal from '../components/RulesModal'
 import ContentInput, { MAX_CONTENT, type ContentSource } from '../components/ContentInput'
 
 
@@ -28,6 +29,7 @@ export default function SubmissionPage() {
   const [draftText, setDraftText] = useState('')
   const [draftSource, setDraftSource] = useState<ContentSource | null>(null)
   const [importing, setImporting] = useState(false)
+  const [showRules, setShowRules] = useState(false)
   const [autoSend, setAutoSend] = useState(true)
   // What the last re-check changed, shown above the flags.
   const [recheck, setRecheck] = useState<{ before: number; after: number; autoSent: boolean; version: number } | null>(null)
@@ -225,8 +227,10 @@ export default function SubmissionPage() {
           ) : (
             <>
               <div className="muted small check-meta">
-                Checked {timeAgo(version.checked_at!)} · {ruleCount} rules · {version.check_model} · rules {version.rules_version}
+                Checked {timeAgo(version.checked_at!)} against {ruleCount} rules for this product and channel ·{' '}
+                <button className="link-button small" onClick={() => setShowRules(true)}>See the rules</button>
               </div>
+              {showRules && <RulesModal rules={rulesFor(sub.product, sub.channel, allRules)} onClose={() => setShowRules(false)} />}
 
               {recheck && <RecheckResult r={recheck} />}
 

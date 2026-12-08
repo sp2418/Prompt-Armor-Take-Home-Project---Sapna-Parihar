@@ -663,3 +663,8 @@ Opened every source link in a browser (curl isn't reliable: eCFR shows a bot wal
 - Compliance no longer sees the AI's suggested fix; fixing is the marketer's job, and the marketer still sees it.
 - "Add an issue the AI missed" has an "Other (no specific rule)" option. These are medium priority, and the Impact page leaves them out of "Caught by compliance, not the AI" (no rule to turn on).
 - The comment for the marketer is optional when something is already marked as needing a change (the marketer sees those). With nothing marked, a comment is still required, so a send-back never arrives empty. Enforced on the server too.
+
+## AI pre-check line (marketing side)
+
+- Removed the model name and rules version. The line now reads "Checked 33 min ago against 7 rules for this product and channel · See the rules", and "See the rules" opens the same pop-up compliance uses (moved to a shared RulesModal). Only compliance gets the "Open the full rulebook" link.
+- Compliance link now reads "See the 7 rules used to check this content", to match.

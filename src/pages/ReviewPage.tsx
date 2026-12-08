@@ -11,10 +11,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, reviewApi } from '../api'
 import FlagCard from '../components/FlagCard'
-import Modal from '../components/Modal'
-import SourceLinks from '../components/SourceLinks'
+import RulesModal from '../components/RulesModal'
 import HighlightedContent from '../components/HighlightedContent'
-import { SEVERITY_LABELS, applicableRules, rulesFor, SEVERITY_ORDER, OTHER_RULE_ID, type Rule } from '../rules'
+import { SEVERITY_LABELS, applicableRules, rulesFor, SEVERITY_ORDER, OTHER_RULE_ID } from '../rules'
 import { timeAgo } from '../format'
 import type { Flag, SubmissionDetail } from '../types'
 import { useRules } from '../useRules'
@@ -220,10 +219,10 @@ export default function ReviewPage() {
 
           <div className="muted small check-meta">
             <button className="link-button small" onClick={() => setShowRules(true)}>
-              See the {rules.length} active rules for this item
+              See the {rules.length} rules used to check this content
             </button>
           </div>
-          {showRules && <RulesModal rules={rules} onClose={() => setShowRules(false)} />}
+          {showRules && <RulesModal rules={rules} showRulebookLink onClose={() => setShowRules(false)} />}
 
           {version.checked_at && exceptions.length === 0 && (
             <div className="clean-box">
@@ -373,27 +372,5 @@ function ReviewControls({ flag, editable, busy, onSet }: {
         </div>
       ) : null}
     </div>
-  )
-}
-
-/** The rules the AI pre-check ran on this item (its product and channel), in a pop-up. */
-function RulesModal({ rules, onClose }: { rules: Rule[]; onClose: () => void }) {
-  return (
-    <Modal title={`${rules.length} active rules for this item`} subtitle="What the AI pre-check looks for in this product and channel." onClose={onClose}
-      footer={<Link to="/compliance/rules" className="link-button small">Open the full rulebook</Link>}>
-      <ul className="rules-modal-list">
-        {rules.map((r) => (
-          <li key={r.id}>
-            <div className="flag-head">
-              <span className={`sev-pill sev-${r.severity}`}>{SEVERITY_LABELS[r.severity]}</span>
-              <span className="flag-rule">{r.title}</span>
-            </div>
-            <p className="muted small">{r.description}</p>
-            {r.authority && <div className="flag-authority">{r.authority}</div>}
-            <SourceLinks id={r.id} />
-          </li>
-        ))}
-      </ul>
-    </Modal>
   )
 }
