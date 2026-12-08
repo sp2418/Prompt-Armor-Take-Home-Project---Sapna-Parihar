@@ -63,6 +63,31 @@ I kept expanding the product at first, and the features started to blur together
 - **A "before" numbers form on the Impact page.** It added clutter without helping anyone decide anything.
 - **Model names and rule versions on screen.** Useful for me, noise for the people using it.
 
+## Assumptions
+
+Things I assumed while building this, since I didn't have access to ClearPath's team or data:
+
+**About ClearPath and its process**
+- Today, submissions are tracked in spreadsheets and discussed over email, and the main slowdown is the number of back-and-forth rounds, not how long a single review takes.
+- ClearPath is a US consumer lender with three products (personal loans, credit cards, mortgage prequalification) and four kinds of content (ads, emails, landing pages, and reviews written by affiliate partners).
+- One compliance reviewer can approve or send back an item. There's no multi-step sign-off (for example, legal after compliance).
+- An approval covers one exact version. If the content changes after approval, it needs review again.
+
+**About the people**
+- Most issues compliance catches are common and repeatable, so they're worth catching before compliance sees the content. The tricky judgment calls stay with compliance.
+- Marketers will fix most flags, and when they disagree, they'll explain why honestly.
+- Compliance always wants the final say, even on content the AI found nothing wrong with.
+
+**About the content and rules**
+- Text is what matters most. Images aren't checked, and PDFs are read as text.
+- The rules are illustrative, researched with Claude from public regulations (see below). A real version would start from ClearPath's own policies.
+- Content from outside partners may try to trick an AI reviewer, so all content is treated as untrusted.
+
+**About the demo**
+- There are no logins. The switch at the top stands in for two different people.
+- The Impact page uses sample history and sample "before" numbers, so its numbers show how I'd measure throughput, not real results.
+- An AI check costs about 1–2 cents and takes a few seconds, which seemed fine for a team reviewing a few hundred items a month.
+
 ## About the rules
 
 I'm not a compliance expert, so I used Claude to research the issues that consumer-finance compliance teams commonly flag, based on primary sources (CFPB, Reg Z, the FTC Act and others). Each rule links to its source, and I removed links that didn't work. **The rules are illustrative, not legal advice.** A real deployment would start from ClearPath's own policies and its compliance team.
