@@ -638,7 +638,7 @@ The page measured speed and quality, not throughput itself. It now leads with th
 
 ## Review queue: plainer wording
 
-- Page description now explains the queue: "Content the marketing team sent for approval. Items most likely to need changes are at the top."
-- The "Needs your review" hint says how it's ordered: AI flags the marketer kept (high priority first), affiliate content and mortgages first; items with no flags last, oldest first.
+- Page description: "Content the marketing team sent for approval."
+- "Needs your review" hint: "Riskiest first, so you know where to look." (Order: AI flags the marketer kept, high priority first; affiliate content; mortgages; then items with no flags, oldest first.)
 - "Exceptions" is now "AI flags kept by marketer" (tag), "AI flags the marketer kept" (review page heading), and "AI flags marketers kept" (Impact). Hovering the tag explains it.
 - Priority pills say "1 high priority" / "1 medium priority" instead of "1 high". "Clean pre-check" is now "No AI flags".

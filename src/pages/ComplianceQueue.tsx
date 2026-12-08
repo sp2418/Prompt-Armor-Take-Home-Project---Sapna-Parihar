@@ -39,7 +39,7 @@ const VIEWS: {
 }[] = [
   {
     key: 'review', label: 'Needs your review', queue: true, sort: reviewOrder,
-    hint: 'Highest risk first: AI flags the marketer kept (high priority first), affiliate content, mortgages. Items with no flags last, oldest first.',
+    hint: 'Riskiest first, so you know where to look.',
     empty: 'Nothing waiting.',
     match: (s) => s.status === 'in_review',
   },
@@ -86,7 +86,7 @@ export default function ComplianceQueue() {
       <div className="page-head">
         <div>
           <h1>Review queue</h1>
-          <p className="muted">Content the marketing team sent for approval. Items most likely to need changes are at the top.</p>
+          <p className="muted">Content the marketing team sent for approval.</p>
         </div>
       </div>
 
